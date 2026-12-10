@@ -41,8 +41,9 @@ run:
 	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS)
 
 # The two targets below send requests to the Ollama server at localhost:11434, one at a time, and
-# unload the model after every reviewer of every pair. Start the server with OLLAMA_NUM_PARALLEL=1
-# OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_CONTEXT_LENGTH=4096; qwen3.5:4b then takes 4.0 to 5.5 GB.
+# unload the model after every four requests and every reviewer. Start the server with
+# OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_CONTEXT_LENGTH=4096; qwen3.5:4b takes
+# 4.0 GB when loaded and grows with every request until unloaded (to 6.1 GB within 12 requests).
 # A pair needs 13 calls, plus up to one judge call for each link the model maps that is not planted.
 send-pilot:
 	$(RUN) run --pairs $(PILOT)/pairs.jsonl --log $(PILOT)/log.jsonl --arms $(ARMS) --send --unload
