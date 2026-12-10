@@ -75,6 +75,17 @@ Catches / false alarms, out of the number of pairs in each heading.
 | walk catches | 7 | 14 | 14 | 16 | 11 | 14 |
 | walk-map catches | 12 | 14 | 15 | 16 | 16 | 16 |
 
+### False alarms on the design kinds' sound copies, by the form of the link (computed after the results)
+
+In the three design kinds the sound copy shows the planted link either as a weak claim on weak evidence, which states its limit openly, or as a strong claim on strong evidence. False alarms at that place, out of the sound copies in each heading:
+
+| Reviewer | causal, weak on weak (n=8) | causal, strong on strong (n=8) | scope, weak on weak (n=8) | scope, strong on strong (n=8) | surrogate, weak on weak (n=8) | surrogate, strong on strong (n=8) | all three, weak on weak (n=24) | all three, strong on strong (n=24) |
+|---|---|---|---|---|---|---|---|---|
+| open | 8 | 8 | 8 | 8 | 7 | 7 | 23 | 23 |
+| guided | 5 | 7 | 2 | 3 | 1 | 0 | 8 | 10 |
+| walk | 0 | 1 | 1 | 4 | 7 | 0 | 8 | 5 |
+| walk-map | 0 | 0 | 1 | 4 | 6 | 0 | 7 | 4 |
+
 ## Difference with each setting left out
 
 | Reviewer | without clinic | without school | without farm | without software |

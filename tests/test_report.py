@@ -24,7 +24,7 @@ from skill_vs_harness.report import (
     unknown_why,
     verdict,
 )
-from skill_vs_harness.reports import DESIGN_KINDS, KINDS, make_pairs, pair_to_json
+from skill_vs_harness.reports import DESIGN_KINDS, KINDS, SETTINGS, make_pairs, pair_to_json
 
 from simulated import Simulated
 
@@ -75,6 +75,28 @@ def test_a_run_of_one_reviewer_is_reported_alone(tmp_path):
     assert (
         "Map coverage: the walk reviewer has no complete pairs."
         in (tmp_path / "run" / "report.md").read_text()
+    )
+
+
+def test_false_alarms_on_the_design_kinds_sound_copies_are_split_by_the_form_of_the_link(tmp_path):
+    for pair in (p for p in PAIRS if p.kind in DESIGN_KINDS):
+        wording, spans = SETTINGS[pair.setting][pair.kind], pair.sound.spans
+        level = "weak" if pair.side == "claim" else "strong"
+        assert spans[pair.broken.evidence] == wording["evidence"][level]
+        assert spans[pair.broken.claim] == wording["claim"][level]
+    every = write_run(tmp_path, Simulated(PAIRS, finds="all"), arms=["open"])
+    forms = every["arms"]["open"]["sound_forms"]
+    assert set(forms) == {*DESIGN_KINDS, "all three"}
+    assert all(c == {"n": 2, "alarms": 2} for k in DESIGN_KINDS for c in forms[k].values())
+    assert forms["all three"] == {
+        f: {"n": 6, "alarms": 6} for f in ("weak on weak", "strong on strong")
+    }
+    assert (
+        "| open | 2 | 2 | 2 | 2 | 2 | 2 | 6 | 6 |" in (tmp_path / "run" / "report.md").read_text()
+    )
+    exact = write_run(tmp_path, Simulated(PAIRS), arms=["open"], name="exact")
+    assert all(
+        c["alarms"] == 0 for f in exact["arms"]["open"]["sound_forms"].values() for c in f.values()
     )
 
 

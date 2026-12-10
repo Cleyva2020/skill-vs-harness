@@ -227,6 +227,48 @@
     "mean": 2.5
    },
    "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 9,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 11,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 8,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 7,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 1,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 4,
+      "n": 8
+     }
+    }
+   },
    "tokens": 1104.0104166666667,
    "unparsed": 6,
    "without_setting": {
@@ -321,6 +363,48 @@
     "mean": 3.28125
    },
    "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 17,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 17,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 7,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 7,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 5,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 5,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 5,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 5,
+      "n": 8
+     }
+    }
+   },
    "tokens": 863.3958333333334,
    "unparsed": 0,
    "without_setting": {
@@ -415,6 +499,48 @@
     "mean": 2.2604166666666665
    },
    "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 9,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 10,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 4,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 4,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 2,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 1,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 3,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 5,
+      "n": 8
+     }
+    }
+   },
    "tokens": 2454.9791666666665,
    "unparsed": 2,
    "without_setting": {
@@ -509,6 +635,48 @@
     "mean": 2.21875
    },
    "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 12,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 15,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 6,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 7,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 2,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 2,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 4,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 6,
+      "n": 8
+     }
+    }
+   },
    "tokens": 2188.7135416666665,
    "unparsed": 2,
    "without_setting": {

@@ -207,6 +207,22 @@ def breakdown(done: list, field: str, values: tuple) -> dict:
     return table
 
 
+# The form of a design kind's planted link in the sound copy (`make_pair`): an edit to the claim
+# starts from a weak claim on weak evidence, an edit to the evidence from a strong claim on strong.
+SOUND_FORMS = {"claim": "weak on weak", "evidence": "strong on strong"}
+
+
+def sound_forms(done: list) -> dict:
+    """False alarms on the design kinds' sound copies, by kind and by the form of the link there."""
+    table: dict = {}
+    for name, kinds in [*((k, (k,)) for k in DESIGN_KINDS), ("all three", DESIGN_KINDS)]:
+        table[name] = {}
+        for side, form in SOUND_FORMS.items():
+            group = [o for o in done if o.kind in kinds and o.side == side]
+            table[name][form] = {"n": len(group), "alarms": sum(o.alarm for o in group)}
+    return table
+
+
 def call_stats(log: Log) -> dict:
     stats: dict = {}
     for r in log.records.values():
@@ -579,6 +595,7 @@ def analyse(
             **cost(harness, arm, kept),
             "by_kind": breakdown(done[arm], "kind", KINDS),
             "by_side": breakdown(done[arm], "side", SIDES),
+            "sound_forms": sound_forms(done[arm]),
             "without_setting": {s: summarize(o)["difference"]["mean"] for s, o in others.items()},
         }
     for a, b in CONTRASTS:
@@ -980,6 +997,27 @@ def map_by_kind(summary: dict, header: str) -> str:
     return f"\n### {title}\n\n{md(header, rows)}"
 
 
+def sound_forms_text(summary: dict) -> str:
+    """Computed after the results: whether false alarms fall on sound links that state their limit
+    openly or on strong claims resting on strong evidence."""
+    arms = summary["arms"]
+    first = next(iter(arms.values()))["sound_forms"]
+    heads = [f"{name}, {form} (n={c['n']})" for name, f in first.items() for form, c in f.items()]
+    rows = [
+        f"{a} | "
+        + " | ".join(str(c["alarms"]) for f in s["sound_forms"].values() for c in f.values())
+        for a, s in arms.items()
+    ]
+    intro = (
+        "In the three design kinds the sound copy shows the planted link either as a weak claim on "
+        "weak evidence, which states its limit openly, or as a strong claim on strong evidence. "
+        "False alarms at that place, out of the sound copies in each heading:"
+    )
+    title = "False alarms on the design kinds' sound copies, by the form of the link"
+    table = md("Reviewer | " + " | ".join(heads), rows)
+    return f"\n### {title} (computed after the results)\n\n{intro}\n\n{table}"
+
+
 def lost_links(cover: dict) -> str:
     """Whether the planted links the maps lack were named in a tag the code dropped."""
     keys = ("by_ids", "by_sentence_at_most", "never")
@@ -1065,7 +1103,8 @@ def tables(summary: dict) -> str:
         verdicts=decided(summary) + claims_text(summary),
         rule=stops(summary),
         breakdown=md("Reviewer | " + " | ".join(groups), by_group)
-        + map_by_kind(summary, "Row | " + " | ".join(groups[: len(KINDS)])),
+        + map_by_kind(summary, "Row | " + " | ".join(groups[: len(KINDS)]))
+        + sound_forms_text(summary),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
         calls=md(CALLS, calls) + calls_note + quote_line(summary),
     )

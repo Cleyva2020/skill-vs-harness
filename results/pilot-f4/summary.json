@@ -93,6 +93,48 @@
     "mean": 3.0833333333333335
    },
    "n": 12,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 1,
+      "n": 3
+     },
+     "weak on weak": {
+      "alarms": 3,
+      "n": 3
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 1,
+      "n": 1
+     },
+     "weak on weak": {
+      "alarms": 1,
+      "n": 1
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 1
+     },
+     "weak on weak": {
+      "alarms": 1,
+      "n": 1
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 1
+     },
+     "weak on weak": {
+      "alarms": 1,
+      "n": 1
+     }
+    }
+   },
    "tokens": 708.9166666666666,
    "unparsed": 0,
    "without_setting": {
