@@ -4,7 +4,8 @@ To make a model review a research report well, is it enough to tell it how to re
 program have to walk it through the report one claim at a time? And when it misses a flaw, did it
 never look there, or did it look and judge wrong?
 
-Status: the test reports and the reviewer harness are being built. There are no model results yet.
+Status: the main run is done and its numbers are in `results/main/report.md`. They are being
+recomputed independently before the finding is written here.
 
 ## How it will be measured
 
