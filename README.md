@@ -39,19 +39,12 @@ Three of the four registered predictions were refuted.
   from fewer false alarms (scope 16 catches and 1 false alarm, against open's 16 and 10; surrogate
   15 and 4, against 10 and 10). Given the true list, the program raised no false alarm on number
   and significance links. No reviewer clearly told broken arithmetic links from sound ones.
-- **With Claude models the order changed** (part 3 of PREDICTIONS.md; Haiku, Sonnet and Opus on
-  the same 96 pairs). Their own lists held 97 to 100% of the planted links, and the program then
-  did at least as well as the instructions: walk minus guided was 0.16, 0.03 and 0.00 (L1 and L3
-  confirmed for all three; [figure](figures/models.png)). Only Haiku's list left out the broken
-  link more often than the same link when sound (25 pairs against 1, L4 confirmed).
-- **The instructions still helped, only by cutting false alarms** (L2 confirmed for all three):
-  guided caught every flaw that open caught, with 51 false alarms against 94 for Haiku, 6 against
-  63 for Sonnet and 0 against 47 for Opus.
-- **A false alarm here is a flag at a place the generator made sound.** On two forms of sound link
-  a strict reader has a fair objection: a weak surrogate claim adds that the real outcome "was not
-  measured", and a strong scope claim names more than its evidence states (Haiku's judge, shown
-  the link alone, rejected them in 6 and 4 of 8 sound copies). Opus's open reviewer adds a third:
-  the strong causal claim after random assignment, which it flagged in 7 of 8 sound copies.
+- **With Claude models the order changed** (L1, L3 confirmed): Haiku, Sonnet and Opus listed 97 to
+  100% of the links, and walk minus guided was 0.16, 0.03 and 0.00 ([figure](figures/models.png)).
+- **Guided still beat open, only by cutting false alarms** (L2 confirmed): both caught all 96 flaws,
+  and false alarms fell from 94 to 51 for Haiku, 63 to 6 for Sonnet and 47 to 0 for Opus.
+- **A false alarm is a flag on a link the generator made sound**, yet walk-map's judge rejected the
+  weak surrogate claim in 6 of 8 for Haiku and 0 for Sonnet, and the strong scope claim in 4 and 2.
 
 Every number is in [results/main/report.md](results/main/report.md) and, for each Claude model, in
 `results/<model id>/report.md`, rebuilt from the committed call logs by `make reproduce`; the
