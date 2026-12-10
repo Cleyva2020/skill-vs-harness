@@ -658,3 +658,233 @@ would score without that rule. On the Haiku main run, walk would catch 81 with 1
 (76 and 16 as registered) and walk-map 96 with 12 (89 and 11); the rule dropped 14 verdicts. On
 the small model's main run, walk would catch 52 with 44 (46 and 39) and walk-map 94 with 46 (82
 and 39); the rule dropped 90.
+
+## Part 4: the reviewer writes its own rules
+
+Committed on 2026-12-10, before any request of this part to a model, its pilot's included. Parts 1
+to 3 and the notes above are unchanged. The code of this part is `src/skill_vs_harness/refine.py`,
+tested offline with a simulated model in `tests/test_refine.py`.
+
+### The question
+
+Can the small model write its own reviewing guide from a log of its checked mistakes, and what does
+it learn that way: to catch more, or to flag less?
+
+### Settings and their split
+
+- Twelve settings: the four of part 1 and eight new ones in `settings2.json`, in the same form.
+  Before this part, `claude-haiku-5-5` with the judge prompt read the three links each setting can
+  show in each design kind (strong claim on strong evidence, weak on weak, strong on weak): 72 of
+  72 verdicts were as expected on the new settings, and 30 of 36 on the original four
+  (`results/settings-check`).
+- In each design kind the eight new settings state their weak evidence in eight different ways,
+  none of them the original wording. No sentence outside the causal evidence speaks of chance:
+  strong scope evidence is a census of a small named population. Every outcome sentence says what
+  the table's score is a score of.
+- **Validation settings:** the four original ones (clinic, school, farm and software).
+- **Training and test settings:** the eight new ones, taken in the order of `settings2.json` and
+  shuffled by `random.Random(20261213).sample`. The first two are the training settings: bus and
+  ageing. The other six are the test settings: market, household, office, cafe, warehouse and dog.
+
+### Pairs
+
+- 408 pairs from the existing generator, with 12 unlinked sentences. For each of the six kinds: 8
+  training pairs (4 per training setting), 24 validation pairs (6 per validation setting) and 36
+  test pairs (6 per test setting).
+- A pair's id is `<role>-<setting>-<kind>-<i>`, where the role is training, validation or test
+  and i counts from 0. Its generator seed is `20261214-<role>-<setting>-<kind>-<i>`. Pairs with an
+  even i are edited on the claim and pairs with an odd i on the evidence, so within every setting
+  and kind half are edited on each side.
+- The pilot's 32 pairs are made the same way with seed 20261215: 8 per training setting for number
+  and for scope, with ids that begin with `pilot-`. Pilot pairs never enter a result.
+
+### The reviewer
+
+The open reviewer of part 1 with its rules in front of it, shown the way the guided reviewer shows
+its guide: one line of instruction, then a numbered list inside `<rules>` tags, then the open
+prompt unchanged.
+
+```
+Follow these rules to review the report below.
+
+<rules>
+1. <the first rule>
+2. <the second rule>
+</rules>
+
+<the open prompt of part 1, with the report>
+```
+
+With no rules the prompt is the open prompt, byte for byte. Its findings are parsed and scored as
+in part 1.
+
+### Stages
+
+The six kinds arrive one at a time in the generator's order: number, arithmetic, significance,
+causal, scope, surrogate. At each stage, for that kind:
+
+1. The reviewer, with the current rules, reviews both copies of the kind's 8 training pairs.
+2. The log of that review is built as below.
+3. The same model is shown the current rules and the log, with the proposal prompt below, and
+   asked for one rule of at most 40 words. A reply holds a rule if its first `<rule></rule>` pair
+   holds 1 to 40 words; a longer rule is not cut and counts as no rule. If the reply holds no
+   rule, the request is sent once more with a new seed. No rule, no edit: the stage ends with the
+   rules as they were.
+4. Gate: the reviewer reviews the kind's 24 validation pairs with the current rules, and again
+   with the candidate added at the end of the list. A pair improves if its score, as the gate
+   counts it (below), is higher with the candidate, and worsens if it is lower. The candidate is
+   accepted when more pairs improve than worsen and a one-sided exact sign test gives p < 0.05: p
+   is the chance of at least that many improvements if each pair that changed were as likely to
+   worsen as to improve. Otherwise the rule is dropped.
+
+### The log
+
+One entry per copy: for each training pair, the sound copy's entry and then the flawed copy's, the
+pairs in the order they are made (the first training setting's four, then the second's). Entries
+are separated by a blank line. An entry shows the planted link's claim and evidence as they stand
+in that copy, whether the reviewer flagged the link, and the checked result:
+
+```
+Claim: <the claim's sentence>
+Evidence: <the evidence's sentence or table row>
+You flagged it: yes
+Result: caught
+```
+
+The reviewer flagged the link if one of its findings, parsed as in part 1, cites the claim's span or
+the evidence's span: the rule by which part 1 scores catches and false alarms. The result is caught
+or missed on a flawed copy and false alarm or rightly silent on a sound copy. The log says where
+and whether, never why: it holds no finding's text, no reason and nothing about what the edit
+changed.
+
+### The proposal prompt
+
+The current rules go where it says `{rules}`, numbered as in the reviewer's prompt, or as "None
+yet." when there are none. The log goes where it says `{log}`.
+
+```
+You review research reports for problems. Below are the rules you now follow and a log of your reviews of one kind of link: a claim and the sentence or table row it rests on. Each link appears twice in a row, first as it stands in a sound report, then as it stands in a copy of that report in which the link is broken. Each entry gives the claim, its evidence, whether you flagged the link, and the result: caught (broken, and you flagged it), missed (broken, and you did not), false alarm (sound, and you flagged it) or rightly silent (sound, and you did not).
+
+<rules>
+{rules}
+</rules>
+
+<log>
+{log}
+</log>
+
+Write one new rule, of at most 40 words, that would have avoided the mistakes in this log without losing its catches. Reply with nothing but the rule, inside <rule></rule> tags.
+```
+
+### The gates and the two arms
+
+- A pair's score is catch minus false alarm at the same place (**D gate**), or false alarm alone,
+  where fewer is better (**false-alarm gate**).
+- Two arms, one per gate. An arm's rules grow only by the candidates its own gate accepts.
+- The arms share every reply until their rules first differ: a call is looked up by its request,
+  and both arms make the same requests while their rules are the same.
+- For every candidate in either arm, the record holds the decision of three gates, each with its
+  counts of pairs improved and worsened and its p: the two above, and a third that counts catches
+  alone. The third gate has no arm.
+
+### Model and calls
+
+- `qwen3.5:4b` with the settings of the main run: temperature 0.7, top_p 0.95, thinking off, at
+  most 800 tokens per reply for reviews and for proposals, and a seed per call from the call's
+  identity (for a proposal: the stage, the attempt and the prompt).
+- One call at a time, the 6 GB cap on the server, and the model unloaded after every two requests
+  (in the main run, an unload followed the open reviewer's two calls on each pair).
+- Every call is logged as in part 1. A proposal's record also holds its attempt, its reply and the
+  rule taken from it.
+- Commands: `python -m skill_vs_harness.refine pilot --dir results/part4-pilot --send --unload`
+  for the pilot, and `python -m skill_vs_harness.refine run --dir results/part4 --send --unload`
+  for the run, with `--every` for the last measurement below. Without `--send` nothing is sent.
+  `make run` still sends nothing, and the tests never call a model.
+
+### Measured on the test pairs
+
+D, catches, false alarms at the same place and false flags per sound report, all by kind; the
+number of rules and their length in words. In this order, so that the verdicts come first:
+
+1. no rules, which is the open prompt;
+2. the hand-written guide of the main run, which is the guided prompt;
+3. each arm's final rules, the D gate arm first;
+4. then, if the time limit allows, each arm's rules after every accepted rule.
+
+A set of rules already measured is not measured again, since calls are looked up by request.
+
+### Pilot
+
+- The reviewer with no rules reviews the 32 pilot pairs: 16 of number and 16 of scope, from the two
+  training settings. Then come 10 rule proposals, five per kind, each with no rules and the log of
+  8 of that kind's 16 pairs. The 8 for proposal j of a kind (j from 0 to 4) are drawn with
+  `random.Random("20261215-<kind>-<j>").sample`.
+- A proposal is the step of a stage: one request, and one retry if the reply holds no rule.
+- **Go** if at least 9 of the 10 proposals hold a rule within the word limit. Beside it, with no
+  verdict: how many hold one at the first reply.
+- If not, the proposal prompt may be changed once and the pilot repeated on new pairs; a second
+  failure ends this part, with that as its result.
+- The pilot times its calls and reports the hours the whole run would take: its seconds per call,
+  unloading included, times the run's 3096 calls at most. That is two arms of six stages at 114
+  calls each at most (16 training reviews, 2 proposals and 96 validation reviews), and four sets of
+  rules on 216 test pairs (432 calls each).
+
+### Time limit
+
+It is set after the pilot's timing, and appended to this part before the run's first request. If
+it is reached, the report says which stages and measurements are complete and decides nothing
+about the rest.
+
+### Predictions
+
+D, p and intervals as in part 2, with pairs as units. Beside each, with no verdict, the same
+with one unit per setting and kind. "Final" is the arm's rules after the sixth stage. All
+four are decided on the test pairs, whose settings no rule and no gate has seen.
+
+How the values are computed: for each test pair, catch, false alarm at the same place and D are
+scored as in part 1 for the two sets of rules compared. A pair's value is its change from no rules
+to the final rules: -2 to 2 for D, and -1 to 1 for catches and for false alarms. The change is the
+mean over pairs, with a 95% percentile bootstrap interval over pairs (10,000 resamples, seed 0) and
+an exact two-sided sign-flip p, as in part 2. The size of a change is its absolute value. With one
+unit per setting and kind, a unit's value is the sum over its 6 pairs: the mean stays the same, and
+p and the interval are taken over the 36 units (12 for scope and surrogate together, 24 for the
+other four kinds).
+
+- **R1. The reviewer learns from its own log.** D gate arm, final rules against no rules.
+  Confirmed if the difference in D is above 0 with p under 0.05. Refuted if it is at or below
+  0, which includes the case where no rule is accepted. Inconclusive otherwise. Expected:
+  Confirmed, at about even odds.
+- **R2. What it learns is restraint.** In the D gate arm, from no rules to the final rules,
+  false alarms at the same place fall by more than catches rise. Confirmed if the change in
+  false alarms has its 95% interval below 0 and is larger in size than the change in catches.
+  Refuted if catches rise by more than false alarms fall. Inconclusive otherwise. Untestable
+  if no rule is accepted.
+- **R3. Text holds the judgment lessons only.** In the D gate arm, the gain in D from no
+  rules to the final rules is on scope and surrogate. Confirmed if the gain on those two
+  kinds' test pairs is above 0 with p under 0.05 and the gain on the other four kinds' test
+  pairs is not (mean at or below 0, or p at or above 0.05). Refuted if the gain on the other
+  four kinds is above 0 with p under 0.05. Inconclusive otherwise. Untestable if no rule is
+  accepted.
+- **R4. A gate that counts one side teaches silence.** False-alarm gate arm, final rules
+  against no rules: catches fall. Confirmed if the change in catches is below 0 with p under
+  0.05. Refuted if it is at or above 0. Inconclusive otherwise. Untestable if that arm
+  accepts no rule, or exactly the rules the D gate arm accepts.
+
+With no verdict: every candidate on which the gates disagree, with its three counts; the
+share of the hand-written guide's gain that the final rules recover; the no-rules reviewer on
+the test pairs against the open reviewer of the main run (are the new settings easier or
+harder); each accepted rule's effect on the five other kinds, with intervals (carried over,
+or disturbed), where measured; D gained per rule and per word.
+
+Also with no verdict: causal catches on the test pairs, for each set of rules measured, split by
+whether the report's scope link is in its strong form (strong claim on strong evidence) or its
+weak form. Since no sentence outside the causal evidence speaks of chance, this should show no
+difference; it is there to show that.
+
+Why these: the small model already flags nearly every report, so there is little left to
+catch and much to stop flagging. A rule that only quiets the reviewer loses catches with the
+false alarms; the D gate can see that and the false-alarm gate cannot. Scope and surrogate
+are where a written rule moved this model before.
+
+The report of this part gives the four verdicts, one table of kinds by measurement, and the rules
+themselves.
