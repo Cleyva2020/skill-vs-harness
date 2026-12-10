@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -19,8 +20,13 @@ from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness, outcomes
 from skill_vs_harness.reports import KINDS, SETTING_NAMES, SIDES
 from skill_vs_harness.run import load_pairs
-from skill_vs_harness.scoring import bootstrap, contrast, sign_flip_p, summarize
+from skill_vs_harness.scoring import bootstrap, contrast, outcome, sign_flip_p, summarize
 
+ID = re.compile(r"[ST]\d+")  # a span ID, upper-cased as the parser stores it
+TEXT = "text where an ID belonged"
+CLOSED = re.compile(  # a finding whose body holds no other opening tag
+    r'<finding\s+spans\s*=\s*"([^"]*)"\s*>((?:(?!<finding).)*?)</finding>', re.S | re.I
+)
 CONTRASTS = (("guided", "open"), ("walk", "guided"), ("walk-map", "walk"))
 REGISTERED_RUN = "main"  # the registered predictions are decided on this run only
 RULE_CHANGE = "main-052"  # the first main pair finished after the unloading rule changed
@@ -60,19 +66,71 @@ def cost(harness: Harness, arm: str, pairs: list) -> dict:
 
 
 def coverage(harness: Harness, pairs: list) -> dict:
-    """Share of the generator's links that the model's own map contains, and extra links."""
-    found, extra, reports = 0, 0, 0
+    """Share of the generator's links that the model's own map contains, and extra links; and,
+    computed after the results, the maps that kept no link and, for each planted link a map lacks
+    (and for the broken link in a flawed copy's map), whether a tag the code dropped named it."""
+    found, extra, reports, empty = 0, 0, 0, 0
+    lost, broken_lost = Counter(), Counter()
     for pair in pairs:
         planted = {(link.claim, link.evidence) for link in pair.links}
         for copy in COPIES:
-            mapped = harness.records("walk", pair, copy)[0]
-            links = {(i["claim"], i["evidence"]) for i in mapped["items"] if i["ok"]}
+            items = harness.records("walk", pair, copy)[0]["items"]
+            links = {(i["claim"], i["evidence"]) for i in items if i["ok"]}
             found, extra, reports = (
                 found + len(planted & links),
                 extra + len(links - planted),
                 reports + 1,
             )
-    return {"share": found / max(6 * reports, 1), "extra_per_report": extra / max(reports, 1)}
+            empty += not links
+            for link in planted - links:
+                lost[named(link, items)] += 1
+                if copy == "flawed" and link == (pair.broken.claim, pair.broken.evidence):
+                    broken_lost[named(link, items)] += 1
+    return {
+        "share": found / max(6 * reports, 1),
+        "extra_per_report": extra / max(reports, 1),
+        "broken_in_flawed": len(pairs) - sum(broken_lost.values()),
+        "empty_maps": empty,
+        "maps": reports,
+        "lost": dict(sorted(lost.items())),
+        "broken_lost": dict(sorted(broken_lost.items())),
+    }
+
+
+def tokens(field: str) -> list[str]:
+    return [t for t in re.split(r"[^A-Z0-9]+", field) if t and t != "AND"]
+
+
+def ids(field: str) -> list[str]:
+    """The span IDs a field names, if it names nothing else."""
+    found = tokens(field)
+    return found if found and all(ID.fullmatch(t) for t in found) else []
+
+
+def unknown_why(item: dict) -> str:
+    """Computed after the results: what a map tag dropped as unknown-span held where one span ID
+    belonged. Several IDs in one field come first, then text, then a single ID the report lacks."""
+    fields = [tokens(item["claim"]), tokens(item["evidence"])]
+    if any(len(f) > 1 and all(ID.fullmatch(t) for t in f) for f in fields):
+        return "several spans in one field"
+    if any(len(f) != 1 or not ID.fullmatch(f[0]) for f in fields):
+        return TEXT
+    return "no such span"
+
+
+def named(link: tuple[str, str], items: list[dict]) -> str:
+    """Computed after the results: whether a map tag the code dropped named a link the map lacks,
+    by its span IDs, or at most by a sentence where one of its IDs belonged, or never."""
+    dropped = [i for i in items if i["reason"] == "unknown-span"]
+    if any(link[0] in ids(i["claim"]) and link[1] in ids(i["evidence"]) for i in dropped):
+        return "by_ids"
+    for i in dropped:
+        fields = (i["claim"], i["evidence"])
+        if unknown_why(i) == TEXT and all(
+            f == span or not ID.fullmatch(f) for f, span in zip(fields, link, strict=True)
+        ):
+            return "by_sentence_at_most"
+    return "never"
 
 
 def breakdown(done: list, field: str, values: tuple) -> dict:
@@ -98,6 +156,7 @@ def call_stats(log: Log) -> dict:
                 "unparsed": 0,
                 "cut_off": 0,
                 "rejected": Counter(),
+                "unknown": Counter(),
                 "max_prompt_tokens": 0,
             },
         )
@@ -105,16 +164,32 @@ def call_stats(log: Log) -> dict:
         s["unparsed"] += r["status"] == "unparsed"
         s["cut_off"] += r["finish_reason"] == "length"
         s["rejected"].update(i["reason"] for i in r["items"] if i["reason"])
+        if r["op"] == "map":
+            s["unknown"].update(unknown_why(i) for i in r["items"] if i["reason"] == "unknown-span")
         s["max_prompt_tokens"] = max(s["max_prompt_tokens"], r["usage"].get("prompt_tokens", 0))
     return stats
 
 
-def paired(a: list, b: list, field: str) -> dict:
-    """Reviewer a minus reviewer b on one per-pair measure, over the same pairs."""
-    values = [getattr(x, field) - getattr(y, field) for x, y in zip(a, b, strict=True)]
+def stats(values: list[int]) -> dict:
     total, n = sum(values), len(values)
     p = sign_flip_p(values)
     return {"n": n, "sum": total, "mean": total / n, "ci": bootstrap(values), "p": p}
+
+
+def paired(a: list, b: list, field: str) -> dict:
+    """Reviewer a minus reviewer b on one per-pair measure, over the same pairs."""
+    return stats([getattr(x, field) - getattr(y, field) for x, y in zip(a, b, strict=True)])
+
+
+def edited_only(harness: Harness, arm: str, pairs: list) -> list[int]:
+    """Computed after the results: catch minus false alarm per pair, counting only flags that
+    cite the span the edit changed, where the registered measure counts either span of the link."""
+    values = []
+    for pair in pairs:
+        span = getattr(pair.broken, pair.side)  # the edited side: "claim" or "evidence"
+        sound, flawed = (harness.flags(arm, pair, copy) for copy in COPIES)
+        values.append(any(span in f for f in flawed) - any(span in f for f in sound))
+    return values
 
 
 def verdict(name: str, c: dict) -> str:
@@ -130,6 +205,38 @@ def verdict(name: str, c: dict) -> str:
         return "Refuted"
     shown = c["ci"][0] > 0 if name == "P4" else c["p"] < 0.05
     return "Confirmed" if shown else "Inconclusive"
+
+
+def reread(harness: Harness, arm: str, pair, copy: str) -> list[frozenset[str]]:
+    """Computed after the results: an open or guided reply's flags when a finding may not contain
+    another opening tag, so an unclosed finding raises no flag and does not swallow the next."""
+    spans, flags = getattr(pair, copy).spans, []
+    for cited, _ in CLOSED.findall(harness.records(arm, pair, copy)[0]["reply"]):
+        known = frozenset(t.upper() for t in re.split(r"[\s,;]+", cited) if t.upper() in spans)
+        flags += [known] if known else []
+    return flags
+
+
+def read_again(harness: Harness, done: dict, pairs: list) -> dict | None:
+    """The registered numbers with open and guided read again by `reread`, where they differ."""
+    again, replies = dict(done), 0
+    for arm in ("open", "guided"):
+        result = []
+        for pair in pairs:
+            flags = {copy: reread(harness, arm, pair, copy) for copy in COPIES}
+            replies += sum(
+                Counter(flags[c]) != Counter(harness.flags(arm, pair, c)) for c in COPIES
+            )
+            result.append(outcome(pair, flags["sound"], flags["flawed"]))
+        again[arm] = result
+    if not replies:
+        return None
+    changed = {a: summarize(again[a]) for a in ("open", "guided") if again[a] != done[a]}
+    verdicts = {}
+    for name, (_, a, b, field) in PREDICTIONS.items():
+        c = paired(again[a], again[b], field)
+        verdicts[name] = {**c, "verdict": verdict(name, c)}
+    return {"replies": replies, "arms": changed, "verdicts": verdicts}
 
 
 def by_rule(done: dict, keep: list[int], cut: int) -> dict:
@@ -180,10 +287,17 @@ def analyse(
     if "walk" in arms:
         summary["map_coverage"] = coverage(harness, kept)
     if registered and arms == list(ARMS):
-        summary["verdicts"] = {}
+        summary["verdicts"], summary["edited_span"] = {}, {}
+        edited = {arm: edited_only(harness, arm, kept) for arm in arms}
         for name, (_, a, b, field) in PREDICTIONS.items():
             c = paired(done[a], done[b], field)
             summary["verdicts"][name] = {**c, "verdict": verdict(name, c)}
+            if field == "difference":
+                e = stats([x - y for x, y in zip(edited[a], edited[b], strict=True)])
+                summary["edited_span"][name] = {**e, "verdict": verdict(name, e)}
+        again = read_again(harness, done, kept)
+        if again:
+            summary["read_again"] = again
     ids = [p.pair_id for p in pairs]
     cut = ids.index(rule_change) if rule_change in ids else None
     if cut is not None and keep[0] < cut <= keep[-1]:  # complete pairs on both sides
@@ -229,6 +343,12 @@ CALLS = (
     "Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt"
 )
 VERDICTS = "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict"
+EDITED = "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict by the same rule"
+EDITED_INTRO = (
+    "Here a catch needs a flag that cites the span the edit changed, and a false alarm a flag that "
+    "cites that span in the sound copy; the registered measure counts a flag on either span of the "
+    "broken link. P4 counts flags, not places, so it has no second reading."
+)
 MEASURES = {"difference": "difference", "false_flags": "false flags per sound report"}
 
 
@@ -242,7 +362,41 @@ def decided(summary: dict) -> str:
         for name, c in summary["verdicts"].items()
     ]
     intro = "Decided by the rules registered in part 2 of PREDICTIONS.md."
-    return f"\n## Registered predictions\n\n{intro}\n\n{md(VERDICTS, rows)}"
+    text = f"\n## Registered predictions\n\n{intro}\n\n{md(VERDICTS, rows)}"
+    edited = [
+        f"{name}. {PREDICTIONS[name][0]} | {PREDICTIONS[name][1]} - {PREDICTIONS[name][2]}, "
+        f"difference on the edited span | {interval(c)} | {pvalue(c['p'])} | {c['verdict']}"
+        for name, c in summary.get("edited_span", {}).items()
+    ]
+    if edited:
+        title = "The same contrasts on the edited span only"
+        title += " (computed after the results, not registered)"
+        text += f"\n### {title}\n\n{EDITED_INTRO}\n\n{md(EDITED, edited)}"
+    return text + read_again_text(summary)
+
+
+def read_again_text(summary: dict) -> str:
+    again = summary.get("read_again")
+    if not again:
+        return ""
+    arms = "; ".join(
+        f"{a} catches {s['catches']}/{s['n']} with {s['alarms']}/{s['n']} false alarms, difference "
+        f"{interval(s['difference'])}"
+        for a, s in again["arms"].items()
+    )
+    moved = [
+        f"{name} {interval(c)} (p {pvalue(c['p'])}), {c['verdict']}"
+        for name, c in again["verdicts"].items()
+        if (c["sum"], c["p"]) != (summary["verdicts"][name]["sum"], summary["verdicts"][name]["p"])
+    ]
+    return (
+        "\n### Findings read again (computed after the results)\n\nThe finding pattern pairs an "
+        "unclosed `<finding>` tag with the next finding's closing tag. Read with a pattern that "
+        f"cannot cross an opening tag, the flags change in {again['replies']} of the open and "
+        "guided replies: "
+        f"{arms or 'no reviewer changes'}; {'; '.join(moved) or 'no prediction changes'}. "
+        "Nothing else changes.\n"
+    )
 
 
 def stops(summary: dict) -> str:
@@ -263,6 +417,20 @@ def stops(summary: dict) -> str:
     intro = f"{STOPS} Each reviewer's difference on the pairs finished before and after it:"
     title = "Stops and the change of unloading rule (descriptive, added after the run, no verdict)"
     return f"\n## {title}\n\n{intro}\n\n{md(header, rows)}"
+
+
+def lost_links(cover: dict) -> str:
+    """Whether the planted links the maps lack were named in a tag the code dropped."""
+    keys = ("by_ids", "by_sentence_at_most", "never")
+    (ids_, text, never), (b_ids, b_text, b_never) = (
+        [d.get(k, 0) for k in keys] for d in (cover["lost"], cover["broken_lost"])
+    )
+    return (
+        f"Of the {ids_ + text + never} planted links the maps lack, {ids_} were named by their IDs "
+        f"in a tag the code dropped, at most {text} more by a tag with a sentence where an ID "
+        f"belonged, and {never} were never named; of the {b_ids + b_text + b_never} flawed copies "
+        f"whose map lacks the broken link, the same counts are {b_ids}, {b_text} and {b_never}."
+    )
 
 
 def interval(s: dict) -> str:
@@ -298,7 +466,10 @@ def tables(summary: dict) -> str:
     if cover:
         coverage = (
             f"Map coverage (walk): the model's own map contains {cover['share']:.2f} of the "
-            f"planted links, with {cover['extra_per_report']:.1f} extra links per report."
+            f"planted links, with {cover['extra_per_report']:.1f} extra links per report. "
+            f"Computed after the results: the map of the flawed copy holds the broken link in "
+            f"{cover['broken_in_flawed']} of {n} pairs, and {cover['empty_maps']} of "
+            f"{cover['maps']} maps kept no link. {lost_links(cover)}"
         )
     first = next(iter(arms.values()))
     groups = [f"{k} (n={first['by_kind'][k]['n']})" for k in KINDS] + [f"{x} edited" for x in SIDES]
@@ -312,10 +483,17 @@ def tables(summary: dict) -> str:
         for a, s in arms.items()
     ]
     calls = [
-        f"{op} | {s['calls']} | {s['unparsed']} | {s['cut_off']} | {dropped(s['rejected'])} | "
+        f"{op} | {s['calls']} | {s['unparsed']} | {s['cut_off']} | {dropped(s)} | "
         f"{s['max_prompt_tokens']}"
         for op, s in summary["calls"].items()
     ]
+    if any(s["unknown"] for s in summary["calls"].values()):
+        calls_note = (
+            "\nIn brackets, computed after the results: what the map tags dropped as unknown-span "
+            "held where one span ID belonged.\n"
+        )
+    else:
+        calls_note = ""
     return TEMPLATE.format(
         complete=n,
         pairs=summary["pairs"],
@@ -326,12 +504,18 @@ def tables(summary: dict) -> str:
         rule=stops(summary),
         breakdown=md("Reviewer | " + " | ".join(groups), by_group),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
-        calls=md(CALLS, calls),
+        calls=md(CALLS, calls) + calls_note,
     )
 
 
-def dropped(rejected: dict) -> str:
-    return ", ".join(f"{reason} {k}" for reason, k in sorted(rejected.items())) or "none"
+def dropped(s: dict) -> str:
+    """Items dropped by code, by reason; a map's unknown-span drops also by what they held."""
+    parts = []
+    for reason, k in sorted(s["rejected"].items()):
+        held = sorted(s["unknown"].items(), key=lambda x: (-x[1], x[0]))
+        detail = ", ".join(f"{why} {n}" for why, n in held) if reason == "unknown-span" else ""
+        parts.append(f"{reason} {k}" + (f" ({detail})" if detail else ""))
+    return ", ".join(parts) or "none"
 
 
 def figure(summary: dict, path: Path) -> None:

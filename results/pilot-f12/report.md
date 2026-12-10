@@ -25,7 +25,7 @@ last table counts it once.
 | walk - guided | -0.40 [-0.80, 0.00] | 0.5000 | 0 / 2 / 3 / 0 / 0 |
 | walk-map - walk | 0.40 [0.00, 0.80] | 0.5000 | 0 / 0 / 3 / 2 / 0 |
 
-Map coverage (walk): the model's own map contains 0.40 of the planted links, with 1.9 extra links per report.
+Map coverage (walk): the model's own map contains 0.40 of the planted links, with 1.9 extra links per report. Computed after the results: the map of the flawed copy holds the broken link in 2 of 5 pairs, and 0 of 10 maps kept no link. Of the 36 planted links the maps lack, 2 were named by their IDs in a tag the code dropped, at most 0 more by a tag with a sentence where an ID belonged, and 34 were never named; of the 3 flawed copies whose map lacks the broken link, the same counts are 0, 0 and 3.
 
 ## By kind of link and by edited side (descriptive, not registered)
 
@@ -53,5 +53,7 @@ Catches / false alarms, out of the number of pairs in each heading.
 |---|---|---|---|---|---|
 | open | 24 | 0 | 0 | none | 686 |
 | guided | 12 | 0 | 0 | none | 945 |
-| map | 22 | 9 | 0 | repeated 1, same-span 2, unknown-span 19 | 712 |
+| map | 22 | 9 | 0 | repeated 1, same-span 2, unknown-span 19 (several spans in one field 17, no such span 1, text where an ID belonged 1) | 712 |
 | judge | 65 | 0 | 1 | no-quote 8, quote-not-found 1 | 365 |
+
+In brackets, computed after the results: what the map tags dropped as unknown-span held where one span ID belonged.

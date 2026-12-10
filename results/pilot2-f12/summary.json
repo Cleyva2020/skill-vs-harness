@@ -383,6 +383,7 @@
    "cut_off": 1,
    "max_prompt_tokens": 953,
    "rejected": {},
+   "unknown": {},
    "unparsed": 1
   },
   "judge": {
@@ -393,6 +394,7 @@
     "no-quote": 4,
     "quote-not-found": 2
    },
+   "unknown": {},
    "unparsed": 0
   },
   "map": {
@@ -403,6 +405,11 @@
     "same-span": 3,
     "unknown-span": 47
    },
+   "unknown": {
+    "no such span": 1,
+    "several spans in one field": 28,
+    "text where an ID belonged": 18
+   },
    "unparsed": 0
   },
   "open": {
@@ -410,6 +417,7 @@
    "cut_off": 0,
    "max_prompt_tokens": 689,
    "rejected": {},
+   "unknown": {},
    "unparsed": 0
   }
  },
@@ -465,7 +473,18 @@
   }
  },
  "map_coverage": {
+  "broken_in_flawed": 5,
+  "broken_lost": {
+   "never": 7
+  },
+  "empty_maps": 3,
   "extra_per_report": 1.2083333333333333,
+  "lost": {
+   "by_ids": 4,
+   "by_sentence_at_most": 7,
+   "never": 72
+  },
+  "maps": 24,
   "share": 0.4236111111111111
  },
  "pairs": 12

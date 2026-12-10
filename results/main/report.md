@@ -25,7 +25,7 @@ last table counts it once.
 | walk - guided | -0.27 [-0.43, -0.10] | 0.0024 | 4 / 35 / 41 / 15 / 1 |
 | walk-map - walk | 0.38 [0.23, 0.52] | < 0.0001 | 0 / 9 / 48 / 33 / 6 |
 
-Map coverage (walk): the model's own map contains 0.48 of the planted links, with 1.4 extra links per report.
+Map coverage (walk): the model's own map contains 0.48 of the planted links, with 1.4 extra links per report. Computed after the results: the map of the flawed copy holds the broken link in 37 of 96 pairs, and 21 of 192 maps kept no link. Of the 595 planted links the maps lack, 28 were named by their IDs in a tag the code dropped, at most 61 more by a tag with a sentence where an ID belonged, and 506 were never named; of the 59 flawed copies whose map lacks the broken link, the same counts are 4, 4 and 51.
 
 ## Registered predictions
 
@@ -37,6 +37,20 @@ Decided by the rules registered in part 2 of PREDICTIONS.md.
 | P2. The program beats the instructions | walk - guided, difference | -0.27 [-0.43, -0.10] | 0.0024 | Refuted |
 | P3. Finding the links is where the loss is | walk-map - walk, difference | 0.38 [0.23, 0.52] | < 0.0001 | Confirmed |
 | P4. Pointed questions cost false flags | walk - open, false flags per sound report | -1.02 [-1.46, -0.58] | < 0.0001 | Refuted |
+
+### The same contrasts on the edited span only (computed after the results, not registered)
+
+Here a catch needs a flag that cites the span the edit changed, and a false alarm a flag that cites that span in the sound copy; the registered measure counts a flag on either span of the broken link. P4 counts flags, not places, so it has no second reading.
+
+| Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict by the same rule |
+|---|---|---|---|---|
+| P1. Instructions alone change little | guided - open, difference on the edited span | 0.08 [-0.10, 0.27] | 0.4522 | Confirmed |
+| P2. The program beats the instructions | walk - guided, difference on the edited span | -0.19 [-0.34, -0.03] | 0.0353 | Refuted |
+| P3. Finding the links is where the loss is | walk-map - walk, difference on the edited span | 0.35 [0.23, 0.48] | < 0.0001 | Confirmed |
+
+### Findings read again (computed after the results)
+
+The finding pattern pairs an unclosed `<finding>` tag with the next finding's closing tag. Read with a pattern that cannot cross an opening tag, the flags change in 1 of the open and guided replies: guided catches 81/96 with 47/96 false alarms, difference 0.35 [0.23, 0.48]; P1 0.20 [0.04, 0.36] (p 0.0267), Refuted; P2 -0.28 [-0.45, -0.11] (p 0.0017), Refuted. Nothing else changes.
 
 ## Stops and the change of unloading rule (descriptive, added after the run, no verdict)
 
@@ -75,5 +89,7 @@ Catches / false alarms, out of the number of pairs in each heading.
 |---|---|---|---|---|---|
 | open | 192 | 0 | 2 | none | 691 |
 | guided | 192 | 6 | 8 | none | 955 |
-| map | 192 | 0 | 0 | repeated 4, same-span 28, unknown-span 330 | 722 |
+| map | 192 | 0 | 0 | repeated 4, same-span 28, unknown-span 330 (several spans in one field 194, text where an ID belonged 121, no such span 15) | 722 |
 | judge | 910 | 1 | 1 | no-quote 56, quote-not-found 34 | 367 |
+
+In brackets, computed after the results: what the map tags dropped as unknown-span held where one span ID belonged.

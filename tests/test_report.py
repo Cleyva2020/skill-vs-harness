@@ -4,7 +4,17 @@ import json
 
 from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness
-from skill_vs_harness.report import analyse, main, pvalue, tables, verdict
+from skill_vs_harness.report import (
+    analyse,
+    edited_only,
+    main,
+    named,
+    pvalue,
+    reread,
+    tables,
+    unknown_why,
+    verdict,
+)
 from skill_vs_harness.reports import make_pairs, pair_to_json
 
 from simulated import Simulated
@@ -33,7 +43,15 @@ def test_exact_reviewers_give_a_difference_of_one_and_null_contrasts(tmp_path):
         assert summary["arms"][arm]["unparsed"] == 0
     for c in summary["contrasts"].values():
         assert c["mean"] == 0 and c["p"] == 1
-    assert summary["map_coverage"] == {"share": 1.0, "extra_per_report": 0.0}
+    assert summary["map_coverage"] == {
+        "share": 1.0,
+        "extra_per_report": 0.0,
+        "broken_in_flawed": 24,
+        "empty_maps": 0,
+        "maps": 48,
+        "lost": {},
+        "broken_lost": {},
+    }
     assert summary["arms"]["walk-map"]["calls"] == 6 and summary["arms"]["walk"]["calls"] == 7
     report = (tmp_path / "run" / "report.md").read_text()
     assert "| walk-map | 24/24 | 0/24 | 1.00 [1.00, 1.00] |" in report
@@ -52,7 +70,9 @@ def test_a_run_of_one_reviewer_is_reported_alone(tmp_path):
 
 def test_a_partial_map_shows_as_coverage_and_lost_catches(tmp_path):
     summary = write_run(tmp_path, Simulated(PAIRS, maps=3))
-    assert summary["map_coverage"]["share"] == 0.5
+    cover = summary["map_coverage"]
+    assert cover["share"] == 0.5 and cover["lost"] == {"never": 3 * 48}
+    assert cover["broken_in_flawed"] == 12 and cover["broken_lost"] == {"never": 12}
     walk = summary["arms"]["walk"]
     assert walk["catches"] == 12 and walk["by_kind"]["causal"]["catches"] == 0
     contrast = summary["contrasts"]["walk-map - walk"]
@@ -82,6 +102,11 @@ def test_the_predictions_are_decided_on_the_main_run_only(tmp_path):
     assert summary["verdicts"]["P3"]["mean"] == summary["contrasts"]["walk-map - walk"]["mean"]
     report = (tmp_path / "main" / "report.md").read_text()
     assert "| P3. Finding the links is where the loss is | walk-map - walk, difference |" in report
+    # these reviewers cite both spans of a link, so the edited-span reading gives the same verdicts
+    edited = {name: v["verdict"] for name, v in summary["edited_span"].items()}
+    assert edited == {"P1": "Confirmed", "P2": "Refuted", "P3": "Confirmed"}
+    assert "edited span only (computed after the results, not registered)" in report
+    assert "read_again" not in summary  # every simulated finding is closed
     false_flags = write_run(tmp_path, Simulated(PAIRS, judges="all"), name="other")
     assert "verdicts" not in false_flags
     assert "Registered predictions" not in (tmp_path / "other" / "report.md").read_text()
@@ -118,3 +143,51 @@ def test_a_change_of_unloading_rule_is_described_on_both_sides(tmp_path):
 
 def test_a_p_value_too_small_for_four_decimals_is_not_printed_as_zero():
     assert (pvalue(5.8e-06), pvalue(0.0324), pvalue(0.0001)) == ("< 0.0001", "0.0324", "0.0001")
+
+
+def test_the_edited_span_reading_needs_the_span_the_edit_changed():
+    pair = PAIRS[0]
+    edited = getattr(pair.broken, pair.side)
+    other = pair.broken.evidence if pair.side == "claim" else pair.broken.claim
+
+    class FlagsInFlawedCopy:  # a reviewer that flags one span, in the flawed copy only
+        def __init__(self, span):
+            self.span = span
+
+        def flags(self, arm, pair, copy):
+            return [frozenset({self.span})] if copy == "flawed" else []
+
+    assert edited_only(FlagsInFlawedCopy(edited), "open", [pair]) == [1]
+    assert edited_only(FlagsInFlawedCopy(other), "open", [pair]) == [0]
+
+
+def test_a_dropped_map_tag_is_split_by_what_it_held():
+    def why(claim, evidence):
+        return unknown_why({"claim": claim, "evidence": evidence})
+
+    several = "several spans in one field"
+    assert why("S16", "T1,T2") == why("S3", "T1|T2") == why("S30", "T1, T2") == several
+    assert why("THE MEAN HEIGHT ROSE BY 16.9 CM.", "T1") == "text where an ID belonged"
+    assert why("S31", "T1") == why("S2", "T9") == "no such span"
+
+
+def test_a_link_the_map_lacks_is_traced_to_the_tags_the_code_dropped():
+    def tag(claim, evidence):
+        return {"claim": claim, "evidence": evidence, "reason": "unknown-span"}
+
+    link, sentence = ("S16", "T2"), "THE MEAN SCORE ROSE TO 60.8."
+    assert named(link, [tag("S16", "T1,T2")]) == "by_ids"
+    assert named(link, [tag(sentence, "T2")]) == "by_sentence_at_most"
+    assert named(link, [tag(sentence, "T1"), tag("S16", "S31"), tag("S3", "T1,T2")]) == "never"
+
+
+def test_an_unclosed_finding_raises_no_flag_when_read_again():
+    pair = PAIRS[0]
+    first, second = list(pair.flawed.spans)[:2]
+    reply = f'<finding spans="{first}">no closing tag\n<finding spans="{second}">closed</finding>'
+
+    class OneReply:
+        def records(self, arm, pair, copy):
+            return [{"reply": reply}]
+
+    assert reread(OneReply(), "guided", pair, "flawed") == [frozenset({second})]
