@@ -1,0 +1,55 @@
+# Results
+
+12 pairs with every call in the log, of 12 planned. One pair is one unit; intervals
+are 95% percentile bootstrap intervals over pairs (10,000 resamples).
+
+## Main table
+
+| Reviewer | Catch | False alarm at the same place | Difference | d' | False flags per sound report | Sound reports with no flag | Calls per report | Tokens per report | Unparsed calls |
+|---|---|---|---|---|---|---|---|---|---|
+| open | 11/12 | 10/12 | 0.08 [0.00, 0.25] | 0.33 | 3.58 [2.83, 4.33] | 0.00 [0.00, 0.00] | 1.0 | 861 | 0 |
+| guided | 12/12 | 7/12 | 0.42 [0.17, 0.67] | 1.57 | 2.17 [1.42, 2.92] | 0.08 [0.00, 0.25] | 1.0 | 1110 | 1 |
+| walk | 7/12 | 4/12 | 0.25 [0.00, 0.50] | 0.59 | 2.17 [1.25, 3.00] | 0.25 [0.00, 0.50] | 4.8 | 2275 | 0 |
+| walk-map | 11/12 | 4/12 | 0.58 [0.33, 0.83] | 1.59 | 2.42 [1.83, 3.00] | 0.00 [0.00, 0.00] | 6.0 | 2206 | 0 |
+
+d' assumes equal-variance normal evidence and adds 0.5 to each count. A call that could not be
+parsed counts as a call that raised no flag.
+
+## Paired contrasts of the difference
+
+| Contrast | Mean | Exact sign-flip p | Pairs at -2 / -1 / 0 / +1 / +2 |
+|---|---|---|---|
+| guided - open | 0.33 [0.08, 0.58] | 0.1250 | 0 / 0 / 8 / 4 / 0 |
+| walk - guided | -0.17 [-0.50, 0.17] | 0.6250 | 0 / 3 / 8 / 1 / 0 |
+| walk-map - walk | 0.33 [0.08, 0.58] | 0.1250 | 0 / 0 / 8 / 4 / 0 |
+
+Map coverage (walk): the model's own map contains 0.42 of the planted links, with 1.2 extra links per report.
+
+## By kind of link and by edited side (descriptive, not registered)
+
+Catches / false alarms, out of the number of pairs in each heading.
+
+| Reviewer | number (n=2) | arithmetic (n=2) | significance (n=2) | causal (n=2) | scope (n=2) | surrogate (n=2) | claim edited | evidence edited |
+|---|---|---|---|---|---|---|---|---|
+| open | 1 / 1 | 2 / 2 | 2 / 1 | 2 / 2 | 2 / 2 | 2 / 2 | 5 / 5 | 6 / 5 |
+| guided | 2 / 1 | 2 / 2 | 2 / 1 | 2 / 2 | 2 / 0 | 2 / 1 | 6 / 4 | 6 / 3 |
+| walk | 2 / 0 | 2 / 2 | 1 / 1 | 0 / 0 | 1 / 0 | 1 / 1 | 4 / 2 | 3 / 2 |
+| walk-map | 2 / 0 | 2 / 1 | 2 / 0 | 2 / 1 | 1 / 0 | 2 / 2 | 6 / 2 | 5 / 2 |
+
+## Difference with each setting left out
+
+| Reviewer | without clinic | without school | without farm | without software |
+|---|---|---|---|---|
+| open | 0.11 | 0.00 | 0.11 | 0.11 |
+| guided | 0.33 | 0.33 | 0.56 | 0.44 |
+| walk | 0.11 | 0.22 | 0.33 | 0.33 |
+| walk-map | 0.44 | 0.56 | 0.67 | 0.67 |
+
+## Calls in the log
+
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+|---|---|---|---|---|---|
+| open | 24 | 0 | 0 | none | 689 |
+| guided | 24 | 1 | 1 | none | 953 |
+| map | 24 | 0 | 0 | same-span 3, unknown-span 47 | 720 |
+| judge | 110 | 0 | 0 | no-quote 4, quote-not-found 2 | 364 |
