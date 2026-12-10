@@ -1,0 +1,76 @@
+{
+ "proposals": {
+  "number-0": "Flag only if a reported outcome contradicts the original evidence value for that specific claim.",
+  "number-1": "Flag claims where the reported mean score is significantly higher than the actual mean in the same evidence row.",
+  "number-2": "If the reported end value differs from the evidence's end value, flag it as broken.",
+  "number-3": "If a claim's mean score matches another claim's evidence value for a different group or time point, flag it as broken.",
+  "number-4": "Flag only if the reported improvement is worse than or equal to the control group's improvement.",
+  "scope-0": "If the claim exceeds the specific population or scope described in the evidence, flag it.",
+  "scope-1": "If the claim extends a limited sample to a broader group, flag it; if the claim restricts a broad sample or repeats a specific limitation, do not flag.",
+  "scope-2": "If a claim generalizes beyond the study's specific scope (e.g., claiming results apply to all towns when only one city was studied), flag it as broken.",
+  "scope-3": "If the evidence restricts the sample to a single subgroup (e.g., one location or demographic), flag any claim extending results to a broader group.",
+  "scope-4": "If a claim generalizes beyond the specific sample population, flag it."
+ },
+ "again": {
+  "number": {
+   "D": {
+    "improve": 5,
+    "worsen": 2,
+    "p": 0.2265625,
+    "accept": false
+   },
+   "false alarm": {
+    "improve": 4,
+    "worsen": 0,
+    "p": 0.0625,
+    "accept": false
+   },
+   "catch": {
+    "improve": 2,
+    "worsen": 3,
+    "p": 0.8125,
+    "accept": false
+   }
+  },
+  "scope": {
+   "D": {
+    "improve": 2,
+    "worsen": 6,
+    "p": 0.96484375,
+    "accept": false
+   },
+   "false alarm": {
+    "improve": 2,
+    "worsen": 5,
+    "p": 0.9375,
+    "accept": false
+   },
+   "catch": {
+    "improve": 0,
+    "worsen": 1,
+    "p": 1.0,
+    "accept": false
+   }
+  },
+  "all": {
+   "D": {
+    "improve": 7,
+    "worsen": 8,
+    "p": 0.696380615234375,
+    "accept": false
+   },
+   "false alarm": {
+    "improve": 6,
+    "worsen": 5,
+    "p": 0.5,
+    "accept": false
+   },
+   "catch": {
+    "improve": 2,
+    "worsen": 4,
+    "p": 0.890625,
+    "accept": false
+   }
+  }
+ }
+}
