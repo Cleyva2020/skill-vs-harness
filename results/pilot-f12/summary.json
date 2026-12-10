@@ -1,4 +1,16 @@
 {
+ "approvals": {
+  "findings": {
+   "guided": {
+    "ending_on_approval": 1,
+    "findings": 21
+   },
+   "open": {
+    "ending_on_approval": 0,
+    "findings": 21
+   }
+  }
+ },
  "arms": {
   "guided": {
    "alarm": {

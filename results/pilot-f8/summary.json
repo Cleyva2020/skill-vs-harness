@@ -1,4 +1,12 @@
 {
+ "approvals": {
+  "findings": {
+   "open": {
+    "ending_on_approval": 0,
+    "findings": 85
+   }
+  }
+ },
  "arms": {
   "open": {
    "alarm": {

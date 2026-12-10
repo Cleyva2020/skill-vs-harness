@@ -17,6 +17,8 @@ parsed counts as a call that raised no flag. Calls, tokens and unparsed calls he
 reviewer needs on its own; one logged reply can serve both copies and both walk reviewers, and the
 last table counts it once.
 
+Findings that end on an approval, by the rule of the note on a second reading in PREDICTIONS.md: open 0 of 21, guided 1 of 21.
+
 ## Paired contrasts of the difference
 
 | Contrast | Mean | Exact sign-flip p | Pairs at -2 / -1 / 0 / +1 / +2 |
