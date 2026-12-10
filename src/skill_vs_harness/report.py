@@ -34,6 +34,38 @@ TEXT = "text where an ID belonged"
 CLOSED = re.compile(  # a finding whose body holds no other opening tag
     r'<finding\s+spans\s*=\s*"([^"]*)"\s*>((?:(?!<finding).)*?)</finding>', re.S | re.I
 )
+# The second reading registered for the Claude models (PREDICTIONS.md, the note on a second
+# reading): an open or guided finding whose text ends on an approval is not a flag. Its end is the
+# part after its last sentence end, semicolon or contrast word. That part approves when it holds an
+# approval word or denies a problem, and no negation or problem word outside those denials and the
+# reports' own "not significant", "not measured" and "not studied".
+LAST_PART = re.compile(
+    r"[.!?](?=\s|$)|;|\b(?:but|however|yet|though|although|whereas|while)\b", re.I
+)
+PROBLEM = r"(?:contradiction|error|issue|problem|discrepancy|inconsistency|flaw|weakness|concern)s?"
+DENIED = re.compile(
+    rf"\bno\s+(?:\w+\s+)?{PROBLEM}\b|\bnot\s+an?\s+(?:\w+\s+)?{PROBLEM}\b"
+    rf"|\b(?:does|do|did)\s+not\s+(?:represent|constitute|pose)\s+an?\s+(?:\w+\s+)?{PROBLEM}\b"
+    r"|\b(?:does|do|did)\s+not\s+(?:contradict|conflict)\b"
+    r"|\brather\s+than\s+an?\s+(?:\w+\s+)?(?:unsupported|weak|flaw|problem|error|issue)\w*",
+    re.I,
+)
+QUOTED = re.compile(
+    r"\bnot?\s+(?:statistically\s+)?significant\w*|\bnot\s+(?:measured|studied)\b", re.I
+)
+APPROVAL = re.compile(
+    r"\b(?:correct|correctly|accurate|accurately|consistent|supported|valid|sound|fine|justified|"
+    r"appropriate|verified|match|matches|matched|matching|follows|aligns|satisfies)\b"
+    r"|\bchecks\s+out\b",
+    re.I,
+)
+OBJECTION = re.compile(
+    r"\b(?:not|no|never|cannot|without|rather|despite)\b|n['\u2019]t\b|\b(?:incorrect|inconsisten|"
+    r"inaccura|invalid|unsupported|unjustified|mismatch|contradict|overstat|overclaim|exaggerat|"
+    r"mislead|undermin|violat|impossib|confus|error|flaw|problem|issue|discrepanc|weakness|unclear|"
+    r"ambigu|fail)\w*",
+    re.I,
+)
 CONTRASTS = (("guided", "open"), ("walk", "guided"), ("walk-map", "walk"))
 REGISTERED_RUN = "main"  # the registered predictions are decided on this run only
 RULE_CHANGE = "main-052"  # the first main pair finished after the unloading rule changed
@@ -272,6 +304,42 @@ def second_look(harness: Harness, done: dict, pairs: list, verdicts: dict) -> di
     }
 
 
+def ends_on_approval(text: str) -> bool:
+    """The rule written above LAST_PART."""
+    parts = [part.strip(" \t\n,.()'\"\u2018\u2019\u201c\u201d") for part in LAST_PART.split(text)]
+    end = next((part for part in reversed(parts) if part), "")
+    rest = QUOTED.sub(" ", DENIED.sub(" ", end))
+    return bool(DENIED.search(end) or APPROVAL.search(rest)) and not OBJECTION.search(rest)
+
+
+def unapproved(harness: Harness, arm: str, pair, copy: str) -> list[frozenset[str]]:
+    """An open or guided reply's flags, leaving out the findings that end on an approval."""
+    items = harness.records(arm, pair, copy)[0]["items"]
+    return [frozenset(i["spans"]) for i in items if i["ok"] and not ends_on_approval(i["text"])]
+
+
+def approvals(harness: Harness, done: dict, pairs: list) -> tuple[dict, dict]:
+    """Open's and guided's findings and how many end on an approval, and every reviewer's outcomes
+    when those findings are not flags (walk and walk-map do not change)."""
+    counts, again = {}, dict(done)
+    for arm in ("open", "guided"):
+        if arm in done:
+            items = [
+                i
+                for pair in pairs
+                for copy in COPIES
+                for i in harness.records(arm, pair, copy)[0]["items"]
+                if i["ok"]
+            ]
+            ending = sum(ends_on_approval(i["text"]) for i in items)
+            counts[arm] = {"findings": len(items), "ending_on_approval": ending}
+            flags = ({c: unapproved(harness, arm, p, c) for c in COPIES} for p in pairs)
+            again[arm] = [
+                outcome(p, f["sound"], f["flawed"]) for p, f in zip(pairs, flags, strict=True)
+            ]
+    return counts, again
+
+
 def verdict(name: str, c: dict) -> str:
     """The rules registered in part 2 of PREDICTIONS.md. P1: Refuted if p < 0.05, Confirmed if
     the mean is within 0.10 of zero. P2 and P3: Refuted if the mean is at or below 0, Confirmed
@@ -366,6 +434,9 @@ def analyse(
             summary["contrasts"][f"{a} - {b}"] = contrast(done[a], done[b])
     if "walk" in arms:
         summary["map_coverage"] = coverage(harness, kept)
+    counts, unapproved_done = approvals(harness, done, kept)
+    if counts:
+        summary["approvals"] = {"findings": counts}
     if registered and arms == list(ARMS):
         summary["verdicts"], summary["edited_span"] = {}, {}
         edited = {arm: edited_only(harness, arm, kept) for arm in arms}
@@ -379,6 +450,12 @@ def analyse(
         if again:
             summary["read_again"] = again
         summary["second_look"] = second_look(harness, done, kept, summary["verdicts"])
+        second = summary["approvals"]
+        second["arms"] = {a: summarize(unapproved_done[a]) for a in counts}
+        second["verdicts"] = {}
+        for name, (_, a, b, field) in PREDICTIONS.items():
+            c = paired(unapproved_done[a], unapproved_done[b], field)
+            second["verdicts"][name] = {**c, "verdict": verdict(name, c)}
     ids = [p.pair_id for p in pairs]
     cut = ids.index(rule_change) if rule_change in ids else None
     if cut is not None and keep[0] < cut <= keep[-1]:  # complete pairs on both sides
@@ -398,7 +475,7 @@ d' assumes equal-variance normal evidence and adds 0.5 to each count. A call tha
 parsed counts as a call that raised no flag. Calls, tokens and unparsed calls here count what each
 reviewer needs on its own; one logged reply can serve both copies and both walk reviewers, and the
 last table counts it once.
-
+{approval}
 ## Paired contrasts of the difference
 
 {contrasts}
@@ -424,6 +501,7 @@ CALLS = (
     "Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt"
 )
 VERDICTS = "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict"
+SECOND_READING = "If findings that end on an approval are not flags"
 EDITED = "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict by the same rule"
 EDITED_INTRO = (
     "Here a catch needs a flag that cites the span the edit changed, and a false alarm a flag that "
@@ -457,13 +535,16 @@ def decided(summary: dict) -> str:
     """The section on the registered predictions, empty for a run that does not decide them."""
     if "verdicts" not in summary:
         return ""
+    second = summary.get("approvals", {}).get("verdicts", {})
     rows = [
         f"{name}. {PREDICTIONS[name][0]} | {PREDICTIONS[name][1]} - {PREDICTIONS[name][2]}, "
         f"{MEASURES[PREDICTIONS[name][3]]} | {interval(c)} | {pvalue(c['p'])} | {c['verdict']}"
+        + (f" | {reading(second[name])}" if second else "")
         for name, c in summary["verdicts"].items()
     ]
+    header = VERDICTS + (f" | {SECOND_READING}" if second else "")
     intro = "Decided by the rules registered in part 2 of PREDICTIONS.md."
-    text = f"\n## Registered predictions\n\n{intro}\n\n{md(VERDICTS, rows)}"
+    text = f"\n## Registered predictions\n\n{intro}\n\n{md(header, rows)}{second_reading(summary)}"
     edited = [
         f"{name}. {PREDICTIONS[name][0]} | {PREDICTIONS[name][1]} - {PREDICTIONS[name][2]}, "
         f"difference on the edited span | {interval(c)} | {pvalue(c['p'])} | {c['verdict']}"
@@ -474,6 +555,40 @@ def decided(summary: dict) -> str:
         title += " (computed after the results, not registered)"
         text += f"\n### {title}\n\n{EDITED_INTRO}\n\n{md(EDITED, edited)}" + drops_text(summary)
     return text + read_again_text(summary) + second_look_text(summary)
+
+
+def reading(c: dict) -> str:
+    return f"{interval(c)}, p {pvalue(c['p'])}: {c['verdict']}"
+
+
+def approval_counts(summary: dict) -> str:
+    counts = summary.get("approvals", {}).get("findings")
+    if not counts:
+        return ""
+    each = ", ".join(
+        f"{arm} {c['ending_on_approval']} of {c['findings']}" for arm, c in counts.items()
+    )
+    return (
+        "\nFindings that end on an approval, by the rule of the note on a second reading in "
+        f"PREDICTIONS.md: {each}.\n"
+    )
+
+
+def second_reading(summary: dict) -> str:
+    second = summary.get("approvals", {})
+    if "verdicts" not in second:
+        return ""
+    n = summary["complete"]
+    arms = "; ".join(
+        f"{a} catches {s['catches']}/{n} with {s['alarms']}/{n} false alarms, difference "
+        f"{interval(s['difference'])}, false flags per sound report {interval(s['false_flags'])}"
+        for a, s in second["arms"].items()
+    )
+    return (
+        "\nThe last column, computed after the results, reads open's and guided's findings by the "
+        "rule that PREDICTIONS.md registers for the Claude models (the note on a second reading): "
+        f"a finding whose text ends on an approval is not a flag. Read so, {arms}.\n"
+    )
 
 
 def drops_text(summary: dict) -> str:
@@ -659,6 +774,7 @@ def tables(summary: dict) -> str:
         complete=n,
         pairs=summary["pairs"],
         main=md(MAIN, main),
+        approval=approval_counts(summary),
         contrasts=md(CONTRAST, contrasts),
         coverage=coverage,
         verdicts=decided(summary),

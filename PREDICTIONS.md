@@ -560,3 +560,39 @@ Added on 2026-12-10, while the Haiku pilot ran and before any of its results wer
 question says that with the true links the program "was the best of the four reviewers". It had
 the highest difference, 0.45, but its lead over guided, 0.10, is not clear (p = 0.27, computed
 after the main run and not registered). Nothing else in part 3 changes, L1 to L3 included.
+
+## Note on a second reading, added before the Claude main runs
+
+Added on 2026-12-10, after the Haiku pilot's calls and before any of its replies were read, and
+before any main-run request to a Claude model. For each Claude model's main run, L1 to L3 keep
+the scoring and the verdicts registered in part 3. Beside each verdict the report shows the
+verdict under one second reading, and the README says so if any differs: an open or guided
+finding whose text ends on an approval is not a flag. Walk and walk-map flags are judged
+verdicts and do not change.
+
+The rule is `ends_on_approval` in `report.py`, with tests:
+
+- **The end of a finding** is its text after the last sentence end, the last semicolon, or the
+  last of the words but, however, yet, though, although, whereas and while.
+- **The end approves** when it holds an approval word or denies a problem, and holds no negation
+  or problem word.
+  - Approval words: correct, correctly, accurate, accurately, consistent, supported, valid,
+    sound, fine, justified, appropriate, verified, match, matches, matched, matching, follows,
+    aligns, satisfies, "checks out".
+  - Denials: "no" or "not a" before contradiction, error, issue, problem, discrepancy,
+    inconsistency, flaw, weakness or concern ("no contradiction here", "not a weakness"); "does
+    not represent a problem" and the like; "does not contradict"; "rather than an unsupported
+    claim" and the like.
+  - Negations and problem words: not, no, never, cannot, without, rather, despite, -n't, and
+    words that start with incorrect, inconsisten, inaccura, invalid, unsupported, unjustified,
+    mismatch, contradict, overstat, overclaim, exaggerat, mislead, undermin, violat, impossib,
+    confus, error, flaw, problem, issue, discrepanc, weakness, unclear, ambigu or fail. The
+    denials and the reports' own wording ("not significant", "not statistically significant",
+    "no significant", "not measured", "not studied") do not count.
+
+The rule was fixed on the small model's main run, after its results. There it marks 4 of open's
+639 findings and 47 of guided's 459. Read by hand, all 47 of guided's end by approving the claim
+they discuss, nine of them after withdrawing an objection (main-030 ends "So no contradiction
+here."). Open's 4 include main-073's catch of S17, which ends by approving S18, so the rule drops
+that real catch. Read this way, the small model's four verdicts do not change (the last column
+of the verdict table in `results/main/report.md`).

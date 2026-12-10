@@ -51,13 +51,14 @@ call log by `make reproduce`; the predictions and their rules are in
 - A catch is defined by place, not by reason. In main-085 the open reviewer's catch cites the
   edited sentence but argues that the tool had no effect, without noticing that the figure
   disagrees with the table.
+- An open or guided finding counts as a flag wherever it points, even when its text calls the
+  claim fine (main-030: "so this is supported") or repeats another finding, while a walk flag
+  needs the judge's "not supported". By the rule fixed for the Claude models, 4 of open's 639
+  findings and 47 of guided's 459 end on an approval; read as no flags, they change no verdict
+  (guided's false alarms fall from 47 to 42; computed after the results).
 - The guide has one rule for each of the six kinds of flaw planted here, and it says a limitation
   stated openly is not a weakness, which is how the sound copies word their limits. So the
   "instructions" are a checklist written for this test, a best case for the guided reviewer.
-- An open or guided finding counts as a flag wherever it points, even when its text calls the
-  claim fine (main-030: "so this is supported"), and a repeated finding counts again. A walk flag
-  needs the judge to answer "not supported", so false flags are counted more loosely for open and
-  guided.
 - In each setting, the four causal, scope or surrogate pairs show the same flaw word for word, so
   the 96 pairs are not all independent. Counting each such group once, P2, P3 and P4 keep p at or
   below 0.02 and P1's p becomes 0.082, which its rule would call inconclusive (computed after the

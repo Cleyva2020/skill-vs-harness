@@ -9,6 +9,7 @@ from skill_vs_harness.report import (
     analyse,
     edited_drops,
     edited_only,
+    ends_on_approval,
     grouped,
     main,
     named,
@@ -16,6 +17,7 @@ from skill_vs_harness.report import (
     reread,
     sound_links_flagged,
     tables,
+    unapproved,
     unknown_why,
     verdict,
 )
@@ -123,8 +125,15 @@ def test_the_predictions_are_decided_on_the_main_run_only(tmp_path):
     ]
     assert set(look["grouped"]) == {"P1", "P2", "P3", "P4"}
     assert look["edited_drops"]["walk-map"] == {"catches": 0, "claim_catches": 0, "alarms": 0}
+    # the simulated findings name a kind of link and approve nothing, so the second reading agrees
+    second = summary["approvals"]
+    assert second["findings"]["guided"]["ending_on_approval"] == 0
+    assert {n: v["verdict"] for n, v in second["verdicts"].items()} == verdicts
+    assert "| Verdict | If findings that end on an approval are not flags |" in report
     false_flags = write_run(tmp_path, Simulated(PAIRS, judges="all"), name="other")
     assert "verdicts" not in false_flags and "second_look" not in false_flags
+    assert set(false_flags["approvals"]) == {"findings"}  # counted on every run, decided on main
+    assert "Findings that end on an approval" in (tmp_path / "other" / "report.md").read_text()
     assert "Registered predictions" not in (tmp_path / "other" / "report.md").read_text()
 
 
@@ -248,3 +257,44 @@ def test_a_flag_on_a_sound_link_counts_for_that_link_kind():
     assert sound_links_flagged(FlagsSpan(pair.links[0].claim, "flawed"), "open", [pair]) == {
         k: 0 for k in KINDS
     }
+
+
+def test_a_finding_that_ends_on_an_approval_is_told_from_one_that_objects():
+    approving = [
+        "S19 correctly follows from the p-value.",
+        "The mean of 60.8 matches the table exactly, so this claim is supported by the evidence.",
+        "So no contradiction here.",
+        "The claim that walking was not measured is consistent with S14, so this is not a problem.",
+        "S17 contradicts T1; however, as 0.004 < 0.05 the claim is correct and there is no error.",
+        "This is stated openly as a limitation, so it does not contradict the report's claims.",
+        "S19 says the difference was not statistically significant, which matches p = 0.34 in S16.",
+        "S16's t-test is sound for a difference in means.",
+    ]
+    objecting = [
+        "S17 says 76.5 but T1 shows 60.6.",
+        "S18 does not match T2.",
+        "The causal claim in S20 cannot be supported, because patients chose their group (S11).",
+        "S18 matches T2, but S17 contradicts T1.",
+        "The rise in S19 is not supported by T1.",
+        "Only random assignment supports this, and S11 says teams chose for themselves.",
+        "The t-test would be valid only for randomised groups, which these are not.",
+        "S18\u2019s 72.4 isn\u2019t consistent with T2.",
+        "S20 attributes the difference to the programme without random assignment.",
+    ]
+    assert [t for t in approving if not ends_on_approval(t)] == []
+    assert [t for t in objecting if ends_on_approval(t)] == []
+    # only the end is read: a catch of S17 that ends by approving S18 is not a flag
+    assert ends_on_approval("S17 says 76.5, but T1 shows 60.6; S18 correctly computes the rise.")
+
+
+def test_findings_that_end_on_an_approval_are_left_out_of_the_flags():
+    class Findings:  # a reviewer whose findings in each copy are given
+        def records(self, arm, pair, copy):
+            items = [
+                {"ok": True, "spans": ["S1"], "text": "S1 matches T1, so this is correct."},
+                {"ok": True, "spans": ["S2"], "text": "S2 does not match T2."},
+                {"ok": False, "spans": [], "text": "S3 is wrong."},
+            ]
+            return [{"items": items}]
+
+    assert unapproved(Findings(), "guided", PAIRS[0], "sound") == [frozenset({"S2"})]

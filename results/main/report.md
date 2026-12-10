@@ -17,6 +17,8 @@ parsed counts as a call that raised no flag. Calls, tokens and unparsed calls he
 reviewer needs on its own; one logged reply can serve both copies and both walk reviewers, and the
 last table counts it once.
 
+Findings that end on an approval, by the rule of the note on a second reading in PREDICTIONS.md: open 4 of 639, guided 47 of 459.
+
 ## Paired contrasts of the difference
 
 | Contrast | Mean | Exact sign-flip p | Pairs at -2 / -1 / 0 / +1 / +2 |
@@ -31,12 +33,14 @@ Map coverage (walk): the model's own map contains 0.48 of the planted links, wit
 
 Decided by the rules registered in part 2 of PREDICTIONS.md.
 
-| Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict |
-|---|---|---|---|---|
-| P1. Instructions alone change little | guided - open, difference | 0.19 [0.03, 0.34] | 0.0324 | Refuted |
-| P2. The program beats the instructions | walk - guided, difference | -0.27 [-0.43, -0.10] | 0.0024 | Refuted |
-| P3. Finding the links is where the loss is | walk-map - walk, difference | 0.38 [0.23, 0.52] | < 0.0001 | Confirmed |
-| P4. Pointed questions cost false flags | walk - open, false flags per sound report | -1.02 [-1.46, -0.58] | < 0.0001 | Refuted |
+| Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict | If findings that end on an approval are not flags |
+|---|---|---|---|---|---|
+| P1. Instructions alone change little | guided - open, difference | 0.19 [0.03, 0.34] | 0.0324 | Refuted | 0.25 [0.09, 0.41], p 0.0040: Refuted |
+| P2. The program beats the instructions | walk - guided, difference | -0.27 [-0.43, -0.10] | 0.0024 | Refuted | -0.32 [-0.48, -0.17], p 0.0003: Refuted |
+| P3. Finding the links is where the loss is | walk-map - walk, difference | 0.38 [0.23, 0.52] | < 0.0001 | Confirmed | 0.38 [0.23, 0.52], p < 0.0001: Confirmed |
+| P4. Pointed questions cost false flags | walk - open, false flags per sound report | -1.02 [-1.46, -0.58] | < 0.0001 | Refuted | -1.01 [-1.44, -0.58], p < 0.0001: Refuted |
+
+The last column, computed after the results, reads open's and guided's findings by the rule that PREDICTIONS.md registers for the Claude models (the note on a second reading): a finding whose text ends on an approval is not a flag. Read so, open catches 81/96 with 67/96 false alarms, difference 0.15 [0.02, 0.26], false flags per sound report 3.27 [2.91, 3.65]; guided catches 80/96 with 42/96 false alarms, difference 0.40 [0.27, 0.52], false flags per sound report 2.18 [1.94, 2.42].
 
 ### The same contrasts on the edited span only (computed after the results, not registered)
 
