@@ -888,3 +888,42 @@ are where a written rule moved this model before.
 
 The report of this part gives the four verdicts, one table of kinds by measurement, and the rules
 themselves.
+
+### Amendment 1: a larger gate, and the gate's noise
+
+Committed and pushed on 2026-12-10 after the text above and before any request of this part to a
+model, the pilot's included. It changes two things and nothing else.
+
+**The gate reads 48 validation pairs per kind, not 24.** That is 12 per validation setting instead
+of 6, made the same way with i from 0 to 11, so the first six of each setting and kind are the
+pairs described above. The run then has 552 pairs: 48 training, 288 validation and 216 test. A
+stage is at most 210 calls (16 training reviews, 2 proposals and 192 validation reviews) and the
+run at most 4248: two arms of six stages, and four sets of rules on the test pairs. The pilot's
+estimate of hours uses 4248.
+
+Why: the reviews with and without a candidate are separate draws at temperature 0.7, so a pair's
+score can change when the rule changes nothing. The table gives the chance in 100 that a gate
+accepts a rule. It was computed before any data of this part, from the main run's rates for this
+model's open reviewer (82 catches and 67 false alarms per 100), with every review an independent
+draw; `tests/test_gate_power.py` recomputes it.
+
+| A rule that | D gate, 24 pairs | D gate, 48 | False-alarm gate, 24 | False-alarm gate, 48 |
+|---|---|---|---|---|
+| changes nothing | 3 | 3 | 2 | 3 |
+| does what the hand-written guide did: false alarms 67 to 47, catches 82 to 80 | 18 | 34 | 29 | 56 |
+| halves false alarms, 67 to 33, and keeps the catches | 49 | 81 | 67 | 94 |
+| cuts false alarms to 17 and keeps the catches | 83 | 99 | 96 | 100 |
+| quiets the reviewer: false alarms 67 to 20, catches 82 to 40 | 5 | 8 | 93 | 100 |
+
+With 24 pairs the D gate would turn away half of the rules that halve false alarms. The
+false-alarm gate accepts the same rule more often than the D gate, because a pair's false alarm
+is one draw and its D is two: where the two arms accept different rules, part of the difference is
+that. Pairs differ in difficulty, so independent draws overstate the noise, and the pilot measures
+it.
+
+**The pilot also measures the gate's noise.** After its proposals, the reviewer with no rules
+reviews the 32 pilot pairs a second time: the same prompts, each call with a second seed (the
+call's identity with the word `again` added), 64 more calls. Reported with no verdict: how many of
+the 32 pairs change score between the two reviews, for each gate's score and by kind, and what
+each of the three gates would decide if the second review were a candidate's. These calls enter
+the pilot's timing.
