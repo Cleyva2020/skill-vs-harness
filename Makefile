@@ -7,11 +7,13 @@ RUN = $(PY) -m skill_vs_harness.run
 # The pilot pairs have their own seed, never reused for the main run. FILLERS is the difficulty
 # knob (unlinked sentences per report): 4 first, then 8 and 12 if the open reviewer catches more
 # than 85% of the pilot flaws. ARMS limits a run to some of the reviewers, e.g. ARMS=open.
+# results/pilot-f* hold the first pilot, on pairs from the generator before its fixes;
+# results/pilot2-f* hold the pilot on pairs from the fixed generator.
 PILOT_SEED := 20261211
 MAIN_SEED := 20261212
 FILLERS ?= 4
 N ?= 96
-PILOT = results/pilot-f$(FILLERS)
+PILOT = results/pilot2-f$(FILLERS)
 MAIN = results/main
 DIR ?= $(PILOT)
 ARMS ?= open guided walk walk-map
@@ -39,7 +41,7 @@ run:
 	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS)
 
 # The two targets below send requests to the Ollama server at localhost:11434, one at a time, and
-# unload the model after every pair. Start the server with OLLAMA_NUM_PARALLEL=1
+# unload the model after every reviewer of every pair. Start the server with OLLAMA_NUM_PARALLEL=1
 # OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_CONTEXT_LENGTH=4096; qwen3.5:4b then takes about 4.8 GB.
 # A pair needs 13 calls, plus up to one judge call for each link the model maps that is not planted.
 send-pilot:
