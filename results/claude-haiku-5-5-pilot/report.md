@@ -1,0 +1,67 @@
+# Results
+
+12 pairs with every call in the log, of 12 planned. One pair is one unit; intervals
+are 95% percentile bootstrap intervals over pairs (10,000 resamples).
+
+## Main table
+
+| Reviewer | Catch | False alarm at the same place | Difference | d' | False flags per sound report | Sound reports with no flag | Calls per report | Tokens per report | Unparsed calls |
+|---|---|---|---|---|---|---|---|---|---|
+| open | 12/12 | 12/12 | 0.00 [0.00, 0.00] | 0.00 | 10.00 [9.08, 10.92] | 0.00 [0.00, 0.00] | 1.0 | 3609 | 0 |
+| guided | 12/12 | 8/12 | 0.33 [0.08, 0.58] | 1.37 | 2.67 [1.75, 3.58] | 0.08 [0.00, 0.25] | 1.0 | 3537 | 0 |
+| walk | 8/12 | 4/12 | 0.33 [0.00, 0.67] | 0.79 | 1.25 [0.75, 1.92] | 0.17 [0.00, 0.42] | 7.1 | 10450 | 0 |
+| walk-map | 11/12 | 1/12 | 0.83 [0.58, 1.00] | 2.40 | 0.67 [0.25, 1.08] | 0.50 [0.25, 0.75] | 6.0 | 7801 | 0 |
+
+d' assumes equal-variance normal evidence and adds 0.5 to each count. A call that could not be
+parsed counts as a call that raised no flag. Calls, tokens and unparsed calls here count what each
+reviewer needs on its own; one logged reply can serve both copies and both walk reviewers, and the
+last table counts it once.
+
+Findings that end on an approval, by the rule of the note on a second reading in PREDICTIONS.md: open 1 of 239, guided 0 of 64.
+
+## Paired contrasts of the difference
+
+| Contrast | Mean | Exact sign-flip p | Pairs at -2 / -1 / 0 / +1 / +2 |
+|---|---|---|---|
+| guided - open | 0.33 [0.08, 0.58] | 0.1250 | 0 / 0 / 8 / 4 / 0 |
+| walk - guided | 0.00 [-0.42, 0.42] | 1.0000 | 0 / 3 / 6 / 3 / 0 |
+| walk-map - walk | 0.50 [0.17, 0.92] | 0.0625 | 0 / 0 / 7 / 4 / 1 |
+
+Map coverage (walk): the model's own map contains 0.94 of the planted links, with 0.5 extra links per report. Computed after the results: the map of the flawed copy holds the broken link in 8 of 12 pairs, and 0 of 24 maps kept no link. Of the 9 planted links the maps lack, 0 were named by their IDs in a tag the code dropped, at most 0 more by a tag with a sentence where an ID belonged, and 9 were never named; of the 4 flawed copies whose map lacks the broken link, the same counts are 0, 0 and 4.
+
+## By kind of link and by edited side (descriptive, not registered)
+
+Catches / false alarms, out of the number of pairs in each heading.
+
+| Reviewer | number (n=2) | arithmetic (n=2) | significance (n=2) | causal (n=2) | scope (n=2) | surrogate (n=2) | claim edited | evidence edited |
+|---|---|---|---|---|---|---|---|---|
+| open | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 6 / 6 | 6 / 6 |
+| guided | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 1 | 2 / 0 | 2 / 1 | 6 / 3 | 6 / 5 |
+| walk | 0 / 1 | 1 / 0 | 2 / 1 | 2 / 1 | 1 / 0 | 2 / 1 | 4 / 2 | 4 / 2 |
+| walk-map | 2 / 0 | 1 / 0 | 2 / 0 | 2 / 0 | 2 / 0 | 2 / 1 | 5 / 1 | 6 / 0 |
+
+### Walk's map by kind of link (computed after the results)
+
+| Row | number (n=2) | arithmetic (n=2) | significance (n=2) | causal (n=2) | scope (n=2) | surrogate (n=2) |
+|---|---|---|---|---|---|---|
+| map holds the link, of 24 maps | 21 (0.88) | 24 (1.00) | 24 (1.00) | 19 (0.79) | 23 (0.96) | 24 (1.00) |
+| walk catches | 0 | 1 | 2 | 2 | 1 | 2 |
+| walk-map catches | 2 | 1 | 2 | 2 | 2 | 2 |
+
+## Difference with each setting left out
+
+| Reviewer | without clinic | without school | without farm | without software |
+|---|---|---|---|---|
+| open | 0.00 | 0.00 | 0.00 | 0.00 |
+| guided | 0.33 | 0.33 | 0.22 | 0.44 |
+| walk | 0.33 | 0.44 | 0.33 | 0.22 |
+| walk-map | 0.78 | 0.78 | 1.00 | 0.78 |
+
+## Calls in the log
+
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+|---|---|---|---|---|---|
+| open | 24 | 0 | 0 | none | 1510 |
+| guided | 24 | 0 | 0 | none | 1852 |
+| map | 24 | 0 | 0 | same-span 3 | 1545 |
+| judge | 94 | 0 | 0 | no-quote 1 | 1076 |
