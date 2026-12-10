@@ -86,7 +86,9 @@ In each setting, the four pairs of one design kind (causal, scope, surrogate) sh
 | P3 | < 0.0001 | < 0.0001 | Confirmed | < 0.0001 | Confirmed |
 | P4 | < 0.0001 | < 0.0001 | Refuted | < 0.0001 | Refuted |
 
-Sound copies, of 96, in which a flag cites the link of each kind; every link of a sound copy is sound:
+Computed after the runs: of walk's 14 sound copies with no flag, 10 are copies whose map kept no link, so no question was asked there. On the 86 pairs whose sound copy's map kept a link, false flags per sound report are open 3.31, guided 2.50, walk 2.52, walk-map 2.17.
+
+Sound copies, of 96, in which a flag cites the link of each kind; every link of a sound copy is sound by the instrument's definition (but see the clashes between spans below):
 
 | Reviewer | number | arithmetic | significance | causal | scope | surrogate |
 |---|---|---|---|---|---|---|
@@ -94,6 +96,37 @@ Sound copies, of 96, in which a flag cites the link of each kind; every link of 
 | guided | 59 | 71 | 60 | 81 | 21 | 26 |
 | walk | 24 | 60 | 46 | 50 | 22 | 38 |
 | walk-map | 0 | 61 | 0 | 71 | 29 | 52 |
+
+## Clashes between spans in the sound copies (added after the runs, not registered)
+
+Every link of a sound copy is sound by the instrument's definition: a claim checked against its one evidence span. The generator draws each group's start mean, its rise and the p-value independently, though, so a sound copy can still show a clash between spans that a careful reader could fairly raise. `src/skill_vs_harness/clashes.py` reads three forms from the rendered text: *attributed*, the claim that any difference can be attributed to the intervention beside a p-value at or above the threshold (spans: that claim and the p-value sentence); *start gap*, groups assigned at random whose start means differ by 10 points or more (both table rows and the sentence on how the groups were formed); and *change gap*, a p-value at or above the threshold while the two groups' changes differ by 10 points or more (both table rows and the p-value sentence). A clash touches the scored link when it shares a span with the link the flawed copy breaks; only then can a flag on it count as a false alarm at the same place.
+
+31 of 96 sound copies show at least one clash (attributed 22, start gap 9, change gap 8; a copy can show more than one). In 16 the clash touches the scored link (arithmetic 4, causal 6, number 3, significance 3); in 15 it lies elsewhere only.
+
+| Reviewer | False alarms at the scored link, pairs whose clash touches it (n=16) | False alarms at the scored link, the other pairs (n=80) |
+|---|---|---|
+| open | 13 | 54 |
+| guided | 11 | 36 |
+| walk | 7 | 32 |
+| walk-map | 8 | 31 |
+
+Catches / false alarms at the same place, and the difference, on all pairs, on the pairs whose sound copy shows no clash, and on the pairs whose clash, if any, does not touch the scored link:
+
+| Reviewer | all pairs (n=96) | no clash (n=65) | no clash on the scored link (n=80) |
+|---|---|---|---|
+| open | 82 / 67, 0.16 [0.04, 0.27] | 55 / 45, 0.15 [0.00, 0.31] | 67 / 54, 0.16 [0.04, 0.30] |
+| guided | 80 / 47, 0.34 [0.22, 0.47] | 54 / 31, 0.35 [0.20, 0.51] | 67 / 36, 0.39 [0.25, 0.53] |
+| walk | 46 / 39, 0.07 [-0.05, 0.20] | 33 / 26, 0.11 [-0.03, 0.26] | 38 / 32, 0.07 [-0.06, 0.21] |
+| walk-map | 82 / 39, 0.45 [0.33, 0.56] | 58 / 26, 0.49 [0.37, 0.62] | 67 / 31, 0.45 [0.31, 0.57] |
+
+Each registered prediction on the same three sets of pairs, decided by its registered rule; p in brackets counts the pairs of one design kind in one setting, which show the same flaw word for word, as one unit:
+
+| Prediction | Compared, per pair | all pairs (n=96) | no clash (n=65) | no clash on the scored link (n=80) |
+|---|---|---|---|---|
+| P1. Instructions alone change little | guided - open, difference | 0.19 [0.03, 0.34], p 0.0324, Refuted (0.0820) | 0.20 [0.02, 0.38], p 0.0594, Inconclusive (0.0986) | 0.23 [0.05, 0.39], p 0.0172, Refuted (0.0620) |
+| P2. The program beats the instructions | walk - guided, difference | -0.27 [-0.43, -0.10], p 0.0024, Refuted (0.0200) | -0.25 [-0.43, -0.05], p 0.0221, Refuted (0.0670) | -0.31 [-0.49, -0.14], p 0.0017, Refuted (0.0239) |
+| P3. Finding the links is where the loss is | walk-map - walk, difference | 0.38 [0.23, 0.52], p < 0.0001, Confirmed (< 0.0001) | 0.38 [0.22, 0.55], p 0.0001, Confirmed (0.0004) | 0.38 [0.21, 0.54], p < 0.0001, Confirmed (0.0002) |
+| P4. Pointed questions cost false flags | walk - open, false flags per sound report | -1.02 [-1.46, -0.58], p < 0.0001, Refuted (< 0.0001) | -0.82 [-1.35, -0.29], p 0.0047, Refuted (0.0048) | -0.91 [-1.41, -0.41], p 0.0008, Refuted (0.0020) |
 
 ## Stops and the change of unloading rule (descriptive, added after the run, no verdict)
 
@@ -149,7 +182,7 @@ The judge, shown the planted link alone (walk-map), rejects the sound link in th
 
 ## Calls in the log
 
-| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Most prompt tokens in one call |
 |---|---|---|---|---|---|
 | open | 192 | 0 | 2 | none | 691 |
 | guided | 192 | 6 | 8 | none | 955 |

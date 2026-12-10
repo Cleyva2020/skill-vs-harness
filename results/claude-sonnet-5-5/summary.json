@@ -762,6 +762,326 @@
    "verdict": "Inconclusive"
   }
  },
+ "clashes": {
+  "any": 31,
+  "forms": {
+   "attributed": 22,
+   "change gap": 8,
+   "start gap": 9
+  },
+  "paid": {
+   "guided": {
+    "other": 2,
+    "touching": 4
+   },
+   "open": {
+    "other": 48,
+    "touching": 15
+   },
+   "walk": {
+    "other": 2,
+    "touching": 0
+   },
+   "walk-map": {
+    "other": 2,
+    "touching": 0
+   }
+  },
+  "subsets": {
+   "all pairs": {
+    "arms": {
+     "guided": {
+      "alarms": 6,
+      "catches": 96,
+      "ci": [
+       0.8854166666666666,
+       0.9791666666666666
+      ],
+      "mean": 0.9375
+     },
+     "open": {
+      "alarms": 63,
+      "catches": 96,
+      "ci": [
+       0.25,
+       0.4375
+      ],
+      "mean": 0.34375
+     },
+     "walk": {
+      "alarms": 2,
+      "catches": 95,
+      "ci": [
+       0.9270833333333334,
+       1.0
+      ],
+      "mean": 0.96875
+     },
+     "walk-map": {
+      "alarms": 2,
+      "catches": 96,
+      "ci": [
+       0.9479166666666666,
+       1.0
+      ],
+      "mean": 0.9791666666666666
+     }
+    },
+    "n": 96,
+    "verdicts": {
+     "L1": {
+      "ci": [
+       0.0,
+       0.03125
+      ],
+      "coverage": 0.9826388888888888,
+      "grouped_p": 1.0,
+      "mean": 0.010416666666666666,
+      "n": 96,
+      "p": 1.0,
+      "sum": 1,
+      "verdict": "Confirmed"
+     },
+     "L2": {
+      "ci": [
+       0.4895833333333333,
+       0.6875
+      ],
+      "coverage": 0.9826388888888888,
+      "grouped_p": 2.2737367544323206e-13,
+      "mean": 0.59375,
+      "n": 96,
+      "p": 1.3877787807814457e-17,
+      "sum": 57,
+      "verdict": "Confirmed"
+     },
+     "L3": {
+      "ci": [
+       -0.03125,
+       0.09375
+      ],
+      "coverage": 0.9826388888888888,
+      "grouped_p": 0.5625,
+      "mean": 0.03125,
+      "n": 96,
+      "p": 0.5078125,
+      "sum": 3,
+      "verdict": "Confirmed"
+     },
+     "L4": {
+      "ci": [
+       0.010416666666666666,
+       0.125
+      ],
+      "coverage": 0.9826388888888888,
+      "grouped_p": 0.25,
+      "mean": 0.0625,
+      "n": 96,
+      "p": 0.0703125,
+      "sum": 6,
+      "verdict": "Inconclusive"
+     }
+    }
+   },
+   "no clash": {
+    "arms": {
+     "guided": {
+      "alarms": 2,
+      "catches": 65,
+      "ci": [
+       0.9230769230769231,
+       1.0
+      ],
+      "mean": 0.9692307692307692
+     },
+     "open": {
+      "alarms": 43,
+      "catches": 65,
+      "ci": [
+       0.23076923076923078,
+       0.46153846153846156
+      ],
+      "mean": 0.3384615384615385
+     },
+     "walk": {
+      "alarms": 0,
+      "catches": 64,
+      "ci": [
+       0.9538461538461539,
+       1.0
+      ],
+      "mean": 0.9846153846153847
+     },
+     "walk-map": {
+      "alarms": 0,
+      "catches": 65,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     }
+    },
+    "n": 65,
+    "verdicts": {
+     "L1": {
+      "ci": [
+       0.0,
+       0.046153846153846156
+      ],
+      "coverage": 0.9794871794871794,
+      "grouped_p": 1.0,
+      "mean": 0.015384615384615385,
+      "n": 65,
+      "p": 1.0,
+      "sum": 1,
+      "verdict": "Confirmed"
+     },
+     "L2": {
+      "ci": [
+       0.5076923076923077,
+       0.7538461538461538
+      ],
+      "coverage": 0.9794871794871794,
+      "grouped_p": 1.1641532182693481e-10,
+      "mean": 0.6307692307692307,
+      "n": 65,
+      "p": 9.094947017729282e-13,
+      "sum": 41,
+      "verdict": "Confirmed"
+     },
+     "L3": {
+      "ci": [
+       -0.03076923076923077,
+       0.06153846153846154
+      ],
+      "coverage": 0.9794871794871794,
+      "grouped_p": 1.0,
+      "mean": 0.015384615384615385,
+      "n": 65,
+      "p": 1.0,
+      "sum": 1,
+      "verdict": "Confirmed"
+     },
+     "L4": {
+      "ci": [
+       0.0,
+       0.13846153846153847
+      ],
+      "coverage": 0.9794871794871794,
+      "grouped_p": 0.3125,
+      "mean": 0.06153846153846154,
+      "n": 65,
+      "p": 0.21875,
+      "sum": 4,
+      "verdict": "Inconclusive"
+     }
+    }
+   },
+   "no clash on the scored link": {
+    "arms": {
+     "guided": {
+      "alarms": 2,
+      "catches": 80,
+      "ci": [
+       0.9375,
+       1.0
+      ],
+      "mean": 0.975
+     },
+     "open": {
+      "alarms": 48,
+      "catches": 80,
+      "ci": [
+       0.3,
+       0.5125
+      ],
+      "mean": 0.4
+     },
+     "walk": {
+      "alarms": 2,
+      "catches": 79,
+      "ci": [
+       0.9125,
+       1.0
+      ],
+      "mean": 0.9625
+     },
+     "walk-map": {
+      "alarms": 2,
+      "catches": 80,
+      "ci": [
+       0.9375,
+       1.0
+      ],
+      "mean": 0.975
+     }
+    },
+    "n": 80,
+    "verdicts": {
+     "L1": {
+      "ci": [
+       0.0,
+       0.0375
+      ],
+      "coverage": 0.9833333333333333,
+      "grouped_p": 1.0,
+      "mean": 0.0125,
+      "n": 80,
+      "p": 1.0,
+      "sum": 1,
+      "verdict": "Confirmed"
+     },
+     "L2": {
+      "ci": [
+       0.4625,
+       0.675
+      ],
+      "coverage": 0.9833333333333333,
+      "grouped_p": 7.275957614183426e-12,
+      "mean": 0.575,
+      "n": 80,
+      "p": 2.842170943040401e-14,
+      "sum": 46,
+      "verdict": "Confirmed"
+     },
+     "L3": {
+      "ci": [
+       -0.06281249999999972,
+       0.0375
+      ],
+      "coverage": 0.9833333333333333,
+      "grouped_p": 1.0,
+      "mean": -0.0125,
+      "n": 80,
+      "p": 1.0,
+      "sum": -1,
+      "verdict": "Confirmed"
+     },
+     "L4": {
+      "ci": [
+       -0.0003124999999997158,
+       0.1125
+      ],
+      "coverage": 0.9833333333333333,
+      "grouped_p": 0.3125,
+      "mean": 0.05,
+      "n": 80,
+      "p": 0.21875,
+      "sum": 4,
+      "verdict": "Inconclusive"
+     }
+    }
+   }
+  },
+  "touching": 16,
+  "touching_by_kind": {
+   "arithmetic": 4,
+   "causal": 6,
+   "number": 3,
+   "significance": 3
+  }
+ },
  "complete": 96,
  "contrasts": {
   "guided - open": {
@@ -835,6 +1155,10 @@
   "share": 0.9826388888888888
  },
  "pairs": 96,
+ "prompts": {
+  "outliers": [],
+  "tool": true
+ },
  "quote_rule": {
   "walk": {
    "alarms": 2,

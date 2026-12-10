@@ -1,7 +1,9 @@
 """The write-up's numbers come from the pairs file and the log alone, the same every time."""
 
 import json
+from types import SimpleNamespace
 
+from skill_vs_harness.clashes import clashes, on_scored_link
 from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness
 from skill_vs_harness.report import (
@@ -17,6 +19,7 @@ from skill_vs_harness.report import (
     main,
     models_figure,
     named,
+    prompt_sizes,
     pvalue,
     reread,
     sound_links_flagged,
@@ -469,3 +472,43 @@ def test_a_verdict_without_its_quotes_counts_once_the_quote_rule_is_lifted(tmp_p
     assert summary["quote_rule"] == {"walk-map": {"catches": n, "alarms": n}}
     report = (tmp_path / "run" / "report.md").read_text()
     assert f"walk-map would catch {n} with {n} false alarms (0 and 0 as registered)" in report
+
+
+def test_every_verdict_is_decided_again_without_the_pairs_whose_sound_copy_shows_a_clash(tmp_path):
+    found = [clashes(p) for p in PAIRS]
+    touching = sum(on_scored_link(p, f) for p, f in zip(PAIRS, found, strict=True))
+    for name, decided_on, field in [("main", "P", "verdicts"), ("claude-haiku-5-5", "L", "claims")]:
+        summary = write_run(tmp_path, Simulated(PAIRS, maps=3), name=name)
+        c = summary["clashes"]
+        assert c["any"] == sum(bool(f) for f in found) and c["touching"] == touching
+        sizes = {k: s["n"] for k, s in c["subsets"].items()}
+        assert sizes == {
+            "all pairs": len(PAIRS),
+            "no clash": len(PAIRS) - c["any"],
+            "no clash on the scored link": len(PAIRS) - touching,
+        }
+        everything = c["subsets"]["all pairs"]["verdicts"]
+        assert {k: v["verdict"] for k, v in everything.items()} == {
+            k: v["verdict"] for k, v in summary[field].items()
+        }
+        assert all(k.startswith(decided_on) for k in everything)
+        for arm, k in c["paid"].items():
+            assert k["touching"] + k["other"] == summary["arms"][arm]["alarms"]
+        report = (tmp_path / name / "report.md").read_text()
+        assert "## Clashes between spans in the sound copies (added after the runs" in report
+    maps = json.loads((tmp_path / "main" / "summary.json").read_text())["second_look"]["walk_maps"]
+    assert maps["clean_and_empty"] == 0 and maps["with_a_link"] == len(PAIRS)  # every map kept 3
+    other = write_run(tmp_path, Simulated(PAIRS), name="other")
+    assert "clashes" not in other
+
+
+def test_a_call_far_above_its_operators_median_prompt_is_named():
+    def call(op, pair, tokens):
+        return {"op": op, "pair": pair, "copy": "sound", "usage": {"prompt_tokens": tokens}}
+
+    calls = [call("open", f"x-{i}", 1000 + i) for i in range(5)] + [call("open", "x-9", 2850)]
+    sizes = prompt_sizes(SimpleNamespace(records=dict(enumerate(calls))))
+    assert sizes["tool"] is False
+    assert sizes["outliers"] == [
+        {"op": "open", "pair": "x-9", "copy": "sound", "tokens": 2850, "median": 1003}
+    ]

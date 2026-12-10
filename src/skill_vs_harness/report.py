@@ -17,6 +17,7 @@ from pathlib import Path
 
 from matplotlib.figure import Figure
 
+from skill_vs_harness.clashes import FORMS, clashes, on_scored_link
 from skill_vs_harness.client import Log, settings_of
 from skill_vs_harness.harness import ARMS, COPIES, Harness, outcomes
 from skill_vs_harness.reports import DESIGN_KINDS, KINDS, SETTING_NAMES, SIDES
@@ -250,6 +251,26 @@ def call_stats(log: Log) -> dict:
     return stats
 
 
+def prompt_sizes(log: Log) -> dict:
+    """Whether the calls went through Claude's command-line tool, whose prompt tokens add its
+    input, cache-creation and cache-read counts, and the calls whose prompt tokens exceed one and a
+    half times their operator's median."""
+    sizes: dict = {}
+    for r in log.records.values():
+        tokens = r["usage"].get("prompt_tokens", 0)
+        sizes.setdefault(r["op"], []).append((tokens, r["pair"], r["copy"]))
+    outliers = []
+    for op, calls in sizes.items():
+        median = sorted(t for t, _, _ in calls)[len(calls) // 2]
+        outliers += [
+            {"op": op, "pair": pair, "copy": copy, "tokens": t, "median": median}
+            for t, pair, copy in sorted(calls)
+            if 2 * t > 3 * median
+        ]
+    tool = any("tool" in r for r in log.records.values())
+    return {"tool": tool, "outliers": outliers}
+
+
 def stats(values: list[int]) -> dict:
     total, n = sum(values), len(values)
     p = sign_flip_p(values)
@@ -379,12 +400,103 @@ def second_look(harness: Harness, done: dict, pairs: list, verdicts: dict) -> di
             units = grouped(pairs, values, key)
             c = {**verdicts[name], "p": sign_flip_p(units)}
             groups[name][label] = {"units": len(units), "p": c["p"], "verdict": verdict(name, c)}
+    empty = [
+        not any(i["ok"] for i in harness.records("walk", pair, "sound")[0]["items"])
+        for pair in pairs
+    ]
+    asked = [i for i, e in enumerate(empty) if not e]
+    clean = [o.false_flags == 0 for o in done["walk"]]
+    walk_maps = {
+        "clean": sum(clean),
+        "clean_and_empty": sum(c and e for c, e in zip(clean, empty, strict=True)),
+        "with_a_link": len(asked),
+        "false_flags": {
+            arm: sum(outs[i].false_flags for i in asked) / max(len(asked), 1)
+            for arm, outs in done.items()
+        },
+    }
     return {
         "contrasts": looks,
         "grouped": groups,
+        "walk_maps": walk_maps,
         "edited_drops": {arm: edited_drops(harness, arm, pairs) for arm in done},
         "sound_flagged": {arm: sound_links_flagged(harness, arm, pairs) for arm in done},
     }
+
+
+SUBSETS = ("all pairs", "no clash", "no clash on the scored link")
+
+
+def clash_section(
+    harness: Harness, done: dict, pairs: list, registered: bool, mapped: list[int]
+) -> dict:
+    """Computed after the runs: the clashes between spans in the sound copies (`clashes.py`), the
+    false alarms at the scored link on the pairs whose clash touches it and on the others, and
+    each reviewer and each registered verdict on all pairs, on the pairs whose sound copy shows no
+    clash, and on those whose clash, if any, does not touch the scored link."""
+    found = [clashes(pair) for pair in pairs]
+    touching = [on_scored_link(pair, f) for pair, f in zip(pairs, found, strict=True)]
+    keep = {
+        "all pairs": list(range(len(pairs))),
+        "no clash": [i for i, f in enumerate(found) if not f],
+        "no clash on the scored link": [i for i, t in enumerate(touching) if not t],
+    }
+    paid = {
+        arm: {
+            "touching": sum(o.alarm for o, t in zip(outs, touching, strict=True) if t),
+            "other": sum(o.alarm for o, t in zip(outs, touching, strict=True) if not t),
+        }
+        for arm, outs in done.items()
+    }
+    section: dict = {
+        "forms": {form: sum(form in f for f in found) for form in FORMS},
+        "any": sum(bool(f) for f in found),
+        "touching": sum(touching),
+        "touching_by_kind": dict(
+            Counter(p.kind for p, t in zip(pairs, touching, strict=True) if t)
+        ),
+        "paid": paid,
+        "subsets": {},
+    }
+    for name, idx in keep.items():
+        sub = {arm: [outs[i] for i in idx] for arm, outs in done.items()}
+        sub_pairs = [pairs[i] for i in idx]
+        arms = {}
+        for arm, outs in sub.items():
+            s = summarize(outs)
+            arms[arm] = {"catches": s["catches"], "alarms": s["alarms"], **s["difference"]}
+        decided_here = {}
+        if registered:
+            for pred, (_, a, b, field) in PREDICTIONS.items():
+                values = [
+                    getattr(x, field) - getattr(y, field)
+                    for x, y in zip(sub[a], sub[b], strict=True)
+                ]
+                c = stats(values)
+                units = grouped(sub_pairs, values, GROUPINGS["setting and kind"])
+                c["grouped_p"] = sign_flip_p(units)
+                decided_here[pred] = {**c, "verdict": verdict(pred, c)}
+        else:
+            share = coverage(harness, sub_pairs)["share"]
+            open_sum = sum(o.difference for o in sub["open"])
+            for pred, (_, a, b) in CLAIMS.items():
+                if pred == "L4":
+                    values = [mapped[i] for i in idx]
+                else:
+                    values = [
+                        x.difference - y.difference for x, y in zip(sub[a], sub[b], strict=True)
+                    ]
+                c = {**stats(values), "coverage": share, "open_sum": open_sum}
+                c["grouped_p"] = sign_flip_p(
+                    grouped(sub_pairs, values, GROUPINGS["setting and kind"])
+                )
+                decided_here[pred] = {
+                    k: v
+                    for k, v in {**c, "verdict": claim_verdict(pred, c)}.items()
+                    if k != "open_sum"
+                }
+        section["subsets"][name] = {"n": len(idx), "arms": arms, "verdicts": decided_here}
+    return section
 
 
 def ends_on_approval(text: str) -> bool:
@@ -583,7 +695,7 @@ def analyse(
     arms = [a for a in ARMS if any(o is not None for o in per_arm[a])]
     keep = [i for i in range(len(pairs)) if all(per_arm[a][i] is not None for a in arms)]
     summary: dict = {"pairs": len(pairs), "complete": len(keep) if arms else 0}
-    summary |= {"arms": {}, "contrasts": {}, "calls": call_stats(log)}
+    summary |= {"arms": {}, "contrasts": {}, "calls": call_stats(log), "prompts": prompt_sizes(log)}
     if not arms or not keep:
         return summary
     done = {arm: [per_arm[arm][i] for i in keep] for arm in arms}
@@ -636,6 +748,8 @@ def analyse(
         for name, (_, a, b, field) in PREDICTIONS.items():
             c = paired(unapproved_done[a], unapproved_done[b], field)
             second["verdicts"][name] = {**c, "verdict": verdict(name, c)}
+    if (registered or claude) and arms == list(ARMS):
+        summary["clashes"] = clash_section(harness, done, kept, registered, mapped)
     ids = [p.pair_id for p in pairs]
     cut = ids.index(rule_change) if rule_change in ids else None
     if cut is not None and keep[0] < cut <= keep[-1]:  # complete pairs on both sides
@@ -678,7 +792,8 @@ MAIN = (
 )
 CONTRAST = "Contrast | Mean | Exact sign-flip p | Pairs at -2 / -1 / 0 / +1 / +2"
 CALLS = (
-    "Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt"
+    "Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | "
+    "Most prompt tokens in one call"
 )
 VERDICTS = "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict"
 SECOND_READING = "If findings that end on an approval are not flags"
@@ -737,6 +852,112 @@ def decided(summary: dict) -> str:
     return text + read_again_text(summary) + second_look_text(summary)
 
 
+CLASH_INTRO = (
+    "Every link of a sound copy is sound by the instrument's definition: a claim checked against "
+    "its one evidence span. The generator draws each group's start mean, its rise and the p-value "
+    "independently, though, so a sound copy can still show a clash between spans that a careful "
+    "reader could fairly raise. `src/skill_vs_harness/clashes.py` reads three forms from the "
+    "rendered text: *attributed*, the claim that any difference can be attributed to the "
+    "intervention beside a p-value at or above the threshold (spans: that claim and the p-value "
+    "sentence); *start gap*, groups assigned at random whose start means differ by 10 points or "
+    "more (both table rows and the sentence on how the groups were formed); and *change gap*, a "
+    "p-value at or above the threshold while the two groups' changes differ by 10 points or more "
+    "(both table rows and the p-value sentence). A clash touches the scored link when it shares a "
+    "span with the link the flawed copy breaks; only then can a flag on it count as a false alarm "
+    "at the same place."
+)
+
+
+def clash_cell(c: dict) -> str:
+    return f"{interval(c)}, p {pvalue(c['p'])}, {c['verdict']} ({pvalue(c['grouped_p'])})"
+
+
+def clashes_text(summary: dict) -> str:
+    """Computed after the runs: the clashes in the sound copies and every verdict without them."""
+    c = summary.get("clashes")
+    if not c:
+        return ""
+    n, subsets = summary["complete"], c["subsets"]
+    forms = ", ".join(f"{form} {k}" for form, k in c["forms"].items())
+    kinds = ", ".join(f"{kind} {k}" for kind, k in sorted(c["touching_by_kind"].items()))
+    other = n - c["touching"]
+    counts = (
+        f"{c['any']} of {n} sound copies show at least one clash ({forms}; a copy can show more "
+        f"than one). In {c['touching']} the clash touches the scored link ({kinds}); in "
+        f"{c['any'] - c['touching']} it lies elsewhere only."
+    )
+    paid = md(
+        "Reviewer | False alarms at the scored link, pairs whose clash touches it "
+        f"(n={c['touching']}) | False alarms at the scored link, the other pairs (n={other})",
+        [f"{arm} | {k['touching']} | {k['other']}" for arm, k in c["paid"].items()],
+    )
+    heads = " | ".join(f"{name} (n={s['n']})" for name, s in subsets.items())
+    arms = md(
+        f"Reviewer | {heads}",
+        [
+            f"{arm} | "
+            + " | ".join(
+                f"{s['arms'][arm]['catches']} / {s['arms'][arm]['alarms']}, "
+                f"{interval(s['arms'][arm])}"
+                for s in subsets.values()
+            )
+            for arm in summary["arms"]
+        ],
+    )
+    named = PREDICTIONS if "verdicts" in summary else CLAIMS
+    compared = {
+        name: (
+            f"{v[1]} - {v[2]}, {MEASURES[v[3]]}"
+            if len(v) == 4
+            else (f"{v[1]} - {v[2]}, difference" if v[1] else L4_COMPARED)
+        )
+        for name, v in named.items()
+    }
+    rows = [
+        f"{name}. {named[name][0]} | {compared[name]} | "
+        + " | ".join(clash_cell(s["verdicts"][name]) for s in subsets.values())
+        for name in named
+    ]
+    if "claims" in summary:
+        rows.append(
+            "Map coverage, beside L1 | share of the planted links in walk's own map | "
+            + " | ".join(f"{s['verdicts']['L1']['coverage']:.2f}" for s in subsets.values())
+        )
+    verdicts = md(f"Prediction | Compared, per pair | {heads}", rows)
+    title = "Clashes between spans in the sound copies (added after the runs, not registered)"
+    return (
+        f"\n## {title}\n\n{CLASH_INTRO}\n\n{counts}\n\n{paid}\n"
+        "Catches / false alarms at the same place, and the difference, on all pairs, on the pairs "
+        "whose sound copy shows no clash, and on the pairs whose clash, if any, does not touch the "
+        f"scored link:\n\n{arms}\nEach registered prediction on the same three sets of pairs, "
+        "decided by its registered rule; p in brackets counts the pairs of one design kind in one "
+        f"setting, which show the same flaw word for word, as one unit:\n\n{verdicts}"
+    )
+
+
+def prompts_note(summary: dict) -> str:
+    """What the prompt-token column counts, and the calls far above their operator's median."""
+    prompts = summary.get("prompts", {})
+    note = ""
+    if prompts.get("tool"):
+        note += (
+            "\nFor a Claude model, a call's prompt tokens add the command-line tool's input, "
+            "cache-creation and cache-read counts, its own text included; a call in which the tool "
+            "made more than one request counts the prompts of all of them.\n"
+        )
+    outliers = prompts.get("outliers", [])
+    if outliers:
+        each = "; ".join(
+            f"{o['op']}, {o['pair']}, {o['copy']} copy: {o['tokens']} (median {o['median']})"
+            for o in outliers
+        )
+        note += (
+            "\nCalls whose prompt tokens exceed one and a half times their operator's median, and "
+            f"so most likely hold more than one request's prompt: {each}.\n"
+        )
+    return note
+
+
 def reading(c: dict) -> str:
     return f"{interval(c)}, p {pvalue(c['p'])}: {c['verdict']}"
 
@@ -789,6 +1010,7 @@ def l4_line(summary: dict) -> str:
     )
 
 
+L4_COMPARED = "broken link in the sound copy's map only (+1) or in the flawed copy's only (-1)"
 CLAIMS_INTRO = (
     "Decided by the rules registered in part 3 of PREDICTIONS.md and, for L4, in the note that "
     "adds it. The sixth column reads open's and guided's findings by the note on a second reading; "
@@ -811,7 +1033,7 @@ def claims_text(summary: dict) -> str:
         "L1": f"walk-map - walk, difference; map coverage {summary['map_coverage']['share']:.2f}",
         "L2": "guided - open, difference",
         "L3": "walk - guided, difference",
-        "L4": "broken link in the sound copy's map only (+1) or in the flawed copy's only (-1)",
+        "L4": L4_COMPARED,
     }
     rows = [
         f"{name}. {CLAIMS[name][0]} | {compared[name]} | {interval(c)} | {pvalue(c['p'])} | "
@@ -929,11 +1151,21 @@ def second_look_text(summary: dict) -> str:
         for arm, kinds in look["sound_flagged"].items()
     ]
     kinds_header = "Reviewer | " + " | ".join(KINDS)
+    w = look["walk_maps"]
+    per = ", ".join(f"{arm} {v:.2f}" for arm, v in w["false_flags"].items())
+    walk_maps = (
+        f"\nComputed after the runs: of walk's {w['clean']} sound copies with no flag, "
+        f"{w['clean_and_empty']} are copies whose map kept no link, so no question was asked "
+        f"there. On the {w['with_a_link']} pairs whose sound copy's map kept a link, false flags "
+        f"per sound report are {per}.\n"
+    )
     return (
         "\n### A second look (computed after the results, not registered)\n\n"
-        f"{SECOND_INTRO}\n\n{md(LOOK, contrasts)}\n{GROUPED_INTRO}\n\n{md(header, grouped_rows)}\n"
-        f"Sound copies, of {summary['complete']}, in which a flag cites the link of each kind; "
-        f"every link of a sound copy is sound:\n\n{md(kinds_header, flagged)}"
+        f"{SECOND_INTRO}\n\n{md(LOOK, contrasts)}\n{GROUPED_INTRO}\n\n{md(header, grouped_rows)}"
+        f"{walk_maps}\nSound copies, of {summary['complete']}, in which a flag cites the link of "
+        "each kind; "
+        "every link of a sound copy is sound by the instrument's definition (but see the clashes "
+        f"between spans below):\n\n{md(kinds_header, flagged)}"
     )
 
 
@@ -1129,13 +1361,13 @@ def tables(summary: dict) -> str:
         approval=approval_counts(summary),
         contrasts=md(CONTRAST, contrasts),
         coverage=coverage,
-        verdicts=decided(summary) + claims_text(summary),
+        verdicts=decided(summary) + claims_text(summary) + clashes_text(summary),
         rule=stops(summary),
         breakdown=md("Reviewer | " + " | ".join(groups), by_group)
         + map_by_kind(summary, "Row | " + " | ".join(groups[: len(KINDS)]))
         + sound_forms_text(summary),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
-        calls=md(CALLS, calls) + calls_note + quote_line(summary),
+        calls=md(CALLS, calls) + calls_note + prompts_note(summary) + quote_line(summary),
     )
 
 

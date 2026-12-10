@@ -75,7 +75,7 @@ def test_numeric_edits_are_unmistakable():
         claim, evidence = pair.flawed.spans[link.claim], pair.flawed.spans[link.evidence]
         if pair.kind in ("number", "arithmetic"):
             gap = abs(stated_figure(claim) - computed_figure(pair.kind, claim, evidence))
-            assert gap >= 4.0
+            assert gap >= (6.0 if pair.kind == "number" else 4.0)  # as PREDICTIONS.md registers
         if pair.kind == "significance":
             p = re.search(r"p = (\d*\.\d+)", evidence).group(1)
             assert p in SIGNIFICANT_P + NOT_SIGNIFICANT_P

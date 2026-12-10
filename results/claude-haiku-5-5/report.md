@@ -56,6 +56,38 @@ Beside L2 and L3, with no verdict, added after the Haiku main run (the note on t
 | L2. The guide still helps, and it helps through false alarms | guided - open, difference | 0.60 [0.50, 0.71] | < 0.0001 | guided 96 / 30; open 95 / 87 |
 | L3. Once the model builds the map, the program is no worse than the guide | walk - guided, difference | -0.06 [-0.21, 0.08] | 0.4813 | walk 72 / 12; guided 96 / 30 |
 
+## Clashes between spans in the sound copies (added after the runs, not registered)
+
+Every link of a sound copy is sound by the instrument's definition: a claim checked against its one evidence span. The generator draws each group's start mean, its rise and the p-value independently, though, so a sound copy can still show a clash between spans that a careful reader could fairly raise. `src/skill_vs_harness/clashes.py` reads three forms from the rendered text: *attributed*, the claim that any difference can be attributed to the intervention beside a p-value at or above the threshold (spans: that claim and the p-value sentence); *start gap*, groups assigned at random whose start means differ by 10 points or more (both table rows and the sentence on how the groups were formed); and *change gap*, a p-value at or above the threshold while the two groups' changes differ by 10 points or more (both table rows and the p-value sentence). A clash touches the scored link when it shares a span with the link the flawed copy breaks; only then can a flag on it count as a false alarm at the same place.
+
+31 of 96 sound copies show at least one clash (attributed 22, start gap 9, change gap 8; a copy can show more than one). In 16 the clash touches the scored link (arithmetic 4, causal 6, number 3, significance 3); in 15 it lies elsewhere only.
+
+| Reviewer | False alarms at the scored link, pairs whose clash touches it (n=16) | False alarms at the scored link, the other pairs (n=80) |
+|---|---|---|
+| open | 16 | 78 |
+| guided | 14 | 37 |
+| walk | 1 | 15 |
+| walk-map | 0 | 11 |
+
+Catches / false alarms at the same place, and the difference, on all pairs, on the pairs whose sound copy shows no clash, and on the pairs whose clash, if any, does not touch the scored link:
+
+| Reviewer | all pairs (n=96) | no clash (n=65) | no clash on the scored link (n=80) |
+|---|---|---|---|
+| open | 96 / 94, 0.02 [0.00, 0.05] | 65 / 63, 0.03 [0.00, 0.08] | 80 / 78, 0.03 [0.00, 0.06] |
+| guided | 96 / 51, 0.47 [0.36, 0.56] | 65 / 33, 0.49 [0.37, 0.62] | 80 / 37, 0.54 [0.42, 0.65] |
+| walk | 76 / 16, 0.62 [0.51, 0.74] | 48 / 10, 0.58 [0.43, 0.74] | 60 / 15, 0.56 [0.42, 0.69] |
+| walk-map | 89 / 11, 0.81 [0.73, 0.89] | 59 / 6, 0.82 [0.72, 0.91] | 73 / 11, 0.78 [0.69, 0.86] |
+
+Each registered prediction on the same three sets of pairs, decided by its registered rule; p in brackets counts the pairs of one design kind in one setting, which show the same flaw word for word, as one unit:
+
+| Prediction | Compared, per pair | all pairs (n=96) | no clash (n=65) | no clash on the scored link (n=80) |
+|---|---|---|---|---|
+| L1. A larger model builds the map | walk-map - walk, difference | 0.19 [0.11, 0.27], p < 0.0001, Confirmed (< 0.0001) | 0.23 [0.14, 0.34], p < 0.0001, Confirmed (0.0002) | 0.21 [0.12, 0.31], p < 0.0001, Confirmed (0.0001) |
+| L2. The guide still helps, and it helps through false alarms | guided - open, difference | 0.45 [0.34, 0.54], p < 0.0001, Confirmed (< 0.0001) | 0.46 [0.34, 0.58], p < 0.0001, Confirmed (< 0.0001) | 0.51 [0.40, 0.62], p < 0.0001, Confirmed (< 0.0001) |
+| L3. Once the model builds the map, the program is no worse than the guide | walk - guided, difference | 0.16 [0.00, 0.31], p 0.0769, Confirmed (0.1527) | 0.09 [-0.11, 0.28], p 0.4318, Confirmed (0.4956) | 0.03 [-0.15, 0.19], p 0.8859, Confirmed (0.9067) |
+| L4. A broken link is harder to map than the same link when sound | broken link in the sound copy's map only (+1) or in the flawed copy's only (-1) | 0.25 [0.17, 0.34], p < 0.0001, Confirmed (< 0.0001) | 0.32 [0.22, 0.45], p < 0.0001, Confirmed (< 0.0001) | 0.29 [0.19, 0.39], p < 0.0001, Confirmed (< 0.0001) |
+| Map coverage, beside L1 | share of the planted links in walk's own map | 0.97 | 0.97 | 0.97 |
+
 ## By kind of link and by edited side (descriptive, not registered)
 
 Catches / false alarms, out of the number of pairs in each heading.
@@ -99,11 +131,13 @@ The judge, shown the planted link alone (walk-map), rejects the sound link in th
 
 ## Calls in the log
 
-| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Most prompt tokens in one call |
 |---|---|---|---|---|---|
 | open | 192 | 0 | 0 | none | 1508 |
 | guided | 192 | 0 | 0 | none | 1850 |
 | map | 192 | 0 | 0 | same-span 12 | 1543 |
 | judge | 724 | 0 | 0 | no-quote 13, quote-not-found 1 | 1074 |
+
+For a Claude model, a call's prompt tokens add the command-line tool's input, cache-creation and cache-read counts, its own text included; a call in which the tool made more than one request counts the prompts of all of them.
 
 Computed after the results: a "not supported" verdict counts only if it quotes both spans exactly, and the judge's drops for no-quote and quote-not-found above, 14 in all, are such verdicts. Counted without that rule, walk would catch 81 with 18 false alarms (76 and 16 as registered) and walk-map would catch 96 with 12 false alarms (89 and 11 as registered).
