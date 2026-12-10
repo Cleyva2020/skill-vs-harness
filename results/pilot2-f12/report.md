@@ -61,6 +61,8 @@ In the three design kinds the sound copy shows the planted link either as a weak
 | walk | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | walk-map | 1 | 0 | 0 | 0 | 1 | 1 | 2 | 1 |
 
+The judge, shown the planted link alone (walk-map), rejects the sound link in these forms: causal, weak on weak, 1 of 1; surrogate, weak on weak, 1 of 1; surrogate, strong on strong, 1 of 1. They account for 3 of walk-map's 4 false alarms and 1 of walk's 4.
+
 ## Difference with each setting left out
 
 | Reviewer | without clinic | without school | without farm | without software |

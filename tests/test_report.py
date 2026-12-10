@@ -100,6 +100,21 @@ def test_false_alarms_on_the_design_kinds_sound_copies_are_split_by_the_form_of_
     )
 
 
+def test_the_judge_line_names_the_sound_forms_it_rejects_and_their_share(tmp_path):
+    write_run(tmp_path, Simulated(PAIRS, judges="all"), arms=["walk", "walk-map"])
+    forms = "; ".join(
+        f"{kind}, {form}, 2 of 2"
+        for kind in DESIGN_KINDS
+        for form in ("weak on weak", "strong on strong")
+    )
+    assert (
+        f"rejects the sound link in these forms: {forms}. They account for 12 of walk-map's 24 "
+        "false alarms and 12 of walk's 24." in (tmp_path / "run" / "report.md").read_text()
+    )
+    write_run(tmp_path, Simulated(PAIRS), arms=["walk-map"], name="exact")
+    assert "rejects no sound link here." in (tmp_path / "exact" / "report.md").read_text()
+
+
 def test_a_partial_map_shows_as_coverage_and_lost_catches(tmp_path):
     summary = write_run(tmp_path, Simulated(PAIRS, maps=3))
     cover = summary["map_coverage"]

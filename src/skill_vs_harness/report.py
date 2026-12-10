@@ -1015,7 +1015,33 @@ def sound_forms_text(summary: dict) -> str:
     )
     title = "False alarms on the design kinds' sound copies, by the form of the link"
     table = md("Reviewer | " + " | ".join(heads), rows)
-    return f"\n### {title} (computed after the results)\n\n{intro}\n\n{table}"
+    return f"\n### {title} (computed after the results)\n\n{intro}\n\n{table}{judge_rejects(arms)}"
+
+
+def judge_rejects(arms: dict) -> str:
+    """Which sound forms the judge rejects when shown the planted link alone, and how many of the
+    two program reviewers' false alarms fall on those forms."""
+    if "walk-map" not in arms:
+        return ""
+    judged = arms["walk-map"]["sound_forms"]
+    cells = [(k, f) for k in DESIGN_KINDS for f in SOUND_FORMS.values() if judged[k][f]["alarms"]]
+    if not cells:
+        return "\nThe judge, shown the planted link alone (walk-map), rejects no sound link here.\n"
+    cells.sort(key=lambda cell: -judged[cell[0]][cell[1]]["alarms"])
+    named = "; ".join(
+        f"{k}, {f}, {judged[k][f]['alarms']} of {judged[k][f]['n']}" for k, f in cells
+    )
+    held = [
+        (arm, sum(arms[arm]["sound_forms"][k][f]["alarms"] for k, f in cells), arms[arm]["alarms"])
+        for arm in ("walk-map", "walk")
+        if arm in arms
+    ]
+    shares = [f"{inside} of {arm}'s {total}" for arm, inside, total in held]
+    account = f"{shares[0]} false alarms" + "".join(f" and {share}" for share in shares[1:])
+    return (
+        "\nThe judge, shown the planted link alone (walk-map), rejects the sound link in these "
+        f"forms: {named}. They account for {account}.\n"
+    )
 
 
 def lost_links(cover: dict) -> str:

@@ -61,6 +61,8 @@ In the three design kinds the sound copy shows the planted link either as a weak
 | walk | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | walk-map | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+The judge, shown the planted link alone (walk-map), rejects no sound link here.
+
 ## Difference with each setting left out
 
 | Reviewer | without clinic | without school | without farm | without software |

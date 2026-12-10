@@ -86,6 +86,8 @@ In the three design kinds the sound copy shows the planted link either as a weak
 | walk | 0 | 1 | 1 | 4 | 7 | 0 | 8 | 5 |
 | walk-map | 0 | 0 | 1 | 4 | 6 | 0 | 7 | 4 |
 
+The judge, shown the planted link alone (walk-map), rejects the sound link in these forms: surrogate, weak on weak, 6 of 8; scope, strong on strong, 4 of 8; scope, weak on weak, 1 of 8. They account for 11 of walk-map's 11 false alarms and 12 of walk's 16.
+
 ## Difference with each setting left out
 
 | Reviewer | without clinic | without school | without farm | without software |
