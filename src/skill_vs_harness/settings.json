@@ -1,0 +1,234 @@
+{
+  "clinic": {
+    "title": "A home exercise programme after knee surgery",
+    "groups": ["Exercise programme", "Usual care"],
+    "group_phrases": ["the exercise programme group", "the usual care group"],
+    "columns": ["Enrolled", "Completed", "Mean score at start", "Mean score at 12 weeks"],
+    "number": "After 12 weeks, the mean score in {group} was {x}.",
+    "difference": "In {group}, the mean score rose by {x} points over the 12 weeks.",
+    "rate": "In {group}, {x}% of enrolled patients completed the 12 weeks.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Patients were assigned to the exercise programme or to usual care at random.",
+        "weak": "Patients chose for themselves whether to join the exercise programme or stay with usual care."
+      },
+      "claim": {
+        "strong": "Any difference between the two groups can be attributed to the exercise programme.",
+        "weak": "Any difference between the two groups could reflect which patients chose to join the exercise programme."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "Patients were recruited at 14 hospitals across the country and were aged 18 to 85.",
+        "weak": "Patients were recruited at one sports clinic and were aged 18 to 30."
+      },
+      "claim": {
+        "strong": "The findings apply to adults of any age recovering from knee surgery.",
+        "weak": "The findings apply to young adults treated at a sports clinic; older patients were not studied."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "The primary outcome was a walking score from 0 to 100, based on how far patients could walk without pain.",
+        "weak": "The primary outcome was a knee movement score from 0 to 100, based on how far the knee could bend."
+      },
+      "claim": {
+        "strong": "The results show the programme's effect on how far patients can walk without pain.",
+        "weak": "The results show the programme's effect on knee movement; walking was not measured."
+      }
+    },
+    "fillers": [
+      "Knee surgery is usually followed by several weeks of physiotherapy.",
+      "Programme sessions lasted 30 minutes and took place twice a week.",
+      "A physiotherapist demonstrated the exercises at the first visit.",
+      "Patients recorded each session in a paper diary.",
+      "Scores were taken at the start and after 12 weeks.",
+      "Data were collected between March and November 2024.",
+      "Usual care consisted of two clinic visits.",
+      "Each patient received a printed booklet showing the exercises.",
+      "Reminders were sent by text message once a week.",
+      "All visits took place in outpatient clinics.",
+      "The analysis was carried out in R.",
+      "Missing diary entries were counted as missed sessions."
+    ]
+  },
+  "school": {
+    "title": "Small-group reading tutoring in primary schools",
+    "groups": ["Tutoring", "Regular lessons"],
+    "group_phrases": ["the tutoring group", "the regular lessons group"],
+    "columns": ["Enrolled", "Tested", "Mean score at start", "Mean score at end of year"],
+    "number": "At the end of the year, the mean score in {group} was {x}.",
+    "difference": "In {group}, the mean score rose by {x} points over the year.",
+    "rate": "In {group}, {x}% of enrolled pupils were tested at the end of the year.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Pupils were assigned to tutoring or to regular lessons at random.",
+        "weak": "Parents chose for themselves whether their child joined tutoring or stayed in regular lessons."
+      },
+      "claim": {
+        "strong": "Any difference between the two groups can be attributed to the tutoring.",
+        "weak": "Any difference between the two groups could reflect which parents chose tutoring for their child."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "Pupils came from 40 state schools in cities, towns and villages and were aged 7 to 11.",
+        "weak": "Pupils came from one private school in a large city and were aged 9 to 10."
+      },
+      "claim": {
+        "strong": "The findings apply to primary school pupils in general.",
+        "weak": "The findings apply to pupils like those at the one private school studied; other schools were not studied."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "The primary outcome was a reading comprehension score from 0 to 100, based on questions about passages pupils had read.",
+        "weak": "The primary outcome was a reading speed score from 0 to 100, based on how many words pupils read aloud in a minute."
+      },
+      "claim": {
+        "strong": "The results show the effect of tutoring on how well pupils understand what they read.",
+        "weak": "The results show the effect of tutoring on reading speed; understanding was not measured."
+      }
+    },
+    "fillers": [
+      "Reading tutoring is offered in many primary schools.",
+      "Tutoring took place in groups of three pupils.",
+      "Each tutoring session lasted 40 minutes.",
+      "Sessions were held three times a week during school hours.",
+      "Tutors were graduates who received two days of training.",
+      "Pupils were tested in September and again in June.",
+      "Data were collected in the 2023-24 school year.",
+      "Tutors followed a written lesson plan for each session.",
+      "Regular lessons followed the national curriculum.",
+      "Each pupil was given a reading book to keep.",
+      "Attendance was recorded by the tutors.",
+      "Test results were entered into a spreadsheet by school staff."
+    ]
+  },
+  "farm": {
+    "title": "A new fertiliser in wheat field trials",
+    "groups": ["New fertiliser", "Standard fertiliser"],
+    "group_phrases": ["fields given the new fertiliser", "fields given the standard fertiliser"],
+    "columns": ["Enrolled", "Measured", "Mean last season", "Mean this season"],
+    "number": "This season, the mean outcome for {group} was {x}.",
+    "difference": "For {group}, the mean outcome rose by {x} from last season.",
+    "rate": "Of the {group}, {x}% were measured at the end of the season.",
+    "significance": {
+      "evidence": "The change from last season was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change from last season was statistically significant.",
+      "no": "The difference between the groups in the change from last season was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Fields were assigned to the new or the standard fertiliser at random.",
+        "weak": "Farmers chose for themselves which of their fields received the new fertiliser."
+      },
+      "claim": {
+        "strong": "Any difference between the two groups of fields can be attributed to the new fertiliser.",
+        "weak": "Any difference between the two groups of fields could reflect which fields farmers chose for the new fertiliser."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "The fields were on 60 farms across the country's main wheat-growing regions, on clay, loam and sandy soils.",
+        "weak": "The fields were on 3 neighbouring farms in one valley, all on sandy soil."
+      },
+      "claim": {
+        "strong": "The findings apply to wheat grown on any of the country's main soil types.",
+        "weak": "The findings apply to wheat grown on sandy soil like that of the farms studied; other soils were not tested."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "The primary outcome was grain yield at harvest, in hundreds of kilograms per hectare.",
+        "weak": "The primary outcome was plant height in early summer, in centimetres."
+      },
+      "claim": {
+        "strong": "The results show the fertiliser's effect on grain yield.",
+        "weak": "The results show the fertiliser's effect on plant height; grain yield was not measured."
+      }
+    },
+    "fillers": [
+      "Wheat is grown on most arable farms in the country.",
+      "Wheat was sown in October.",
+      "Fertiliser was spread twice, in March and in April.",
+      "Rainfall was recorded at each farm.",
+      "Measurements were taken by trained field staff.",
+      "Weeds were controlled with each farm's usual spray.",
+      "Fields ranged from 2 to 10 hectares.",
+      "Data were collected in the 2024 season.",
+      "Each field was marked with a numbered post.",
+      "Both fertilisers were delivered to the farms in February.",
+      "Field records were kept in a shared spreadsheet.",
+      "Farm visits took place once a month."
+    ]
+  },
+  "software": {
+    "title": "A code review tool for software teams",
+    "groups": ["Review tool", "No tool"],
+    "group_phrases": ["teams using the tool", "teams without the tool"],
+    "columns": ["Enrolled", "Reporting", "Mean score at start", "Mean score after six months"],
+    "number": "After six months, the mean score of {group} was {x}.",
+    "difference": "For {group}, the mean score rose by {x} points over the six months.",
+    "rate": "Of the {group}, {x}% reported scores at the end of the six months.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Teams were assigned to use the tool or not at random.",
+        "weak": "Teams chose for themselves whether to use the tool."
+      },
+      "claim": {
+        "strong": "Any difference between the two groups of teams can be attributed to the tool.",
+        "weak": "Any difference between the two groups of teams could reflect which teams chose to use the tool."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "The teams came from 25 companies of different sizes in several industries.",
+        "weak": "The teams all came from one large technology company."
+      },
+      "claim": {
+        "strong": "The findings apply to software teams in general.",
+        "weak": "The findings apply to teams like those at the one company studied; other companies were not studied."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "The primary outcome was a release quality score from 0 to 100, based on defects reported by users after each release.",
+        "weak": "The primary outcome was a review activity score from 0 to 100, based on how many comments each code change received."
+      },
+      "claim": {
+        "strong": "The results show the tool's effect on the quality of released software.",
+        "weak": "The results show the tool's effect on review activity; the quality of released software was not measured."
+      }
+    },
+    "fillers": [
+      "Code review is a routine step in most software teams.",
+      "The tool suggests comments on each code change.",
+      "Teams kept their usual working hours.",
+      "Scores were computed at the start and after six months.",
+      "Data were collected between January and June 2025.",
+      "Each team had between 4 and 9 members.",
+      "The tool was installed by each team's own administrator.",
+      "Teams without the tool kept their usual review process.",
+      "Team leads filled in a short survey each month.",
+      "Teams worked on a mix of web, mobile and server software.",
+      "Scores were extracted automatically from each team's records.",
+      "The study was announced to teams by email."
+    ]
+  }
+}

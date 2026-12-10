@@ -1,0 +1,24 @@
+[project]
+name = "skill-vs-harness"
+version = "0.1.0"
+description = "Does a reviewer model need instructions, or a program that walks it claim by claim? Matched sound and flawed reports, scored by location."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["numpy>=2.1", "matplotlib>=3.9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["skill_vs_harness"]
+known-local-folder = ["checker"]
