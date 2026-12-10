@@ -7,14 +7,16 @@ one link, so every flaw has an exact location and the sound copy holds the same 
 
 For the three design kinds a link is sound when evidence and claim are both strong or both weak,
 and broken when the evidence is weak and the claim strong. Every sentence of a flawed copy
-therefore also appears, word for word apart from numbers, in sound copies: a flaw can only be seen
-by comparing two spans.
+therefore also appears, word for word apart from numbers, in sound copies, and every edited figure
+is drawn from the same range a sound copy draws it from: a flaw can only be seen by comparing two
+spans.
 """
 
 from __future__ import annotations
 
 import json
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -30,6 +32,10 @@ NOT_SIGNIFICANT_P = ("0.21", "0.28", "0.34", "0.41", "0.47", "0.56", "0.64", "0.
 # Unmistakable numeric edits: a value moves by at least this much, while one-decimal rounding can
 # explain at most 0.05.
 MIN_NUMBER_EDIT, MIN_DERIVED_EDIT = 6.0, 4.0
+# The ranges sound copies draw their figures from; an edited figure is drawn again from the same
+# range, so it is always one a sound copy could show.
+ENROLLED, DROPOUTS, START, RISE = (80, 160), (3, 12), (40.0, 60.0), (2.0, 20.0)
+Row = tuple[int, int, float, float]  # enrolled, completed, mean at start, mean at end
 
 
 @dataclass(frozen=True)
@@ -65,7 +71,7 @@ class State:
     """Everything a report says; a pair is one State and the same State with one edit."""
 
     setting: str
-    rows: tuple[tuple[int, int, float, float], ...]  # enrolled, completed, start, end per group
+    rows: tuple[Row, ...]  # one per group
     number_group: int  # the number claim restates the end mean of this group's row
     number_claimed: float
     derived_form: str  # "difference" (end - start) or "rate" (completed / enrolled)
@@ -77,36 +83,47 @@ class State:
     order: tuple[tuple[int, ...], ...]  # shuffles of the design, results and conclusion sentences
 
 
-def derived(row: tuple[int, int, float, float], form: str) -> float:
+def derived(row: Row, form: str) -> float:
+    """The figure a claim reads off a row: its end mean, its change, or its completion rate."""
     enrolled, completed, start, end = row
+    if form == "end":
+        return end
     return round(end - start, 1) if form == "difference" else round(100 * completed / enrolled, 1)
+
+
+def counts(rng: random.Random) -> tuple[int, int]:
+    enrolled = rng.randint(*ENROLLED)
+    return enrolled, enrolled - rng.randint(*DROPOUTS)
+
+
+def rise(rng: random.Random) -> float:
+    return round(rng.uniform(*RISE), 1)
 
 
 def sound_state(rng: random.Random, setting: str, n_fillers: int, start: dict) -> State:
     """A random sound report; `start` fixes the strengths of the design kind that will be edited."""
     rows = []
     for _ in range(2):
-        enrolled = rng.randint(80, 160)
-        begin = round(rng.uniform(40, 60), 1)
-        rows.append(
-            (enrolled, enrolled - rng.randint(3, 12), begin, round(begin + rng.uniform(2, 20), 1))
-        )
+        begin = round(rng.uniform(*START), 1)
+        rows.append((*counts(rng), begin, round(begin + rise(rng), 1)))
     number_group = rng.randrange(2)
     form = rng.choice(("difference", "rate"))
     significant = rng.random() < 0.5
     strengths = tuple(
         start.get(kind, (s, s)) for kind in DESIGN_KINDS for s in [rng.choice(("strong", "weak"))]
     )
-    # The unlinked sentences and the design section's order come from their own stream, so the
-    # difficulty knob changes nothing else in the pair: more fillers add to the fewer ones.
+    # The unlinked sentences and their places come from their own stream, and every pair orders
+    # all of them: the difficulty knob only inserts sentences, without moving any other.
     layout = random.Random(rng.random())
-    fillers = tuple(layout.sample(SETTINGS[setting]["fillers"], n_fillers))
-    design_order = tuple(layout.sample(range(3 + n_fillers), 3 + n_fillers))
+    pool = SETTINGS[setting]["fillers"]
+    fillers = tuple(layout.sample(pool, len(pool)))[:n_fillers]
+    places = layout.sample(range(3 + len(pool)), 3 + len(pool))
+    design_order = tuple(i for i in places if i < 3 + n_fillers)
     return State(
         setting=setting,
         rows=tuple(rows),
         number_group=number_group,
-        number_claimed=rows[number_group][3],
+        number_claimed=derived(rows[number_group], "end"),
         derived_form=form,
         derived_claimed=derived(rows[1 - number_group], form),
         p=rng.choice(SIGNIFICANT_P if significant else NOT_SIGNIFICANT_P),
@@ -117,36 +134,36 @@ def sound_state(rng: random.Random, setting: str, n_fillers: int, start: dict) -
     )
 
 
-def moved(rng: random.Random, value: float, least: float, low: float, high: float) -> float:
-    """`value` moved up or down by least..least+5, staying inside [low, high]."""
-    step = round(rng.uniform(least, least + 5), 1)
-    up = value + step <= high and (value - step < low or rng.random() < 0.5)
-    return round(value + step if up else value - step, 1)
+def redraw(
+    draw: Callable[[], Row], figure: Callable[[Row], float], old: float, least: float
+) -> Row:
+    """Draw a row again, the way a sound copy draws it, until its figure is `least` from `old`."""
+    while abs(figure(new := draw()) - old) < least:
+        pass
+    return new
 
 
 def edit(rng: random.Random, s: State, kind: str, side: str) -> State:
-    """The same report with one span changed so that the link of `kind` is broken."""
-    other = 1 - s.number_group
-    if kind == "number" and side == "claim":
-        return replace(s, number_claimed=moved(rng, s.number_claimed, MIN_NUMBER_EDIT, 10, 99))
-    if kind == "number":
-        rows = list(s.rows)
-        enrolled, completed, begin, end = rows[s.number_group]
-        end = moved(rng, end, MIN_NUMBER_EDIT, 10, 99)
-        rows[s.number_group] = (enrolled, completed, begin, end)
-        return replace(s, rows=tuple(rows))
-    if kind == "arithmetic" and side == "claim":
-        high = 99.0 if s.derived_form == "rate" else 40.0
-        return replace(s, derived_claimed=moved(rng, s.derived_claimed, MIN_DERIVED_EDIT, 1, high))
-    if kind == "arithmetic":
-        rows = list(s.rows)
-        enrolled, completed, begin, end = rows[other]
-        if s.derived_form == "difference":
-            rows[other] = (enrolled, completed, begin, moved(rng, end, MIN_DERIVED_EDIT, begin, 99))
-        else:
-            rate = moved(rng, s.derived_claimed, MIN_DERIVED_EDIT + 1, 50, 100)
-            rows[other] = (enrolled, round(enrolled * rate / 100), begin, end)
-        return replace(s, rows=tuple(rows))
+    """The same report with one span changed so that the link of `kind` is broken. A changed figure
+    is drawn again from its sound range, so the edit shows only against the other span."""
+    if kind in ("number", "arithmetic"):
+        g, form = (
+            (s.number_group, "end") if kind == "number" else (1 - s.number_group, s.derived_form)
+        )
+        enrolled, completed, begin, end = s.rows[g]
+
+        def draw() -> Row:
+            if form == "rate":
+                return (*counts(rng), begin, end)
+            return (enrolled, completed, begin, round(begin + rise(rng), 1))
+
+        claimed = s.number_claimed if kind == "number" else s.derived_claimed
+        least = MIN_NUMBER_EDIT if kind == "number" else MIN_DERIVED_EDIT
+        row = redraw(draw, lambda r: derived(r, form), claimed, least)
+        if side == "evidence":
+            return replace(s, rows=tuple(row if i == g else r for i, r in enumerate(s.rows)))
+        field = "number_claimed" if kind == "number" else "derived_claimed"
+        return replace(s, **{field: derived(row, form)})
     if kind == "significance" and side == "claim":
         return replace(s, significant_claimed=not s.significant_claimed)
     if kind == "significance":

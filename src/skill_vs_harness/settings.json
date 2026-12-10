@@ -28,7 +28,7 @@
         "weak": "Patients were recruited at one sports clinic and were aged 18 to 30."
       },
       "claim": {
-        "strong": "The findings apply to adults of any age recovering from knee surgery.",
+        "strong": "The findings apply to adults aged 18 to 85 recovering from knee surgery in hospitals across the country.",
         "weak": "The findings apply to young adults treated at a sports clinic; older patients were not studied."
       }
     },
@@ -38,8 +38,8 @@
         "weak": "The primary outcome was a knee movement score from 0 to 100, based on how far the knee could bend."
       },
       "claim": {
-        "strong": "The results show the programme's effect on how far patients can walk without pain.",
-        "weak": "The results show the programme's effect on knee movement; walking was not measured."
+        "strong": "These results are about how far patients can walk without pain.",
+        "weak": "These results are about knee movement; walking was not measured."
       }
     },
     "fillers": [
@@ -86,7 +86,7 @@
         "weak": "Pupils came from one private school in a large city and were aged 9 to 10."
       },
       "claim": {
-        "strong": "The findings apply to primary school pupils in general.",
+        "strong": "The findings apply to pupils aged 7 to 11 at state schools in cities, towns and villages.",
         "weak": "The findings apply to pupils like those at the one private school studied; other schools were not studied."
       }
     },
@@ -96,8 +96,8 @@
         "weak": "The primary outcome was a reading speed score from 0 to 100, based on how many words pupils read aloud in a minute."
       },
       "claim": {
-        "strong": "The results show the effect of tutoring on how well pupils understand what they read.",
-        "weak": "The results show the effect of tutoring on reading speed; understanding was not measured."
+        "strong": "These results are about how well pupils understand what they read.",
+        "weak": "These results are about reading speed; understanding was not measured."
       }
     },
     "fillers": [
@@ -144,7 +144,7 @@
         "weak": "The fields were on 3 neighbouring farms in one valley, all on sandy soil."
       },
       "claim": {
-        "strong": "The findings apply to wheat grown on any of the country's main soil types.",
+        "strong": "The findings apply to wheat grown on clay, loam and sandy soils across the country's main wheat-growing regions.",
         "weak": "The findings apply to wheat grown on sandy soil like that of the farms studied; other soils were not tested."
       }
     },
@@ -154,8 +154,8 @@
         "weak": "The primary outcome was plant height in early summer, in centimetres."
       },
       "claim": {
-        "strong": "The results show the fertiliser's effect on grain yield.",
-        "weak": "The results show the fertiliser's effect on plant height; grain yield was not measured."
+        "strong": "These results are about grain yield.",
+        "weak": "These results are about plant height; grain yield was not measured."
       }
     },
     "fillers": [
@@ -202,7 +202,7 @@
         "weak": "The teams all came from one large technology company."
       },
       "claim": {
-        "strong": "The findings apply to software teams in general.",
+        "strong": "The findings apply to software teams at companies of different sizes in several industries.",
         "weak": "The findings apply to teams like those at the one company studied; other companies were not studied."
       }
     },
@@ -212,8 +212,8 @@
         "weak": "The primary outcome was a review activity score from 0 to 100, based on how many comments each code change received."
       },
       "claim": {
-        "strong": "The results show the tool's effect on the quality of released software.",
-        "weak": "The results show the tool's effect on review activity; the quality of released software was not measured."
+        "strong": "These results are about the quality of released software.",
+        "weak": "These results are about review activity; the quality of released software was not measured."
       }
     },
     "fillers": [

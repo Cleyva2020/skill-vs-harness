@@ -2,6 +2,7 @@
 
 import re
 from collections import Counter
+from itertools import pairwise
 
 import pytest
 
@@ -17,7 +18,7 @@ from skill_vs_harness.reports import (
     pair_to_json,
 )
 
-from checker import computed_figure, link_is_sound, stated_figure
+from checker import computed_figure, link_is_sound, row_numbers, stated_figure
 
 PAIRS = make_pairs(240, seed=11, n_fillers=4, prefix="t")
 WIDE = make_pairs(48, seed=12, n_fillers=12, prefix="w")
@@ -118,11 +119,34 @@ def test_difficulty_knob_adds_only_unlinked_sentences():
         assert len(sentences) == 10 + n
 
 
-def test_the_difficulty_knob_only_adds_unlinked_sentences():
-    for few, more in zip(make_pairs(24, 7, 4, "k"), make_pairs(24, 7, 8, "k"), strict=True):
+def test_the_difficulty_knob_only_inserts_unlinked_sentences():
+    """More unlinked sentences go into the same pair, and no other sentence moves."""
+    for fewer, more in pairwise([make_pairs(24, 7, n, "k") for n in (4, 8, 12)]):
+        for few, many in zip(fewer, more, strict=True):
+            for copy in ("sound", "flawed"):
+                a, b = getattr(few, copy).spans, getattr(many, copy).spans
+                linked_a = {a[x] for k in few.links for x in (k.claim, k.evidence)}
+                linked_b = {b[x] for k in many.links for x in (k.claim, k.evidence)}
+                assert linked_a == linked_b
+                assert set(a.values()) - linked_a < set(b.values()) - linked_b
+                assert [t for t in b.values() if t in set(a.values())] == list(a.values())
+
+
+def test_every_figure_is_one_a_sound_copy_could_show():
+    """Rows and claimed figures stay in the ranges sound copies use, so an edited figure looks
+    ordinary on its own and shows only against the other span of its link."""
+    for pair in PAIRS + WIDE:
         for copy in ("sound", "flawed"):
-            a, b = getattr(few, copy), getattr(more, copy)
-            linked_a = {a.spans[x] for k in few.links for x in (k.claim, k.evidence)}
-            linked_b = {b.spans[x] for k in more.links for x in (k.claim, k.evidence)}
-            assert linked_a == linked_b
-            assert set(a.spans.values()) - linked_a < set(b.spans.values()) - linked_b
+            spans = getattr(pair, copy).spans
+            rows = {t: row_numbers(spans[t]) for t in ("T1", "T2")}
+            for enrolled, completed, start, end in rows.values():
+                assert 80 <= enrolled <= 160 and 3 <= enrolled - completed <= 12
+                assert 40 <= start <= 60 and 2 <= round(end - start, 1) <= 20
+            for link in pair.links:
+                if link.kind in ("number", "arithmetic"):
+                    claim = spans[link.claim]
+                    figure, start = stated_figure(claim), rows[link.evidence][2]
+                    if link.kind == "number":
+                        assert 2 <= round(figure - start, 1) <= 20
+                    else:
+                        assert 85 <= figure <= 98.1 if "%" in claim else 2 <= figure <= 20
