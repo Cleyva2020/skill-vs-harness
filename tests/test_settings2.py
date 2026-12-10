@@ -87,6 +87,26 @@ def test_no_new_unlinked_sentence_bears_on_the_design_or_restates_a_figure():
             assert not BEARING.search(filler), (name, filler)
 
 
+def test_only_the_causal_evidence_of_a_setting_speaks_of_chance():
+    """A scope sentence that said "at random" could meet a rule about assignment in place of the
+    causal evidence; the four original settings have no such sentence."""
+    chance = re.compile(
+        r"\b(random\w*|chance\w*|lotter\w*|lots?|coins?|dice|die|shuffl\w*|hat|draw\w*)\b", re.I
+    )
+
+    def texts(node, path=()):
+        if isinstance(node, str):
+            yield path, node
+        else:
+            for key, value in node.items() if isinstance(node, dict) else enumerate(node):
+                yield from texts(value, (*path, key))
+
+    for name, wording in {**ORIGINAL, **NEW}.items():
+        assert chance.search(wording["causal"]["evidence"]["strong"]), name
+        for path, text in texts(wording):
+            assert path[:2] == ("causal", "evidence") or not chance.search(text), (name, text)
+
+
 def test_new_pairs_differ_in_one_span_and_the_checker_finds_only_the_planted_link(pairs):
     for pair in pairs:
         edited = getattr(pair.broken, pair.side)

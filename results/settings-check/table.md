@@ -67,11 +67,11 @@
 
 | Setting | causal | scope | surrogate |
 |---|---|---|---|
-| dog | The trainers decided which dogs joined the class and which stayed on the waiting list. | Only young border collies, none over three years old, took part. | In the training hall, each dog was given marks for obeying commands. |
-| warehouse | Workers at the company's northern warehouse took the course, and workers at its southern warehouse did not. | Workers with fewer than ten years in the job were left out. | Each worker sat a written quiz on the safety rules. |
-| ageing | Adults who signed up before June were given the game, and those who signed up later were not. | All participants were women in their late sixties. | Each adult took a computer memory test much like the game. |
-| office | Panels were fitted in the offices with the most complaints about noise. | Each office in the study had under 20 desks and was in a new building. | A sound meter at each desk gave every office a quietness rating. |
-| bus | Lanes were put on the routes where the roads were widest, and routes on narrower roads went without. | The study looked only at routes inside the region's largest city. | Each route was rated by bus speed along its busiest stretch. |
+| dog | The trainers decided which dogs joined the class and which stayed on the waiting list. | Only young border collies, none over three years old, took part. | In the training hall, each dog was marked from 1 to 100 for obeying commands. |
+| warehouse | Workers at the company's northern warehouse took the course, and workers at its southern warehouse did not. | Workers with fewer than ten years in the job were left out. | Each worker sat a written quiz on the safety rules, marked out of 100. |
+| ageing | Adults who signed up before June were given the game, and those who signed up later were not. | All participants were women in their late sixties. | Each adult took a computer memory test much like the game and got a score of up to 100. |
+| office | Panels were fitted in the offices with the most complaints about noise. | Each office in the study had under 20 desks and was in a new building. | A sound meter at each desk gave every office a quietness rating between 0 and 100. |
+| bus | Lanes were put on the routes where the roads were widest, and routes on narrower roads went without. | The study looked only at routes inside the region's largest city. | Each route was rated from bus speed along its busiest stretch, with 100 for the fastest. |
 | cafe | Cafés that could pay the scheme's joining fee got the card; the others carried on as before. | The study was limited to cafés whose customers were mostly students. | The study used each café's star ratings on a review website. |
-| market | Grants went to the traders with the highest sales in the previous year. | Traders selling anything but fresh vegetables were not included. | The study counted how much stock each trader bought, from purchase receipts. |
-| household | Households whose main earner was under 40 got the app, and households with older earners did not. | Every household had an income in the top tenth for the country. | A questionnaire asked each household how confident it felt about money. |
+| market | Grants went to the traders with the highest sales in the previous year. | Traders selling anything but fresh vegetables were not included. | The score was how much stock each trader bought each month, in tens of pounds, from purchase receipts. |
+| household | Households whose main earner was under 40 got the app, and households with older earners did not. | Every household had an income in the top tenth for the country. | A questionnaire scored how confident each household felt about money, on a scale ending at 100. |

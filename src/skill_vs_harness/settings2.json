@@ -24,18 +24,18 @@
     },
     "scope": {
       "evidence": {
-        "strong": "The dogs were a random sample of all dogs on the county's licence register.",
+        "strong": "All the dogs on one village's licence register were enrolled.",
         "weak": "Only young border collies, none over three years old, took part."
       },
       "claim": {
-        "strong": "The findings apply to the dogs on the county's licence register.",
+        "strong": "The findings apply to the dogs on the village's licence register.",
         "weak": "The findings apply to the young border collies in this study."
       }
     },
     "surrogate": {
       "evidence": {
         "strong": "An observer visited each home and rated how the dog behaved there, out of 100.",
-        "weak": "In the training hall, each dog was given marks for obeying commands."
+        "weak": "In the training hall, each dog was marked from 1 to 100 for obeying commands."
       },
       "claim": {
         "strong": "The results describe how the dogs behaved at home.",
@@ -92,8 +92,8 @@
     },
     "surrogate": {
       "evidence": {
-        "strong": "Inspectors watched each worker on the warehouse floor and marked how safely they worked.",
-        "weak": "Each worker sat a written quiz on the safety rules."
+        "strong": "Inspectors watched each worker on the warehouse floor and scored how safely they worked, between 0 and 100.",
+        "weak": "Each worker sat a written quiz on the safety rules, marked out of 100."
       },
       "claim": {
         "strong": "These findings concern how safely the workers worked on the warehouse floor.",
@@ -140,18 +140,18 @@
     },
     "scope": {
       "evidence": {
-        "strong": "Participants were drawn at random from all residents aged 65 to 90 on the city's electoral roll.",
+        "strong": "The participants were all the residents aged 65 to 90 of one housing estate.",
         "weak": "All participants were women in their late sixties."
       },
       "claim": {
-        "strong": "The conclusions extend to residents aged 65 to 90 on the city's electoral roll.",
+        "strong": "The conclusions extend to the residents aged 65 to 90 of the housing estate.",
         "weak": "The conclusions are limited to the women in their late sixties who took part."
       }
     },
     "surrogate": {
       "evidence": {
         "strong": "Each adult was assessed on everyday memory, such as recalling appointments and shopping lists, on a 100-point scale.",
-        "weak": "Each adult took a computer memory test much like the game."
+        "weak": "Each adult took a computer memory test much like the game and got a score of up to 100."
       },
       "claim": {
         "strong": "The results relate to everyday memory.",
@@ -208,8 +208,8 @@
     },
     "surrogate": {
       "evidence": {
-        "strong": "During a normal working week, observers recorded how well staff kept their minds on their work.",
-        "weak": "A sound meter at each desk gave every office a quietness rating."
+        "strong": "During a normal working week, observers gave each office a rating, up to 100, for how well staff kept their minds on their work.",
+        "weak": "A sound meter at each desk gave every office a quietness rating between 0 and 100."
       },
       "claim": {
         "strong": "The results show how well staff kept their minds on their work.",
@@ -266,8 +266,8 @@
     },
     "surrogate": {
       "evidence": {
-        "strong": "Passengers' door-to-door journey times were used to rate each route.",
-        "weak": "Each route was rated by bus speed along its busiest stretch."
+        "strong": "A journey score for each route, with 100 the best, came from its passengers' door-to-door journey times.",
+        "weak": "Each route was rated from bus speed along its busiest stretch, with 100 for the fastest."
       },
       "claim": {
         "strong": "The results reflect passengers' door-to-door journey times.",
@@ -314,17 +314,17 @@
     },
     "scope": {
       "evidence": {
-        "strong": "The cafés were picked at random by computer from a complete list of independent cafés nationwide.",
+        "strong": "Every independent café in one large city joined the study.",
         "weak": "The study was limited to cafés whose customers were mostly students."
       },
       "claim": {
-        "strong": "The findings hold for independent cafés nationwide.",
+        "strong": "The findings hold for the independent cafés of the city.",
         "weak": "The findings hold for the cafés studied, whose customers were mostly students."
       }
     },
     "surrogate": {
       "evidence": {
-        "strong": "Each café's weekly takings were read from its till records.",
+        "strong": "The score was each café's weekly takings from its till records, in units of £100.",
         "weak": "The study used each café's star ratings on a review website."
       },
       "claim": {
@@ -382,8 +382,8 @@
     },
     "surrogate": {
       "evidence": {
-        "strong": "Monthly profit was worked out from each trader's sales and costs ledgers.",
-        "weak": "The study counted how much stock each trader bought, from purchase receipts."
+        "strong": "Monthly profit, in tens of pounds and taken from each trader's sales and costs ledgers, served as the score.",
+        "weak": "The score was how much stock each trader bought each month, in tens of pounds, from purchase receipts."
       },
       "claim": {
         "strong": "The results tell us about the traders' monthly profit.",
@@ -430,18 +430,18 @@
     },
     "scope": {
       "evidence": {
-        "strong": "Households were sampled with equal chance from the national register of addresses.",
+        "strong": "Each household living on one small island was included.",
         "weak": "Every household had an income in the top tenth for the country."
       },
       "claim": {
-        "strong": "The findings apply to the households on the national register of addresses.",
+        "strong": "The findings apply to the households living on the island.",
         "weak": "The findings apply to the households studied, all with incomes in the country's top tenth."
       }
     },
     "surrogate": {
       "evidence": {
-        "strong": "The households' savings were taken from their bank statements.",
-        "weak": "A questionnaire asked each household how confident it felt about money."
+        "strong": "Bank statements gave the score: what each household saved per week, in pounds.",
+        "weak": "A questionnaire scored how confident each household felt about money, on a scale ending at 100."
       },
       "claim": {
         "strong": "These results concern how much the households saved.",
