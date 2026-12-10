@@ -309,3 +309,142 @@ Where each line comes from:
 | 4 | NeurIPS 2025 reviewer guidelines: authors should be rewarded, not punished, for being open about limitations; ACL Rolling Review guidelines, "Limitations != weaknesses" (H16). |
 | 5 | ACL Rolling Review guidelines: each criticism specific enough to follow without the paper. |
 | 6 | Anthropic, "Bringing Code Review to Claude Code" (9 March 2026): findings are verified to filter out false positives, and many small changes get no findings. |
+
+## Part 2: after the pilot
+
+Committed after the pilot and before the first request of the main run. The pilot ran twice on
+the 12 pilot pairs: first on the generator described in part 1, then, after an independent check
+of the generator led to the fixes below, on the pairs from the fixed generator. Its pairs and logs
+are in `results/pilot-f*` (first) and `results/pilot2-f*` (second), and none of them is used in a
+result.
+
+### First pilot
+
+- **Difficulty.** The open reviewer caught 11 of 12 pilot flaws with 4 unlinked sentences and 11
+  of 12 with 8, so the number rose to 12, where it caught 10 of 12.
+- **Wording.** 1 of the first 10 map replies parsed: the model wrote the tag in square brackets,
+  or plain sentences citing the spans. The map wording was revised (revision 1 of the 2 allowed;
+  the new wording is below), and all 12 map replies after it parsed. Every reply of the other
+  operators parsed.
+- **Memory.** Within one pair the server grew from 4.0 to 6.5 GB, past the 6 GB allowed on this
+  machine, and a guard stopped the run inside pair 6. The model is now unloaded after each
+  reviewer of each pair, not after each pair as part 1 says.
+
+### What changed in the generator, and why
+
+An independent check of 240 pairs at each difficulty level, written from part 1 without the
+generator's code, found four problems: edited figures that could give a flaw away on their own, a
+difficulty setting that changed more than it says, and two kinds of claim that a careful reviewer
+could fairly flag even in a sound copy.
+
+- **Edited figures could look odd on their own.** A number or arithmetic edit could show a
+  figure no sound copy shows, such as a mean that falls, a rise of more than 20 points, or a
+  completion rate of 100%. Every edited figure is now drawn again from the range a sound copy draws
+  it from (a start of 40 to 60, a rise of 2.0 to 20.0, 80 to 160 enrolled with 3 to 12 dropouts)
+  until it is far enough from the original. A test checks every figure of every copy against these
+  ranges. On the test's 240 pairs (seed 11), the old generator fails it on 11 of 20 evidence-side
+  number edits, 11 of 20 evidence-side arithmetic edits, 8 of 20 claim-side number edits and 2 of
+  20 claim-side arithmetic edits; the new one fails it on none, and no sound copy fails it.
+- **Order.** Part 1 says that raising the number of unlinked sentences changes nothing else. It
+  reordered the Design section: from 4 to 8, the sentences both levels share came in a different
+  order in all 240 of the test's pairs, and the three linked design sentences in 203 of them. A
+  pair now orders its three design sentences and all twelve unlinked sentences once, and a level
+  shows the first n unlinked sentences of that order, so raising the level inserts sentences
+  without moving any other. A test checks this across 4, 8 and 12.
+- **Scope claims said more than their strong evidence.** "Adults of any age" rested on patients
+  aged 18 to 85, and "in general" on state schools only or on 25 companies. Each strong scope
+  claim, the farm one included, now says exactly what its strong evidence supports, for example
+  "The findings apply to adults aged 18 to 85 recovering from knee surgery in hospitals across the
+  country."
+- **Surrogate claims presupposed an effect** ("The results show the programme's effect on ..."),
+  even in reports whose difference is not significant. They now say what the results are about:
+  "These results are about how far patients can walk without pain", or "These results are about
+  knee movement; walking was not measured."
+
+### Second pilot
+
+On the pairs from the fixed generator, with the revised map wording, unloading the model after each
+reviewer of each pair.
+
+- **Difficulty.** The open reviewer caught 12 of 12 flaws with 4 unlinked sentences, 11 of 12 with
+  8 and 11 of 12 with 12. The rule allows no level above 12, so the main run uses 12. At 12 the
+  open reviewer also flagged the same place in 10 of 12 sound copies, so its difference was 0.08:
+  finding the planted place is easy at every level, while telling a broken link from an intact one
+  is not.
+- **Memory.** The server's largest size, sampled every 10 seconds, was 5.5 GB, under the 6 GB
+  limit.
+- **Timing.** The open reviewer took 13.5 seconds per pair and the other three 42 seconds,
+  unloading included, so a pair takes about 56 seconds and 96 pairs about 1.5 hours of sending.
+- **Walk-map.** Its difference on the 12 pairs was 0.58, above the 0.20 stop line.
+
+Parsing, replies cut off at the reply limit, and prompt length, over all second-pilot calls (by
+the server's token counts; the context is 4,096 tokens):
+
+| Operator | Calls | Parsed | Cut off at the reply limit | Reply limit | Longest prompt |
+|---|---|---|---|---|---|
+| open | 72 | 72 | 0 | 800 | 689 |
+| guided | 24 | 23 | 1 | 800 | 953 |
+| map | 24 | 24 | 0 | 400 | 720 |
+| judge | 110 | 110 | 0 | 300 | 364 |
+
+The reply that was cut off reasoned inside an unclosed finding tag until the limit, so it counts
+as a call that raised no flag. The longest prompt and its reply limit use 1,753 of the 4,096
+tokens. No wording was changed after the first pilot's revision.
+
+The four reviewers on the 12 pilot pairs at 12 unlinked sentences (descriptive; the pilot is never
+used in a result):
+
+| Reviewer | Catch | False alarm at the same place | Difference | False flags per sound report |
+|---|---|---|---|---|
+| open | 11/12 | 10/12 | 0.08 | 3.58 |
+| guided | 12/12 | 7/12 | 0.42 | 2.17 |
+| walk | 7/12 | 4/12 | 0.25 | 2.17 |
+| walk-map | 11/12 | 4/12 | 0.58 | 2.42 |
+
+The model's own map held 0.42 of the planted links, with 1.2 extra links per report. On these 12
+pairs guided minus open was 0.33 (p = 0.125), walk minus guided -0.17 (p = 0.625), walk-map minus
+walk 0.33 (p = 0.125), and walk minus open on false flags per sound report -1.42.
+
+### Prompts used in the main run
+
+Open, guided and judge as in part 1. Map, after its one revision:
+
+```text
+Below is a research report. Its sentences are numbered S1, S2, ... and its table rows T1, T2, ....
+
+<report>
+{report}</report>
+
+List the claims the report makes about its results and what they mean. For each claim, find the one sentence or table row it rests on. Reply with nothing but one tag per claim, each on its own line, written exactly like these two examples, with angle brackets, a slash at the end and one number in each field (the numbers are only an example):
+<link claim="S31" evidence="T9"/>
+<link claim="S32" evidence="S30"/>
+Do not restate the claims or explain them.
+```
+
+### Main run
+
+96 pairs from seed 20261212 with 12 unlinked sentences (`make pairs-main FILLERS=12`), sent with
+`make send-main`. The second pilot's timing puts this at about 1.5 hours of sending, under three,
+so the main run keeps all 96. The pairs are committed before the first request. The report gives,
+per operator, unparsed calls, replies cut off at the reply limit and items dropped by code, as for
+the pilot.
+
+### Predictions
+
+D is catch minus false alarm at the same place, per pair (-1, 0 or 1). Each prediction compares
+two reviewers on the same main-run pairs, reviewer a minus reviewer b. p is the exact two-sided
+sign-flip p of part 1, and an interval is the 95% bootstrap interval over pairs. The four
+expectations of part 1 keep their direction, although the pilot points against the first, second
+and fourth: an expectation that the main run refutes is a finding. `verdict` in
+`src/skill_vs_harness/report.py`, committed before this part, applies these rules, and the
+main run's report prints each verdict.
+
+1. **Instructions alone change little.** Guided minus open, on D. Confirmed if p is at least 0.05
+   and the mean is within 0.10 of zero; Refuted if p is under 0.05; Inconclusive otherwise.
+2. **The program beats the instructions.** Walk minus guided, on D. Confirmed if the mean is
+   above 0 with p under 0.05; Refuted if it is at or below 0; Inconclusive otherwise.
+3. **Finding the links is where the loss is.** Walk-map minus walk, on D, decided by the same rule
+   as 2. Map coverage is reported beside it.
+4. **Pointed questions cost false flags.** Walk minus open, on false flags per sound report,
+   paired over pairs. Confirmed if the mean is above 0 and its interval excludes 0; Refuted if
+   the mean is at or below 0; Inconclusive otherwise.
