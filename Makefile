@@ -19,7 +19,7 @@ DIR ?= $(PILOT)
 ARMS ?= open guided walk walk-map
 RUNS = $(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl))
 
-.PHONY: test lint pairs pairs-main run send-pilot send-main reproduce
+.PHONY: test lint pairs pairs-main run send-pilot send-main send-claude reproduce
 
 lint:
 	$(PY) -m ruff check src tests
@@ -37,8 +37,10 @@ pairs-main:
 		--out $(MAIN)/pairs.jsonl
 
 # Checks the run plan for DIR against its log and counts the calls still missing. Sends nothing.
+# For a Claude model's run, add MODEL=<full model id>.
 run:
-	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS)
+	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS) \
+		$(if $(MODEL),--claude $(MODEL))
 
 # The two targets below send requests to the Ollama server at localhost:11434, one at a time, and
 # unload the model after every four requests and every reviewer. Start the server with
@@ -50,6 +52,14 @@ send-pilot:
 
 send-main:
 	$(RUN) run --pairs $(MAIN)/pairs.jsonl --log $(MAIN)/log.jsonl --send --unload
+
+# Sends the missing calls of DIR to the Claude model MODEL (a full model id) through Claude's
+# command-line tool at TOOL, one at a time, as part 3 of PREDICTIONS.md registers them. The run
+# stops at the first call that returns an error, a usage or rate limit included.
+send-claude:
+	$(if $(and $(MODEL),$(TOOL)),,$(error set MODEL and TOOL))
+	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS) \
+		--claude $(MODEL) --tool "$(TOOL)" --send
 
 reproduce:
 	$(PY) -m skill_vs_harness.report $(RUNS) --figures figures

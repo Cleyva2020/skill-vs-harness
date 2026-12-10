@@ -9,9 +9,9 @@ never look there, or did it look and judge wrong?
 One small model (qwen3.5:4b, run locally) reviewed 96 generated reports, each in a sound and a
 flawed copy, in four ways: open (no instructions), guided (written instructions), walk (a program
 that has the model list each claim with its evidence, then judge them one at a time) and walk-map
-(the same program given the true list). A reviewer's score is the share of flawed copies in which it flagged
-the flaw's place, minus the share of sound copies in which it flagged the same place. Three of the
-four registered predictions were refuted.
+(the same program given the true list). A reviewer's score is the share of flawed copies in which
+it flagged the flaw's place, minus the share of sound copies in which it flagged the same place.
+Three of the four registered predictions were refuted.
 
 - **The program lost to the instructions**, 0.07 to 0.34 (P2 refuted, p = 0.002).
 - **It lost at its first step.** The model's own list held 48% of the planted links. Computed

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from matplotlib.figure import Figure
 
-from skill_vs_harness.client import Log
+from skill_vs_harness.client import Log, settings_of
 from skill_vs_harness.harness import ARMS, COPIES, Harness, outcomes
 from skill_vs_harness.reports import KINDS, SETTING_NAMES, SIDES
 from skill_vs_harness.run import load_pairs
@@ -261,7 +261,7 @@ def analyse(
     the pairs on which every counted reviewer has every call. With `registered`, and all four
     reviewers present, the four predictions are decided too. With `rule_change`, the pair from
     which on the unloading rule was different, each difference is also shown on both sides."""
-    harness = Harness(log)  # no completion function: it only reads the log
+    harness = Harness(log, settings=settings_of(log))  # no completion: it only reads the log
     per_arm = {arm: outcomes(harness, arm, pairs) for arm in ARMS}
     arms = [a for a in ARMS if any(o is not None for o in per_arm[a])]
     keep = [i for i in range(len(pairs)) if all(per_arm[a][i] is not None for a in arms)]

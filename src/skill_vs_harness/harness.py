@@ -17,7 +17,15 @@ import re
 from collections.abc import Sequence
 
 from skill_vs_harness import prompts
-from skill_vs_harness.client import Completion, Log, Settings, request_body, request_key, seed_for
+from skill_vs_harness.client import (
+    ClaudeSettings,
+    Completion,
+    Log,
+    Settings,
+    request_body,
+    request_key,
+    seed_for,
+)
 from skill_vs_harness.reports import Pair
 from skill_vs_harness.scoring import Outcome, outcome
 
@@ -107,7 +115,10 @@ class Harness:
     """Looks every call up in the log, and makes it only when a completion function is given."""
 
     def __init__(
-        self, log: Log, complete: Completion | None = None, settings: Settings | None = None
+        self,
+        log: Log,
+        complete: Completion | None = None,
+        settings: Settings | ClaudeSettings | None = None,
     ):
         self.log, self.complete = log, complete
         self.settings = settings or Settings()
@@ -135,6 +146,7 @@ class Harness:
             "finish_reason": reply.get("finish_reason"),
             "usage": reply.get("usage", {}),
             "elapsed_s": reply.get("elapsed_s"),
+            **({"tool": reply["tool"]} if "tool" in reply else {}),
             **parse(op, reply["content"], context),
         }
         self.log.add(record)
