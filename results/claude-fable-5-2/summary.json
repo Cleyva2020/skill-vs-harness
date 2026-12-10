@@ -1,0 +1,1168 @@
+{
+ "approvals": {
+  "findings": {
+   "guided": {
+    "ending_on_approval": 0,
+    "findings": 96
+   },
+   "open": {
+    "ending_on_approval": 1,
+    "findings": 357
+   }
+  }
+ },
+ "arms": {
+  "guided": {
+   "alarm": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "alarms": 0,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 1.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "d_prime": 5.1305585945370495,
+   "difference": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "false_flags": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 1993.25,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 1.0,
+    "farm": 1.0,
+    "school": 1.0,
+    "software": 1.0
+   }
+  },
+  "open": {
+   "alarm": {
+    "ci": [
+     0.3229166666666667,
+     0.5104166666666666
+    ],
+    "mean": 0.4166666666666667
+   },
+   "alarms": 40,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 10,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 8,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 10,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 2,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 7,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 3,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 15,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 25,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 1.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     0.2916666666666667,
+     0.4895833333333333
+    ],
+    "mean": 0.3854166666666667
+   },
+   "d_prime": 2.7735065294264754,
+   "difference": {
+    "ci": [
+     0.4895833333333333,
+     0.6770833333333334
+    ],
+    "mean": 0.5833333333333334
+   },
+   "false_flags": {
+    "ci": [
+     1.0520833333333333,
+     1.6041666666666667
+    ],
+    "mean": 1.3229166666666667
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 9,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 4,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 6,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 2,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 2,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 1,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 2,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 2063.1614583333335,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 0.5555555555555556,
+    "farm": 0.6111111111111112,
+    "school": 0.5694444444444444,
+    "software": 0.5972222222222222
+   }
+  },
+  "walk": {
+   "alarm": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "alarms": 0,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 7.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     0.96875,
+     1.0
+    ],
+    "mean": 0.9895833333333334
+   },
+   "d_prime": 5.1305585945370495,
+   "difference": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "false_flags": {
+    "ci": [
+     0.0,
+     0.03125
+    ],
+    "mean": 0.010416666666666666
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 8394.973958333334,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 1.0,
+    "farm": 1.0,
+    "school": 1.0,
+    "software": 1.0
+   }
+  },
+  "walk-map": {
+   "alarm": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "alarms": 0,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 6.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     0.96875,
+     1.0
+    ],
+    "mean": 0.9895833333333334
+   },
+   "d_prime": 5.1305585945370495,
+   "difference": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "false_flags": {
+    "ci": [
+     0.0,
+     0.03125
+    ],
+    "mean": 0.010416666666666666
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 6758.645833333333,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 1.0,
+    "farm": 1.0,
+    "school": 1.0,
+    "software": 1.0
+   }
+  }
+ },
+ "broken_mapped": {
+  "by_kind": {
+   "arithmetic": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "causal": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "number": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "scope": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "significance": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "surrogate": {
+    "flawed only": 0,
+    "sound only": 0
+   }
+  },
+  "flawed": 96,
+  "flawed only": 0,
+  "intact": {
+   "flawed only": 0,
+   "sound only": 0
+  },
+  "p": 1.0,
+  "sound": 96,
+  "sound only": 0
+ },
+ "calls": {
+  "guided": {
+   "calls": 192,
+   "cut_off": 0,
+   "max_prompt_tokens": 1826,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  },
+  "judge": {
+   "calls": 672,
+   "cut_off": 0,
+   "max_prompt_tokens": 1035,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  },
+  "map": {
+   "calls": 192,
+   "cut_off": 0,
+   "max_prompt_tokens": 1519,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  },
+  "open": {
+   "calls": 192,
+   "cut_off": 0,
+   "max_prompt_tokens": 1484,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  }
+ },
+ "claims": {
+  "L1": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "coverage": 1.0,
+   "grouped_p": 1.0,
+   "mean": 0.0,
+   "n": 96,
+   "open_sum": 56,
+   "p": 1.0,
+   "second": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "verdict": "Confirmed"
+   },
+   "sum": 0,
+   "verdict": "Confirmed"
+  },
+  "L2": {
+   "ci": [
+    0.3229166666666667,
+    0.5104166666666666
+   ],
+   "coverage": 1.0,
+   "edited_span": {
+    "ci": [
+     0.17708333333333334,
+     0.3541666666666667
+    ],
+    "counts": {
+     "guided": {
+      "alarms": 0,
+      "catches": 96
+     },
+     "open": {
+      "alarms": 25,
+      "catches": 96
+     }
+    },
+    "mean": 0.2604166666666667,
+    "n": 96,
+    "p": 5.960464477539063e-08,
+    "sum": 25
+   },
+   "grouped_p": 5.820766091346741e-11,
+   "mean": 0.4166666666666667,
+   "n": 96,
+   "open_sum": 56,
+   "p": 1.8189894035458565e-12,
+   "second": {
+    "ci": [
+     0.3229166666666667,
+     0.5104166666666666
+    ],
+    "mean": 0.4166666666666667,
+    "p": 1.8189894035458565e-12,
+    "verdict": "Confirmed"
+   },
+   "sum": 40,
+   "verdict": "Confirmed"
+  },
+  "L3": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "coverage": 1.0,
+   "edited_span": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "counts": {
+     "guided": {
+      "alarms": 0,
+      "catches": 96
+     },
+     "walk": {
+      "alarms": 0,
+      "catches": 96
+     }
+    },
+    "mean": 0.0,
+    "n": 96,
+    "p": 1.0,
+    "sum": 0
+   },
+   "grouped_p": 1.0,
+   "mean": 0.0,
+   "n": 96,
+   "open_sum": 56,
+   "p": 1.0,
+   "second": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "verdict": "Confirmed"
+   },
+   "sum": 0,
+   "verdict": "Confirmed"
+  },
+  "L4": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "coverage": 1.0,
+   "grouped_p": 1.0,
+   "mean": 0.0,
+   "n": 96,
+   "open_sum": 56,
+   "p": 1.0,
+   "second": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "verdict": "Refuted"
+   },
+   "sum": 0,
+   "verdict": "Refuted"
+  }
+ },
+ "clashes": {
+  "any": 31,
+  "forms": {
+   "attributed": 22,
+   "change gap": 8,
+   "start gap": 9
+  },
+  "paid": {
+   "guided": {
+    "other": 0,
+    "touching": 0
+   },
+   "open": {
+    "other": 27,
+    "touching": 13
+   },
+   "walk": {
+    "other": 0,
+    "touching": 0
+   },
+   "walk-map": {
+    "other": 0,
+    "touching": 0
+   }
+  },
+  "subsets": {
+   "all pairs": {
+    "arms": {
+     "guided": {
+      "alarms": 0,
+      "catches": 96,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     },
+     "open": {
+      "alarms": 40,
+      "catches": 96,
+      "ci": [
+       0.4895833333333333,
+       0.6770833333333334
+      ],
+      "mean": 0.5833333333333334
+     },
+     "walk": {
+      "alarms": 0,
+      "catches": 96,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     },
+     "walk-map": {
+      "alarms": 0,
+      "catches": 96,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     }
+    },
+    "n": 96,
+    "verdicts": {
+     "L1": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 96,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Confirmed"
+     },
+     "L2": {
+      "ci": [
+       0.3229166666666667,
+       0.5104166666666666
+      ],
+      "coverage": 1.0,
+      "grouped_p": 5.820766091346741e-11,
+      "mean": 0.4166666666666667,
+      "n": 96,
+      "p": 1.8189894035458565e-12,
+      "sum": 40,
+      "verdict": "Confirmed"
+     },
+     "L3": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 96,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Confirmed"
+     },
+     "L4": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 96,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Refuted"
+     }
+    }
+   },
+   "no clash": {
+    "arms": {
+     "guided": {
+      "alarms": 0,
+      "catches": 65,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     },
+     "open": {
+      "alarms": 24,
+      "catches": 65,
+      "ci": [
+       0.5076923076923077,
+       0.7384615384615385
+      ],
+      "mean": 0.6307692307692307
+     },
+     "walk": {
+      "alarms": 0,
+      "catches": 65,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     },
+     "walk-map": {
+      "alarms": 0,
+      "catches": 65,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     }
+    },
+    "n": 65,
+    "verdicts": {
+     "L1": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 65,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Confirmed"
+     },
+     "L2": {
+      "ci": [
+       0.26153846153846155,
+       0.49230769230769234
+      ],
+      "coverage": 1.0,
+      "grouped_p": 4.76837158203125e-07,
+      "mean": 0.36923076923076925,
+      "n": 65,
+      "p": 1.1920928955078125e-07,
+      "sum": 24,
+      "verdict": "Confirmed"
+     },
+     "L3": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 65,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Confirmed"
+     },
+     "L4": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 65,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Refuted"
+     }
+    }
+   },
+   "no clash on the scored link": {
+    "arms": {
+     "guided": {
+      "alarms": 0,
+      "catches": 80,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     },
+     "open": {
+      "alarms": 27,
+      "catches": 80,
+      "ci": [
+       0.55,
+       0.7625
+      ],
+      "mean": 0.6625
+     },
+     "walk": {
+      "alarms": 0,
+      "catches": 80,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     },
+     "walk-map": {
+      "alarms": 0,
+      "catches": 80,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "mean": 1.0
+     }
+    },
+    "n": 80,
+    "verdicts": {
+     "L1": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 80,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Confirmed"
+     },
+     "L2": {
+      "ci": [
+       0.2375,
+       0.45
+      ],
+      "coverage": 1.0,
+      "grouped_p": 5.960464477539063e-08,
+      "mean": 0.3375,
+      "n": 80,
+      "p": 1.4901161193847656e-08,
+      "sum": 27,
+      "verdict": "Confirmed"
+     },
+     "L3": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 80,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Confirmed"
+     },
+     "L4": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "coverage": 1.0,
+      "grouped_p": 1.0,
+      "mean": 0.0,
+      "n": 80,
+      "p": 1.0,
+      "sum": 0,
+      "verdict": "Refuted"
+     }
+    }
+   }
+  },
+  "touching": 16,
+  "touching_by_kind": {
+   "arithmetic": 4,
+   "causal": 6,
+   "number": 3,
+   "significance": 3
+  }
+ },
+ "complete": 96,
+ "contrasts": {
+  "guided - open": {
+   "ci": [
+    0.3229166666666667,
+    0.5104166666666666
+   ],
+   "counts": {
+    "-1": 0,
+    "-2": 0,
+    "0": 56,
+    "1": 40,
+    "2": 0
+   },
+   "mean": 0.4166666666666667,
+   "n": 96,
+   "p": 1.8189894035458565e-12
+  },
+  "walk - guided": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "-1": 0,
+    "-2": 0,
+    "0": 96,
+    "1": 0,
+    "2": 0
+   },
+   "mean": 0.0,
+   "n": 96,
+   "p": 1.0
+  },
+  "walk-map - walk": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "-1": 0,
+    "-2": 0,
+    "0": 96,
+    "1": 0,
+    "2": 0
+   },
+   "mean": 0.0,
+   "n": 96,
+   "p": 1.0
+  }
+ },
+ "map_coverage": {
+  "broken_in_flawed": 96,
+  "broken_lost": {},
+  "by_kind": {
+   "arithmetic": 192,
+   "causal": 192,
+   "number": 192,
+   "scope": 192,
+   "significance": 192,
+   "surrogate": 192
+  },
+  "empty_maps": 0,
+  "extra_per_report": 0.0,
+  "lost": {},
+  "maps": 192,
+  "share": 1.0
+ },
+ "pairs": 96,
+ "prompts": {
+  "outliers": [],
+  "tool": true
+ },
+ "quote_rule": {
+  "walk": {
+   "alarms": 0,
+   "catches": 96
+  },
+  "walk-map": {
+   "alarms": 0,
+   "catches": 96
+  }
+ }
+}
