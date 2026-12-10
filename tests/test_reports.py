@@ -116,3 +116,13 @@ def test_difficulty_knob_adds_only_unlinked_sentences():
         pair = make_pairs(1, seed=5, n_fillers=n, prefix="k")[0]
         sentences = [s for s in pair.sound.spans if s.startswith("S")]
         assert len(sentences) == 10 + n
+
+
+def test_the_difficulty_knob_only_adds_unlinked_sentences():
+    for few, more in zip(make_pairs(24, 7, 4, "k"), make_pairs(24, 7, 8, "k"), strict=True):
+        for copy in ("sound", "flawed"):
+            a, b = getattr(few, copy), getattr(more, copy)
+            linked_a = {a.spans[x] for k in few.links for x in (k.claim, k.evidence)}
+            linked_b = {b.spans[x] for k in more.links for x in (k.claim, k.evidence)}
+            assert linked_a == linked_b
+            assert set(a.spans.values()) - linked_a < set(b.spans.values()) - linked_b

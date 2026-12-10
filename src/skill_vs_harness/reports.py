@@ -97,7 +97,11 @@ def sound_state(rng: random.Random, setting: str, n_fillers: int, start: dict) -
     strengths = tuple(
         start.get(kind, (s, s)) for kind in DESIGN_KINDS for s in [rng.choice(("strong", "weak"))]
     )
-    fillers = tuple(rng.sample(SETTINGS[setting]["fillers"], n_fillers))
+    # The unlinked sentences and the design section's order come from their own stream, so the
+    # difficulty knob changes nothing else in the pair: more fillers add to the fewer ones.
+    layout = random.Random(rng.random())
+    fillers = tuple(layout.sample(SETTINGS[setting]["fillers"], n_fillers))
+    design_order = tuple(layout.sample(range(3 + n_fillers), 3 + n_fillers))
     return State(
         setting=setting,
         rows=tuple(rows),
@@ -109,7 +113,7 @@ def sound_state(rng: random.Random, setting: str, n_fillers: int, start: dict) -
         significant_claimed=significant,
         strengths=strengths,
         fillers=fillers,
-        order=tuple(tuple(rng.sample(range(n), n)) for n in (3 + n_fillers, 3, 3)),
+        order=(design_order, *(tuple(rng.sample(range(3), 3)) for _ in range(2))),
     )
 
 
