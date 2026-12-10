@@ -19,9 +19,16 @@ from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness, outcomes
 from skill_vs_harness.reports import KINDS, SETTING_NAMES, SIDES
 from skill_vs_harness.run import load_pairs
-from skill_vs_harness.scoring import contrast, summarize
+from skill_vs_harness.scoring import bootstrap, contrast, sign_flip_p, summarize
 
 CONTRASTS = (("guided", "open"), ("walk", "guided"), ("walk-map", "walk"))
+REGISTERED_RUN = "main"  # the registered predictions are decided on this run only
+PREDICTIONS = {  # name: (expectation, reviewer a, reviewer b, per-pair measure compared as a - b)
+    "P1": ("Instructions alone change little", "guided", "open", "difference"),
+    "P2": ("The program beats the instructions", "walk", "guided", "difference"),
+    "P3": ("Finding the links is where the loss is", "walk-map", "walk", "difference"),
+    "P4": ("Pointed questions cost false flags", "walk", "open", "false_flags"),
+}
 COLORS = {"open": "#E69F00", "guided": "#56B4E9", "walk": "#009E73", "walk-map": "#CC79A7"}
 POINT = {"fmt": "o", "ms": 8, "capsize": 3}
 
@@ -95,9 +102,33 @@ def call_stats(log: Log) -> dict:
     return stats
 
 
-def analyse(pairs: list, log: Log) -> dict:
+def paired(a: list, b: list, field: str) -> dict:
+    """Reviewer a minus reviewer b on one per-pair measure, over the same pairs."""
+    values = [getattr(x, field) - getattr(y, field) for x, y in zip(a, b, strict=True)]
+    total, n = sum(values), len(values)
+    p = sign_flip_p(values)
+    return {"n": n, "sum": total, "mean": total / n, "ci": bootstrap(values), "p": p}
+
+
+def verdict(name: str, c: dict) -> str:
+    """The rules registered in part 2 of PREDICTIONS.md. P1: Refuted if p < 0.05, Confirmed if
+    the mean is within 0.10 of zero. P2 and P3: Refuted if the mean is at or below 0, Confirmed
+    if it is above 0 with p < 0.05. P4: the same, but Confirmed needs the bootstrap interval to
+    exclude 0. Anything else is Inconclusive. Means are compared through the integer sum."""
+    if name == "P1":
+        if c["p"] < 0.05:
+            return "Refuted"
+        return "Confirmed" if 10 * abs(c["sum"]) <= c["n"] else "Inconclusive"
+    if c["sum"] <= 0:
+        return "Refuted"
+    shown = c["ci"][0] > 0 if name == "P4" else c["p"] < 0.05
+    return "Confirmed" if shown else "Inconclusive"
+
+
+def analyse(pairs: list, log: Log, registered: bool = False) -> dict:
     """A reviewer counts once it has every call for at least one pair; the tables then use only
-    the pairs on which every counted reviewer has every call."""
+    the pairs on which every counted reviewer has every call. With `registered`, and all four
+    reviewers present, the four predictions are decided too."""
     harness = Harness(log)  # no completion function: it only reads the log
     per_arm = {arm: outcomes(harness, arm, pairs) for arm in ARMS}
     arms = [a for a in ARMS if any(o is not None for o in per_arm[a])]
@@ -125,6 +156,11 @@ def analyse(pairs: list, log: Log) -> dict:
             summary["contrasts"][f"{a} - {b}"] = contrast(done[a], done[b])
     if "walk" in arms:
         summary["map_coverage"] = coverage(harness, kept)
+    if registered and arms == list(ARMS):
+        summary["verdicts"] = {}
+        for name, (_, a, b, field) in PREDICTIONS.items():
+            c = paired(done[a], done[b], field)
+            summary["verdicts"][name] = {**c, "verdict": verdict(name, c)}
     return summary
 
 
@@ -143,7 +179,7 @@ parsed counts as a call that raised no flag.
 
 {contrasts}
 {coverage}
-
+{verdicts}
 ## By kind of link and by edited side (descriptive, not registered)
 
 Catches / false alarms, out of the number of pairs in each heading.
@@ -163,6 +199,21 @@ CONTRAST = "Contrast | Mean | Exact sign-flip p | Pairs at -2 / -1 / 0 / +1 / +2
 CALLS = (
     "Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt"
 )
+VERDICTS = "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict"
+MEASURES = {"difference": "difference", "false_flags": "false flags per sound report"}
+
+
+def decided(summary: dict) -> str:
+    """The section on the registered predictions, empty for a run that does not decide them."""
+    if "verdicts" not in summary:
+        return ""
+    rows = [
+        f"{name}. {PREDICTIONS[name][0]} | {PREDICTIONS[name][1]} - {PREDICTIONS[name][2]}, "
+        f"{MEASURES[PREDICTIONS[name][3]]} | {interval(c)} | {c['p']:.4f} | {c['verdict']}"
+        for name, c in summary["verdicts"].items()
+    ]
+    intro = "Decided by the rules registered in part 2 of PREDICTIONS.md."
+    return f"\n## Registered predictions\n\n{intro}\n\n{md(VERDICTS, rows)}"
 
 
 def interval(s: dict) -> str:
@@ -218,6 +269,7 @@ def tables(summary: dict) -> str:
         main=md(MAIN, main),
         contrasts=md(CONTRAST, contrasts),
         coverage=coverage,
+        verdicts=decided(summary),
         breakdown=md("Reviewer | " + " | ".join(groups), by_group),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
         calls=md(CALLS, calls),
@@ -255,7 +307,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--figures", type=Path, default=Path("figures"))
     args = parser.parse_args(argv)
     for run in args.runs:
-        summary = analyse(load_pairs(run / "pairs.jsonl"), Log(run / "log.jsonl"))
+        pairs, log = load_pairs(run / "pairs.jsonl"), Log(run / "log.jsonl")
+        summary = analyse(pairs, log, registered=run.name == REGISTERED_RUN)
         (run / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
         if summary["complete"]:
             (run / "report.md").write_text(tables(summary))

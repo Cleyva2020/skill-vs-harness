@@ -4,7 +4,7 @@ import json
 
 from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness
-from skill_vs_harness.report import main
+from skill_vs_harness.report import main, verdict
 from skill_vs_harness.reports import make_pairs, pair_to_json
 
 from simulated import Simulated
@@ -12,8 +12,8 @@ from simulated import Simulated
 PAIRS = make_pairs(24, seed=41, n_fillers=4, prefix="g")
 
 
-def write_run(tmp_path, model, arms=ARMS):
-    run = tmp_path / "run"
+def write_run(tmp_path, model, arms=ARMS, name="run"):
+    run = tmp_path / name
     run.mkdir()
     (run / "pairs.jsonl").write_text("".join(json.dumps(pair_to_json(p)) + "\n" for p in PAIRS))
     harness = Harness(Log(run / "log.jsonl"), model)
@@ -59,10 +59,45 @@ def test_a_partial_map_shows_as_coverage_and_lost_catches(tmp_path):
     assert contrast["mean"] == 0.5 and contrast["p"] < 0.001
 
 
+def test_the_registered_rules():
+    def c(total, p=0.5, low=0.0):
+        return {"n": 96, "sum": total, "p": p, "ci": (low, 1.0)}
+
+    assert verdict("P1", c(9)) == verdict("P1", c(-9)) == "Confirmed"  # 9/96 is within 0.10
+    assert verdict("P1", c(10)) == "Inconclusive"  # 10/96 is not
+    assert verdict("P1", c(3, p=0.04)) == "Refuted"
+    for name in ("P2", "P3"):
+        assert verdict(name, c(5, p=0.01)) == "Confirmed"
+        assert verdict(name, c(5, p=0.2)) == "Inconclusive"
+        assert verdict(name, c(0, p=1.0)) == verdict(name, c(-5, p=0.01)) == "Refuted"
+    assert verdict("P4", c(5, low=0.01)) == "Confirmed"
+    assert verdict("P4", c(5, p=0.01, low=-0.01)) == "Inconclusive"
+    assert verdict("P4", c(0, low=-0.1)) == "Refuted"
+
+
+def test_the_predictions_are_decided_on_the_main_run_only(tmp_path):
+    summary = write_run(tmp_path, Simulated(PAIRS, maps=3), name="main")
+    verdicts = {name: v["verdict"] for name, v in summary["verdicts"].items()}
+    assert verdicts == {"P1": "Confirmed", "P2": "Refuted", "P3": "Confirmed", "P4": "Refuted"}
+    assert summary["verdicts"]["P3"]["mean"] == summary["contrasts"]["walk-map - walk"]["mean"]
+    report = (tmp_path / "main" / "report.md").read_text()
+    assert "| P3. Finding the links is where the loss is | walk-map - walk, difference |" in report
+    false_flags = write_run(tmp_path, Simulated(PAIRS, judges="all"), name="other")
+    assert "verdicts" not in false_flags
+    assert "Registered predictions" not in (tmp_path / "other" / "report.md").read_text()
+
+
+def test_pointed_questions_that_flag_everything_confirm_p4(tmp_path):
+    summary = write_run(tmp_path, Simulated(PAIRS, judges="all"), name="main")
+    p4 = summary["verdicts"]["P4"]
+    assert p4["mean"] == 6 and p4["ci"] == [6, 6] and p4["verdict"] == "Confirmed"
+    assert summary["verdicts"]["P2"]["verdict"] == "Refuted"  # walk now alarms at every link
+
+
 def test_reproduction_is_byte_identical(tmp_path):
-    write_run(tmp_path, Simulated(PAIRS, finds="all"))
-    outputs = [tmp_path / "run" / "summary.json", tmp_path / "run" / "report.md"]
-    outputs.append(tmp_path / "fig" / "run.png")
+    write_run(tmp_path, Simulated(PAIRS, finds="all"), name="main")
+    outputs = [tmp_path / "main" / "summary.json", tmp_path / "main" / "report.md"]
+    outputs.append(tmp_path / "fig" / "main.png")
     first = [f.read_bytes() for f in outputs]
-    main([str(tmp_path / "run"), "--figures", str(tmp_path / "fig")])
+    main([str(tmp_path / "main"), "--figures", str(tmp_path / "fig")])
     assert [f.read_bytes() for f in outputs] == first
