@@ -21,4 +21,4 @@ select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["skill_vs_harness"]
-known-local-folder = ["checker"]
+known-local-folder = ["checker", "simulated"]

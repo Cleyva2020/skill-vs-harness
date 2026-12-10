@@ -1,8 +1,23 @@
-# Lint and tests need only Python with numpy and matplotlib.
+# Lint and tests need only Python with numpy and matplotlib. `make reproduce` rebuilds every
+# number and figure from the committed pairs and call logs; it needs no model.
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 export PYTHONPATH := src
+RUN = $(PY) -m skill_vs_harness.run
 
-.PHONY: test lint
+# The pilot pairs have their own seed, never reused for the main run. FILLERS is the difficulty
+# knob (unlinked sentences per report): 4 first, then 8 and 12 if the open reviewer catches more
+# than 85% of the pilot flaws. ARMS limits a run to some of the reviewers, e.g. ARMS=open.
+PILOT_SEED := 20261211
+MAIN_SEED := 20261212
+FILLERS ?= 4
+N ?= 96
+PILOT = results/pilot-f$(FILLERS)
+MAIN = results/main
+DIR ?= $(PILOT)
+ARMS ?= open guided walk walk-map
+RUNS = $(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl))
+
+.PHONY: test lint pairs pairs-main run send-pilot send-main reproduce
 
 lint:
 	$(PY) -m ruff check src tests
@@ -10,3 +25,28 @@ lint:
 
 test: lint
 	$(PY) -m pytest
+
+pairs:
+	$(RUN) pairs --n 12 --seed $(PILOT_SEED) --fillers $(FILLERS) --prefix pilot- \
+		--out $(PILOT)/pairs.jsonl
+
+pairs-main:
+	$(RUN) pairs --n $(N) --seed $(MAIN_SEED) --fillers $(FILLERS) --prefix main- \
+		--out $(MAIN)/pairs.jsonl
+
+# Checks the run plan for DIR against its log and counts the calls still missing. Sends nothing.
+run:
+	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS)
+
+# The two targets below send requests to the Ollama server at localhost:11434, one at a time, and
+# unload the model after every pair. Start the server with OLLAMA_NUM_PARALLEL=1
+# OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_CONTEXT_LENGTH=4096; qwen3.5:4b then takes about 4.8 GB.
+# A pair needs 13 calls, plus up to one judge call for each link the model maps that is not planted.
+send-pilot:
+	$(RUN) run --pairs $(PILOT)/pairs.jsonl --log $(PILOT)/log.jsonl --arms $(ARMS) --send --unload
+
+send-main:
+	$(RUN) run --pairs $(MAIN)/pairs.jsonl --log $(MAIN)/log.jsonl --send --unload
+
+reproduce:
+	$(PY) -m skill_vs_harness.report $(RUNS) --figures figures
