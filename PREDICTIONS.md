@@ -627,3 +627,34 @@ carries them, computed after its results):
 group of pairs that show the same flaw word for word counted once. In each setting the pairs of
 one design kind (causal, scope, surrogate) form one unit, as in the main report's second look,
 and every other pair is a unit of its own.
+
+## Note on the edited-span reading, added after the Haiku main run
+
+Added on 2026-12-10, after the Haiku main run and before any main-run request to Sonnet. Nothing
+above changes: L1 to L4 keep their scoring and their verdicts.
+
+**What is added.** Beside L2 and L3, each Claude model's main-run report shows the same contrast
+on the edited span, as a description with no verdict. A catch then needs a flag that cites the
+span the edit changed, and a false alarm a flag that cites that span in the sound copy; the
+registered measure counts a flag on either span of the broken link. The table also gives each
+reviewer's catches and false alarms counted this way. It is `edited_beside` in `report.py`, with
+tests. The small model's report already shows this reading beside P1 to P3, computed after its
+results, and it does not change.
+
+**Why.** Scoring by place counts a stronger reader's real but unplanted objections as false
+alarms. On the Haiku main run, guided raised 51 false alarms. Read by hand, about 2 of them judge
+the planted link broken. About 14 object to the link's claim on other grounds that are real
+faults of the generated sound reports: "any difference can be attributed" after a test that is
+not significant, a large gap between the groups at the start under random assignment, or a p
+value that cannot follow from the table's means. The rest cite one of the link's spans, most
+often a table row, for another problem, such as unequal dropout. Such objections land on open
+and guided, which read the whole report, and hardly on walk's judge, which sees two spans. On
+the edited span, guided's false alarms fall from 51 to 30, and walk minus guided is -0.06
+[-0.21, 0.08] (p 0.48), where the registered reading gives 0.16 [0.00, 0.31] (p 0.077).
+
+**One more line in every report with walk, also computed after the results.** A "not supported"
+verdict counts only if it quotes both spans exactly. Each report now says what walk and walk-map
+would score without that rule. On the Haiku main run, walk would catch 81 with 18 false alarms
+(76 and 16 as registered) and walk-map 96 with 12 (89 and 11); the rule dropped 14 verdicts. On
+the small model's main run, walk would catch 52 with 44 (46 and 39) and walk-map 94 with 46 (82
+and 39); the rule dropped 90.

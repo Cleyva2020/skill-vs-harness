@@ -713,6 +713,16 @@
   "share": 0.4835069444444444
  },
  "pairs": 96,
+ "quote_rule": {
+  "walk": {
+   "alarms": 44,
+   "catches": 52
+  },
+  "walk-map": {
+   "alarms": 46,
+   "catches": 94
+  }
+ },
  "read_again": {
   "arms": {
    "guided": {

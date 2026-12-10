@@ -49,6 +49,13 @@ Beside L2, with no verdict: the change from open to guided in catches and in fal
 | catches | +0 | +0 | +0 | +0 | +0 | +0 | +0 |
 | false alarms | -43 | -6 | -1 | -8 | -4 | -11 | -13 |
 
+Beside L2 and L3, with no verdict, added after the Haiku main run (the note on the edited-span reading in PREDICTIONS.md): the same contrasts when a catch needs a flag that cites the span the edit changed, and a false alarm a flag that cites that span in the sound copy. The registered measure counts a flag on either span of the broken link, so a reader of the whole report who cites one of its spans for some other problem raises a false alarm there.
+
+| Prediction | Compared, per pair, on the edited span | Mean | Exact sign-flip p | Catches / false alarms on the edited span, of 96 pairs |
+|---|---|---|---|---|
+| L2. The guide still helps, and it helps through false alarms | guided - open, difference | 0.60 [0.50, 0.71] | < 0.0001 | guided 96 / 30; open 95 / 87 |
+| L3. Once the model builds the map, the program is no worse than the guide | walk - guided, difference | -0.06 [-0.21, 0.08] | 0.4813 | walk 72 / 12; guided 96 / 30 |
+
 ## By kind of link and by edited side (descriptive, not registered)
 
 Catches / false alarms, out of the number of pairs in each heading.
@@ -85,3 +92,5 @@ Catches / false alarms, out of the number of pairs in each heading.
 | guided | 192 | 0 | 0 | none | 1850 |
 | map | 192 | 0 | 0 | same-span 12 | 1543 |
 | judge | 724 | 0 | 0 | no-quote 13, quote-not-found 1 | 1074 |
+
+Computed after the results: a "not supported" verdict counts only if it quotes both spans exactly, and the judge's drops for no-quote and quote-not-found above, 14 in all, are such verdicts. Counted without that rule, walk would catch 81 with 18 false alarms (76 and 16 as registered) and walk-map would catch 96 with 12 false alarms (89 and 11 as registered).

@@ -67,3 +67,5 @@ Catches / false alarms, out of the number of pairs in each heading.
 | guided | 24 | 0 | 0 | none | 1852 |
 | map | 24 | 0 | 0 | same-span 3 | 1545 |
 | judge | 94 | 0 | 0 | no-quote 1 | 1076 |
+
+Computed after the results: a "not supported" verdict counts only if it quotes both spans exactly, and the judge's drops for no-quote and quote-not-found above, 1 in all, are such verdicts. Counted without that rule, walk would catch 9 with 4 false alarms (8 and 4 as registered) and walk-map would catch 12 with 1 false alarm (11 and 1 as registered).

@@ -536,5 +536,15 @@
   "maps": 24,
   "share": 0.9375
  },
- "pairs": 12
+ "pairs": 12,
+ "quote_rule": {
+  "walk": {
+   "alarms": 4,
+   "catches": 9
+  },
+  "walk-map": {
+   "alarms": 1,
+   "catches": 12
+  }
+ }
 }

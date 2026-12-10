@@ -242,15 +242,68 @@ def paired(a: list, b: list, field: str) -> dict:
     return stats([getattr(x, field) - getattr(y, field) for x, y in zip(a, b, strict=True)])
 
 
-def edited_only(harness: Harness, arm: str, pairs: list) -> list[int]:
-    """Computed after the results: catch minus false alarm per pair, counting only flags that
-    cite the span the edit changed, where the registered measure counts either span of the link."""
-    values = []
+def edited_marks(harness: Harness, arm: str, pairs: list) -> list[tuple[int, int]]:
+    """Computed after the results: catch and false alarm per pair, counting only flags that cite
+    the span the edit changed, where the registered measure counts either span of the link."""
+    marks = []
     for pair in pairs:
         span = getattr(pair.broken, pair.side)  # the edited side: "claim" or "evidence"
         sound, flawed = (harness.flags(arm, pair, copy) for copy in COPIES)
-        values.append(any(span in f for f in flawed) - any(span in f for f in sound))
-    return values
+        marks.append((int(any(span in f for f in flawed)), int(any(span in f for f in sound))))
+    return marks
+
+
+def edited_only(harness: Harness, arm: str, pairs: list) -> list[int]:
+    """Catch minus false alarm per pair on the edited span, as `edited_marks` counts them."""
+    return [catch - alarm for catch, alarm in edited_marks(harness, arm, pairs)]
+
+
+def edited_beside(harness: Harness, pairs: list) -> dict:
+    """Beside L2 and L3 on a Claude model's main run, with no verdict (the note on the
+    edited-span reading in PREDICTIONS.md): each contrast on the edited span, and the catches and
+    false alarms of its two reviewers so counted."""
+    marks = {arm: edited_marks(harness, arm, pairs) for arm in ("open", "guided", "walk")}
+    beside = {}
+    for name in ("L2", "L3"):
+        _, a, b = CLAIMS[name]
+        values = [
+            (catch_a - alarm_a) - (catch_b - alarm_b)
+            for (catch_a, alarm_a), (catch_b, alarm_b) in zip(marks[a], marks[b], strict=True)
+        ]
+        counts = {
+            arm: {"catches": sum(c for c, _ in marks[arm]), "alarms": sum(f for _, f in marks[arm])}
+            for arm in (a, b)
+        }
+        beside[name] = {**stats(values), "counts": counts}
+    return beside
+
+
+def unquoted(harness: Harness, arm: str, pair, copy: str) -> list[frozenset[str]]:
+    """Walk's or walk-map's flags when a "not supported" verdict counts even if its quotes are
+    missing or not found in the spans, which the registered parsing requires."""
+    return [
+        frozenset(r["spans"])
+        for r in harness.records(arm, pair, copy)
+        if r["op"] == "judge" and any(i["verdict"] == "not supported" for i in r["items"])
+    ]
+
+
+def quote_rule(harness: Harness, arms: list[str], pairs: list) -> dict:
+    """Computed after the results: walk's and walk-map's catches and false alarms with the quote
+    rule lifted, as `unquoted` reads their flags."""
+    result = {}
+    for arm in (a for a in ("walk", "walk-map") if a in arms):
+        marks = [
+            outcome(
+                pair, unquoted(harness, arm, pair, "sound"), unquoted(harness, arm, pair, "flawed")
+            )
+            for pair in pairs
+        ]
+        result[arm] = {
+            "catches": sum(o.catch for o in marks),
+            "alarms": sum(o.alarm for o in marks),
+        }
+    return result
 
 
 def edited_drops(harness: Harness, arm: str, pairs: list) -> dict:
@@ -534,12 +587,16 @@ def analyse(
     if "walk" in arms:
         summary["map_coverage"] = coverage(harness, kept)
         mapped, summary["broken_mapped"] = broken_mapped(harness, kept)
+    if "walk" in arms or "walk-map" in arms:
+        summary["quote_rule"] = quote_rule(harness, arms, kept)
     counts, unapproved_done = approvals(harness, done, kept)
     if counts:
         summary["approvals"] = {"findings": counts}
     if claude and arms == list(ARMS):
         cover = summary["map_coverage"]["share"]
         summary["claims"] = decide_claims(done, unapproved_done, kept, mapped, cover)
+        for name, beside in edited_beside(harness, kept).items():
+            summary["claims"][name]["edited_span"] = beside
     if registered and arms == list(ARMS):
         summary["verdicts"], summary["edited_span"] = {}, {}
         edited = {arm: edited_only(harness, arm, kept) for arm in arms}
@@ -757,7 +814,65 @@ def claims_text(summary: dict) -> str:
     return (
         f"\n## Predictions for the Claude models\n\n{CLAIMS_INTRO}\n\n{md(CLAIMS_HEADER, rows)}\n"
         "Beside L2, with no verdict: the change from open to guided in catches and in false "
-        f"alarms, overall and by kind of flaw.\n\n{beside}"
+        f"alarms, overall and by kind of flaw.\n\n{beside}{edited_beside_text(summary)}"
+    )
+
+
+EDITED_BESIDE_INTRO = (
+    "Beside L2 and L3, with no verdict, added after the Haiku main run (the note on the "
+    "edited-span reading in PREDICTIONS.md): the same contrasts when a catch needs a flag that "
+    "cites the span the edit changed, and a false alarm a flag that cites that span in the sound "
+    "copy. The registered measure counts a flag on either span of the broken link, so a reader of "
+    "the whole report who cites one of its spans for some other problem raises a false alarm there."
+)
+
+
+def edited_beside_text(summary: dict) -> str:
+    n = summary["complete"]
+    rows = []
+    for name, (expectation, a, b) in CLAIMS.items():
+        e = summary["claims"][name].get("edited_span")
+        if e:
+            counts = "; ".join(
+                f"{arm} {k['catches']} / {k['alarms']}" for arm, k in e["counts"].items()
+            )
+            rows.append(
+                f"{name}. {expectation} | {a} - {b}, difference | {interval(e)} | "
+                f"{pvalue(e['p'])} | {counts}"
+            )
+    if not rows:
+        return ""
+    header = (
+        "Prediction | Compared, per pair, on the edited span | Mean | Exact sign-flip p | "
+        f"Catches / false alarms on the edited span, of {n} pairs"
+    )
+    return f"\n{EDITED_BESIDE_INTRO}\n\n{md(header, rows)}"
+
+
+def quote_line(summary: dict) -> str:
+    """Computed after the results, on every run with walk or walk-map: their catches and false
+    alarms if a "not supported" verdict counted without the exact quotes it needs."""
+    lifted = summary.get("quote_rule")
+    if not lifted:
+        return ""
+    rejected = summary["calls"].get("judge", {}).get("rejected", {})
+    dropped = sum(rejected.get(reason, 0) for reason in ("no-quote", "quote-not-found"))
+    if not dropped:
+        return (
+            '\nComputed after the results: no "not supported" verdict was dropped for lacking '
+            "exact quotes of both spans, so no count here depends on that rule.\n"
+        )
+    arms = summary["arms"]
+    counted = " and ".join(
+        f"{arm} would catch {k['catches']} with {k['alarms']} false "
+        f"alarm{'' if k['alarms'] == 1 else 's'} ({arms[arm]['catches']} and "
+        f"{arms[arm]['alarms']} as registered)"
+        for arm, k in lifted.items()
+    )
+    return (
+        '\nComputed after the results: a "not supported" verdict counts only if it quotes both '
+        "spans exactly, and the judge's drops for no-quote and quote-not-found above, "
+        f"{dropped} in all, are such verdicts. Counted without that rule, {counted}.\n"
     )
 
 
@@ -952,7 +1067,7 @@ def tables(summary: dict) -> str:
         breakdown=md("Reviewer | " + " | ".join(groups), by_group)
         + map_by_kind(summary, "Row | " + " | ".join(groups[: len(KINDS)])),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
-        calls=md(CALLS, calls) + calls_note,
+        calls=md(CALLS, calls) + calls_note + quote_line(summary),
     )
 
 

@@ -9,6 +9,7 @@ from skill_vs_harness.report import (
     analyse,
     broken_mapped,
     claim_verdict,
+    edited_beside,
     edited_drops,
     edited_only,
     ends_on_approval,
@@ -368,9 +369,49 @@ def test_the_claude_predictions_are_decided_on_a_claude_main_run_only(tmp_path):
     assert "| L4. A broken link is harder to map than the same link when sound |" in report
     assert "(L4's comparison, computed after the results)" not in report
     assert "Walk's map holds the broken link in the sound copy in 24 of 24 pairs" in report
+    assert [name for name, c in claims.items() if "edited_span" in c] == ["L2", "L3"]
+    assert "Beside L2 and L3, with no verdict" in report
+    for arm in ("walk", "walk-map"):  # exact judges quote both spans, so lifting the rule is moot
+        registered = {k: summary["arms"][arm][k] for k in ("catches", "alarms")}
+        assert summary["quote_rule"][arm] == registered
+    assert "so no count here depends on that rule" in report
     main_run = write_run(tmp_path, Simulated(PAIRS), name="main")
     assert "claims" not in main_run
     assert (
         "(L4's comparison, computed after the results)"
         in (tmp_path / "main" / "report.md").read_text()
     )
+
+
+def test_the_edited_span_reading_beside_l2_and_l3_counts_the_edited_span_only():
+    pair = next(p for p in PAIRS if p.side == "claim")
+    edited, other = pair.broken.claim, pair.broken.evidence
+
+    given = {  # each reviewer's flags in the sound copy and in the flawed copy
+        "open": ([{edited}], [{edited}]),  # the place in both copies
+        "guided": ([{other}], [{edited, other}]),  # its false alarm cites the other span only
+        "walk": ([], [{other}]),  # its catch cites the other span only
+    }
+
+    class Reviewers:
+        def flags(self, arm, pair, copy):
+            sound, flawed = given[arm]
+            return [frozenset(f) for f in (sound if copy == "sound" else flawed)]
+
+    beside = edited_beside(Reviewers(), [pair])
+    # registered: open 0, guided 0, walk 1; on the edited span: open 0, guided 1, walk 0
+    assert (beside["L2"]["sum"], beside["L3"]["sum"]) == (1, -1)
+    assert beside["L2"]["counts"] == {
+        "guided": {"catches": 1, "alarms": 0},
+        "open": {"catches": 1, "alarms": 1},
+    }
+    assert beside["L3"]["counts"]["walk"] == {"catches": 0, "alarms": 0}
+
+
+def test_a_verdict_without_its_quotes_counts_once_the_quote_rule_is_lifted(tmp_path):
+    summary = write_run(tmp_path, Simulated(PAIRS, judges="paraphrase"), arms=("walk-map",))
+    n = len(PAIRS)
+    assert summary["arms"]["walk-map"]["catches"] == 0  # no quote is found, so no verdict counts
+    assert summary["quote_rule"] == {"walk-map": {"catches": n, "alarms": n}}
+    report = (tmp_path / "run" / "report.md").read_text()
+    assert f"walk-map would catch {n} with {n} false alarms (0 and 0 as registered)" in report
