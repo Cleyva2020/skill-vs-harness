@@ -19,7 +19,7 @@ DIR ?= $(PILOT)
 ARMS ?= open guided walk walk-map
 RUNS = $(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl))
 
-.PHONY: test lint pairs pairs-main run send-pilot send-main send-claude reproduce
+.PHONY: test lint pairs pairs-main run send-pilot send-main send-claude check-settings reproduce
 
 lint:
 	$(PY) -m ruff check src tests
@@ -61,5 +61,13 @@ send-claude:
 	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS) \
 		--claude $(MODEL) --tool "$(TOOL)" --send
 
+# Reads the three links each of the twelve settings can show in each design kind with the judge of
+# claude-haiku-5-5, before the eight settings of settings2.json are used. With TOOL set it makes
+# the missing calls, one at a time; without, it sends nothing and rebuilds the table from the log.
+check-settings:
+	$(PY) -m skill_vs_harness.settings_check --out results/settings-check \
+		$(if $(TOOL),--tool "$(TOOL)" --send)
+
 reproduce:
 	$(PY) -m skill_vs_harness.report $(RUNS) --figures figures
+	$(PY) -m skill_vs_harness.settings_check --out results/settings-check

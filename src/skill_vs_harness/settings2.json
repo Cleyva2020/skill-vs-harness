@@ -1,0 +1,466 @@
+{
+  "dog": {
+    "title": "A training class for dog owners",
+    "groups": ["Training class", "Waiting list"],
+    "group_phrases": ["the training class group", "the waiting list group"],
+    "columns": ["Enrolled", "Completed", "Mean score at start", "Mean score at 8 weeks"],
+    "number": "After 8 weeks, the mean score in {group} was {x}.",
+    "difference": "In {group}, the mean score rose by {x} points over the 8 weeks.",
+    "rate": "In {group}, {x}% of enrolled dogs completed the 8 weeks.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Each dog was put in the class or on the waiting list by drawing its name from a hat.",
+        "weak": "The trainers decided which dogs joined the class and which stayed on the waiting list."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be put down to the class.",
+        "weak": "Any difference between the groups could come from the trainers' choice of dogs."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "The dogs were a random sample of all dogs on the county's licence register.",
+        "weak": "Only young border collies, none over three years old, took part."
+      },
+      "claim": {
+        "strong": "The findings apply to the dogs on the county's licence register.",
+        "weak": "The findings apply to the young border collies in this study."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "An observer visited each home and rated how the dog behaved there, out of 100.",
+        "weak": "In the training hall, each dog was given marks for obeying commands."
+      },
+      "claim": {
+        "strong": "The results describe how the dogs behaved at home.",
+        "weak": "The results describe how well the dogs obeyed commands in the training hall."
+      }
+    },
+    "fillers": [
+      "Dog training classes are popular in many towns.",
+      "Classes were held in a village hall on Saturday mornings.",
+      "Each class lasted one hour.",
+      "Owners were asked to bring treats and a lead.",
+      "The trainers used reward-based methods.",
+      "Owners received a printed handout after every class.",
+      "The hall had a non-slip floor.",
+      "Water bowls were placed at both ends of the hall.",
+      "Each class had a short break halfway through.",
+      "The course followed a written lesson plan.",
+      "The classes ran in the spring of 2025.",
+      "Parking was free next to the hall."
+    ]
+  },
+  "warehouse": {
+    "title": "A safety course for warehouse workers",
+    "groups": ["Safety course", "No course"],
+    "group_phrases": ["the safety course group", "the group without the course"],
+    "columns": ["Enrolled", "Assessed", "Mean score at start", "Mean score at 3 months"],
+    "number": "After three months, the mean score in {group} was {x}.",
+    "difference": "In {group}, the mean score rose by {x} points over the three months.",
+    "rate": "In {group}, {x}% of enrolled workers were assessed after three months.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "A coin was tossed for each worker to decide whether they took the safety course.",
+        "weak": "Workers at the company's northern warehouse took the course, and workers at its southern warehouse did not."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be taken as due to the safety course.",
+        "weak": "Any difference between the groups may reflect differences between the two warehouses."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "Every worker employed at the company's two warehouses took part.",
+        "weak": "Workers with fewer than ten years in the job were left out."
+      },
+      "claim": {
+        "strong": "The results hold for all workers at the company's two warehouses.",
+        "weak": "The results hold for the workers studied, all of whom had ten or more years in the job."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "Inspectors watched each worker on the warehouse floor and marked how safely they worked.",
+        "weak": "Each worker sat a written quiz on the safety rules."
+      },
+      "claim": {
+        "strong": "These findings concern how safely the workers worked on the warehouse floor.",
+        "weak": "These findings concern how the workers did on a written quiz about the safety rules."
+      }
+    },
+    "fillers": [
+      "Warehouses store goods before they are sent to shops.",
+      "The course was taught by a qualified safety trainer.",
+      "Course sessions took place in a training room near the loading bay.",
+      "Each session lasted two hours.",
+      "The course covered lifting, ladders and forklift traffic.",
+      "Course handouts were printed in large type.",
+      "Hot drinks were provided during sessions.",
+      "Opening hours did not change during the study.",
+      "The trainer used short videos to show each rule.",
+      "Workers kept their usual pay while attending the course.",
+      "The study took place in the autumn of 2024.",
+      "Forklifts were serviced as usual during the study."
+    ]
+  },
+  "ageing": {
+    "title": "A memory game for older adults",
+    "groups": ["Memory game", "No game"],
+    "group_phrases": ["the memory game group", "the group without the game"],
+    "columns": ["Enrolled", "Retested", "Mean score at start", "Mean score at 10 weeks"],
+    "number": "After 10 weeks, the mean score in {group} was {x}.",
+    "difference": "In {group}, the mean score rose by {x} points over the 10 weeks.",
+    "rate": "In {group}, {x}% of enrolled adults were retested after 10 weeks.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "A computer-generated random list decided who was given the game.",
+        "weak": "Adults who signed up before June were given the game, and those who signed up later were not."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be ascribed to the game.",
+        "weak": "Any difference between the groups could reflect when the adults signed up."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "Participants were drawn at random from all residents aged 65 to 90 on the city's electoral roll.",
+        "weak": "All participants were women in their late sixties."
+      },
+      "claim": {
+        "strong": "The conclusions extend to residents aged 65 to 90 on the city's electoral roll.",
+        "weak": "The conclusions are limited to the women in their late sixties who took part."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "Each adult was assessed on everyday memory, such as recalling appointments and shopping lists, on a 100-point scale.",
+        "weak": "Each adult took a computer memory test much like the game."
+      },
+      "claim": {
+        "strong": "The results relate to everyday memory.",
+        "weak": "The results relate to performance on a computer memory test much like the game."
+      }
+    },
+    "fillers": [
+      "Many older adults worry about their memory.",
+      "The game ran on a tablet lent by the study.",
+      "Players were asked to play for 20 minutes a day.",
+      "The tablets were set up with large buttons and clear text.",
+      "A help line was open on weekday mornings.",
+      "Each tablet was returned at the end of the study.",
+      "The game's sound could be turned off.",
+      "Players received a newsletter every month.",
+      "Tablets came with a stand that held them upright.",
+      "The game showed a short tutorial before the first session.",
+      "Players could pause the game at any time.",
+      "The study was approved by an ethics committee."
+    ]
+  },
+  "office": {
+    "title": "Sound-absorbing panels in open-plan offices",
+    "groups": ["Panels", "No panels"],
+    "group_phrases": ["offices with panels", "offices without panels"],
+    "columns": ["Enrolled", "Measured", "Mean score at start", "Mean score after one year"],
+    "number": "After one year, the mean score of {group} was {x}.",
+    "difference": "For {group}, the mean score rose by {x} points over the year.",
+    "rate": "Of the {group}, {x}% were measured at the end of the year.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Offices were allocated to panels or no panels using a table of random numbers.",
+        "weak": "Panels were fitted in the offices with the most complaints about noise."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be attributed to the panels.",
+        "weak": "Any difference between the groups might reflect which offices had the most noise complaints."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "The study included every open-plan office in the firm's old and new buildings.",
+        "weak": "Each office in the study had under 20 desks and was in a new building."
+      },
+      "claim": {
+        "strong": "The findings apply to the open-plan offices in the firm's old and new buildings.",
+        "weak": "The findings apply to the offices studied, each with under 20 desks and in a new building."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "During a normal working week, observers recorded how well staff kept their minds on their work.",
+        "weak": "A sound meter at each desk gave every office a quietness rating."
+      },
+      "claim": {
+        "strong": "The results show how well staff kept their minds on their work.",
+        "weak": "The results show the quietness ratings that the sound meters gave the offices."
+      }
+    },
+    "fillers": [
+      "Open-plan offices are common in many companies.",
+      "The panels were made of recycled felt.",
+      "Panels were hung from the ceiling and fixed to some walls.",
+      "Fitting took one day per office.",
+      "The panels came in grey, green and blue.",
+      "Offices kept their usual furniture.",
+      "A facilities manager looked after each building.",
+      "Fitting was done outside working hours.",
+      "Office plants were left in place.",
+      "Each office had its own kitchen area.",
+      "The panels carried a ten-year guarantee.",
+      "The work was carried out in 2023 and 2024."
+    ]
+  },
+  "bus": {
+    "title": "Bus lanes on local routes",
+    "groups": ["Bus lanes", "No lanes"],
+    "group_phrases": ["routes with bus lanes", "routes without bus lanes"],
+    "columns": ["Routes", "Still running", "Mean score at start", "Mean score after two years"],
+    "number": "After two years, the mean score of {group} was {x}.",
+    "difference": "For {group}, the mean score rose by {x} points over the two years.",
+    "rate": "Of the {group}, {x}% were still running after two years.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Routes were given lanes or not by the roll of a die.",
+        "weak": "Lanes were put on the routes where the roads were widest, and routes on narrower roads went without."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be traced to the lanes.",
+        "weak": "Any difference between the groups could reflect the wider roads of the routes given lanes."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "Every route in all of the region's towns and cities was studied.",
+        "weak": "The study looked only at routes inside the region's largest city."
+      },
+      "claim": {
+        "strong": "The results apply to the routes in all of the region's towns and cities.",
+        "weak": "The results apply to the routes studied, all inside the region's largest city."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "Passengers' door-to-door journey times were used to rate each route.",
+        "weak": "Each route was rated by bus speed along its busiest stretch."
+      },
+      "claim": {
+        "strong": "The results reflect passengers' door-to-door journey times.",
+        "weak": "The results reflect bus speed along the busiest stretch of each route."
+      }
+    },
+    "fillers": [
+      "Buses carry many commuters in the morning and evening.",
+      "Lanes were marked with red paint and signs.",
+      "Lane rules applied on weekdays only.",
+      "Taxis and bicycles were allowed in the lanes.",
+      "Drivers were told about the lanes in a short briefing.",
+      "Bus stops kept their usual places.",
+      "Ticket prices did not change during the study.",
+      "Timetables were posted at every stop.",
+      "Each lane was swept once a week.",
+      "Lane markings were repainted in the spring.",
+      "Passengers could buy tickets on the bus or in advance.",
+      "Cameras enforced the lane rules."
+    ]
+  },
+  "cafe": {
+    "title": "A loyalty card for independent cafés",
+    "groups": ["Loyalty card", "No card"],
+    "group_phrases": ["cafés with the card", "cafés without the card"],
+    "columns": ["Enrolled", "Sent records", "Mean score at start", "Mean score after four months"],
+    "number": "After four months, the mean score of {group} was {x}.",
+    "difference": "For {group}, the mean score rose by {x} points over the four months.",
+    "rate": "Of the {group}, {x}% sent in records at the end of the four months.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "A lottery run by the study team decided which cafés got the card.",
+        "weak": "Cafés that could pay the scheme's joining fee got the card; the others carried on as before."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be accounted for by the loyalty card.",
+        "weak": "Any difference between the groups could reflect which cafés could afford the fee."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "The cafés were picked at random by computer from a complete list of independent cafés nationwide.",
+        "weak": "The study was limited to cafés whose customers were mostly students."
+      },
+      "claim": {
+        "strong": "The findings hold for independent cafés nationwide.",
+        "weak": "The findings hold for the cafés studied, whose customers were mostly students."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "Each café's weekly takings were read from its till records.",
+        "weak": "The study used each café's star ratings on a review website."
+      },
+      "claim": {
+        "strong": "The findings are about the cafés' weekly takings.",
+        "weak": "The findings are about the cafés' star ratings on a review website."
+      }
+    },
+    "fillers": [
+      "Independent cafés compete with large chains.",
+      "The card gave a free drink after nine stamps.",
+      "Cards were printed on recycled paper.",
+      "Each café put up a small sign about the card.",
+      "Café owners met the study team at the start.",
+      "Prices were left to each café's owner.",
+      "The study ran from February to May 2025.",
+      "Stamps were added by hand.",
+      "Cards could not be swapped for cash.",
+      "The study team answered questions by phone.",
+      "Each café kept its own menu.",
+      "Owners received a summary of the study at the end."
+    ]
+  },
+  "market": {
+    "title": "Cash grants for market traders",
+    "groups": ["Grant", "No grant"],
+    "group_phrases": ["traders given a grant", "traders without a grant"],
+    "columns": ["Enrolled", "Followed up", "Mean score at start", "Mean score after nine months"],
+    "number": "After nine months, the mean score of {group} was {x}.",
+    "difference": "For {group}, the mean score rose by {x} points over the nine months.",
+    "rate": "Of the {group}, {x}% were followed up after nine months.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "Each trader opened a sealed envelope, drawn from a randomly shuffled pile, that said whether they would get a grant.",
+        "weak": "Grants went to the traders with the highest sales in the previous year."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be treated as an effect of the grants.",
+        "weak": "Any difference between the groups could reflect the higher earlier sales of the traders who got grants."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "The study enrolled all the traders at the town's main street market.",
+        "weak": "Traders selling anything but fresh vegetables were not included."
+      },
+      "claim": {
+        "strong": "The results can be applied to all traders at the town's main street market.",
+        "weak": "The results apply to the traders studied, who sold fresh vegetables and nothing else."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "Monthly profit was worked out from each trader's sales and costs ledgers.",
+        "weak": "The study counted how much stock each trader bought, from purchase receipts."
+      },
+      "claim": {
+        "strong": "The results tell us about the traders' monthly profit.",
+        "weak": "The results tell us how much stock the traders bought."
+      }
+    },
+    "fillers": [
+      "Street markets are an important source of income in many towns.",
+      "Grants were paid in a single instalment.",
+      "Payments were made by bank transfer.",
+      "Grants did not have to be repaid.",
+      "Market days were Tuesday, Friday and Saturday.",
+      "Stall fees did not change during the study.",
+      "The market had a covered area for wet weather.",
+      "Traders were given a short leaflet about the study.",
+      "The study ran from 2024 to 2025.",
+      "A market manager handled questions from traders.",
+      "Stalls were cleaned by the council each evening.",
+      "Electricity was available at every stall."
+    ]
+  },
+  "household": {
+    "title": "A budgeting app for households",
+    "groups": ["Budgeting app", "No app"],
+    "group_phrases": ["households with the app", "households without the app"],
+    "columns": ["Enrolled", "Responding", "Mean score at start", "Mean score after eight months"],
+    "number": "After eight months, the mean score of {group} was {x}.",
+    "difference": "For {group}, the mean score rose by {x} points over the eight months.",
+    "rate": "Of the {group}, {x}% responded at the end of the eight months.",
+    "significance": {
+      "evidence": "The change in mean score was compared between the groups with a two-sided t-test, which gave p = {p}; the threshold for significance was 0.05.",
+      "yes": "The difference between the groups in the change in mean score was statistically significant.",
+      "no": "The difference between the groups in the change in mean score was not statistically significant."
+    },
+    "causal": {
+      "evidence": {
+        "strong": "A statistician outside the study made a random draw to decide which households got the app.",
+        "weak": "Households whose main earner was under 40 got the app, and households with older earners did not."
+      },
+      "claim": {
+        "strong": "Any difference between the groups can be credited to the app.",
+        "weak": "Any difference between the groups could reflect the main earner's age."
+      }
+    },
+    "scope": {
+      "evidence": {
+        "strong": "Households were sampled with equal chance from the national register of addresses.",
+        "weak": "Every household had an income in the top tenth for the country."
+      },
+      "claim": {
+        "strong": "The findings apply to the households on the national register of addresses.",
+        "weak": "The findings apply to the households studied, all with incomes in the country's top tenth."
+      }
+    },
+    "surrogate": {
+      "evidence": {
+        "strong": "The households' savings were taken from their bank statements.",
+        "weak": "A questionnaire asked each household how confident it felt about money."
+      },
+      "claim": {
+        "strong": "These results concern how much the households saved.",
+        "weak": "These results concern how confident the households felt about money."
+      }
+    },
+    "fillers": [
+      "Many households find it hard to keep track of spending.",
+      "The app sorted spending into categories.",
+      "The app sent a reminder at the end of each week.",
+      "The app worked on phones and tablets.",
+      "Setting up the app took about ten minutes.",
+      "Help was available through an online chat.",
+      "The app did not show any advertising.",
+      "The app stored its data on the phone itself.",
+      "The app offered a light and a dark colour scheme.",
+      "Updates to the app were installed automatically.",
+      "The study ran from March to October 2024.",
+      "The app was free to use during the study."
+    ]
+  }
+}
