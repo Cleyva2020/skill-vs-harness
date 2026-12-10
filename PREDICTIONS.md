@@ -944,3 +944,22 @@ on to the tool when it is set (`CALL_ENV` in `src/skill_vs_harness/client.py`), 
 run resumes and is not kept here. The requests are identical: the model, the prompts, the flags and
 the seeds are the same, a request body holds no environment, and no call already in the log is made
 again.
+
+## Time limit of part 4, set after the pilot
+
+Committed and pushed on 2026-12-10 after the pilot (`results/part4-pilot`) and before the run's
+first request.
+
+- The pilot met its rule: 10 of its 10 proposals hold a rule, all at the first reply.
+- It made 138 calls in 0.23 hours, 5.9 seconds per call with unloading. At that pace the run's 4248
+  calls at most take about 7.0 hours.
+- **The time limit is 10.5 hours of running time**, one and a half times that estimate. Running
+  time is the time a command of the run is running, summed if the run is stopped and started
+  again.
+- The stages and the first three measurements on the test pairs come first, in one command without
+  `--every`. The last measurement, each arm's rules after every accepted rule, is the same command
+  with `--every`: it is started only if running time is left, and stopped at the limit.
+- The pilot's second review, read before the run: with no rules and nothing changed but the seeds,
+  15 of the 32 pairs changed their D score (7 rose and 8 fell), 11 their false alarm (6 and 5) and
+  6 their catch (2 and 4), and no gate accepted the second review. Independent draws at the
+  pilot's own rates would change about 15 D scores, so Amendment 1's table is not too cautious.
