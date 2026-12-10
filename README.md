@@ -28,7 +28,7 @@ published:
   pipeline that enforces them, with three model providers and verification tools in the pipeline.
 - Ebadian et al. (2026, arXiv 2610.32114) pair 1,858 experiment proposals with minimally edited
   flawed copies and ask models which of the two is sounder. Rating each copy on its own was 4 to
-  19 points less accurate than comparing the pair, for every model tested.
+  19 points less accurate than comparing the pair, for each of the eight models tested both ways.
 - Tyen et al. (2024, arXiv 2311.08516) show that models are poor at finding the first mistake in a
   reasoning trace but can correct it once told where it is. Asking about one step at a time lowered
   their accuracy on traces with no mistake.
