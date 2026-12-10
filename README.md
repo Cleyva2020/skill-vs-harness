@@ -20,19 +20,25 @@ Three of the four registered predictions were refuted.
   format, such as two table rows in one field, named at most 89. By kind, it held 68 to 71% of the
   links whose evidence is a table row (number, arithmetic) and 23 to 51% of those whose evidence is
   another sentence (significance 23%, causal 27%, scope and surrogate 51%).
-- **Given the true list, the same program did best**, 0.45 (P3 confirmed: 0.38 above walk,
-  p < 0.0001).
-- **The instructions helped a little, and how much depends on how a catch is counted.** Guided
-  minus open was 0.19 (p = 0.032), so "instructions alone change little" (P1) is refuted as
-  registered. Counting only flags on the edited sentence or row, it is 0.08 (p = 0.45), which the
-  same rule would call confirmed (computed after the results).
+- **Given the true list, the same program scored highest**, 0.45 (P3 confirmed: 0.38 above walk,
+  p < 0.0001), but not clearly above the instructions: 0.10 above guided, p = 0.27 (computed after
+  the results).
+- **The instructions helped a little, by a thin margin.** Guided minus open was 0.19 (p = 0.032),
+  so "instructions alone change little" (P1) is refuted as registered; when pairs that show the
+  same flaw word for word count once, p is 0.082 (see Limitations). Counting only flags on the
+  edited sentence or row gives 0.08 (p = 0.45), but that count also drops right catches, such as
+  a flag on the claim when its evidence was the part edited (18 for guided, 11 for open). Both
+  readings were computed after the results.
 - **Pointed questions did not cost false flags** (P4 refuted): walk raised 2.26 per sound report
-  and open 3.28. This model almost never called a report sound: sound copies that drew no flag at
-  all were 0% for open, 3% for guided, 15% for walk and 3% for walk-map.
-- **By kind of flaw** (descriptive, 16 pairs each): the guide's gain came on scope and surrogate
-  links, mostly from fewer false alarms (scope 16 catches and 1 false alarm, against open's 16
-  and 10; surrogate 15 and 4, against 10 and 10). Given the true list, the program raised no false
-  alarm on number and significance links. No reviewer told broken arithmetic links from sound ones.
+  and open 3.28. Most of that gap came with the instructions alone: guided raised 2.50, 0.78 fewer
+  than open (p = 0.003), and walk's further 0.24 is not clear (p = 0.25; computed after the
+  results). This model almost never called a report sound: sound copies that drew no flag at all
+  were 0% for open, 3% for guided, 15% for walk and 3% for walk-map.
+- **By kind of flaw** (descriptive, 16 pairs each, though for causal, scope and surrogate links
+  these hold only four distinct flaws): the guide's gain came on scope and surrogate links, mostly
+  from fewer false alarms (scope 16 catches and 1 false alarm, against open's 16 and 10; surrogate
+  15 and 4, against 10 and 10). Given the true list, the program raised no false alarm on number
+  and significance links. No reviewer clearly told broken arithmetic links from sound ones.
 
 Every number is in [results/main/report.md](results/main/report.md), rebuilt from the committed
 call log by `make reproduce`; the predictions and their rules are in
@@ -45,6 +51,20 @@ call log by `make reproduce`; the predictions and their rules are in
 - A catch is defined by place, not by reason. In main-085 the open reviewer's catch cites the
   edited sentence but argues that the tool had no effect, without noticing that the figure
   disagrees with the table.
+- The guide has one rule for each of the six kinds of flaw planted here, and it says a limitation
+  stated openly is not a weakness, which is how the sound copies word their limits. So the
+  "instructions" are a checklist written for this test, a best case for the guided reviewer.
+- An open or guided finding counts as a flag wherever it points, even when its text calls the
+  claim fine (main-030: "so this is supported"), and a repeated finding counts again. A walk flag
+  needs the judge to answer "not supported", so false flags are counted more loosely for open and
+  guided.
+- In each setting, the four causal, scope or surrogate pairs show the same flaw word for word, so
+  the 96 pairs are not all independent. Counting each such group once, P2, P3 and P4 keep p at or
+  below 0.02 and P1's p becomes 0.082, which its rule would call inconclusive (computed after the
+  results).
+- Most reviewers flagged the causal link of sound copies too (open in 85 of 96, guided 81,
+  walk-map 71, walk 50), so on causal links a catch says little. The sound claim, "any difference
+  between the two groups can be attributed to" the intervention, may itself read as too strong.
 - The pattern that reads findings joins an unclosed finding tag to the next finding's closing tag,
   which mis-reads one guided reply. Read correctly, guided catches 81 of 96 rather than 80, P1 is
   0.20 (p = 0.027) and P2 is -0.28 (p = 0.002), with the same verdicts (computed after the results).

@@ -626,6 +626,155 @@
    }
   }
  },
+ "second_look": {
+  "contrasts": [
+   {
+    "a": "walk-map",
+    "b": "guided",
+    "ci": [
+     -0.0625,
+     0.2708333333333333
+    ],
+    "mean": 0.10416666666666667,
+    "measure": "difference",
+    "n": 96,
+    "p": 0.26903913982562244,
+    "sum": 10
+   },
+   {
+    "a": "guided",
+    "b": "open",
+    "ci": [
+     -1.28125,
+     -0.2916666666666667
+    ],
+    "mean": -0.78125,
+    "measure": "false_flags",
+    "n": 96,
+    "p": 0.003041655604069062,
+    "sum": -75
+   },
+   {
+    "a": "walk",
+    "b": "guided",
+    "ci": [
+     -0.625,
+     0.14583333333333334
+    ],
+    "mean": -0.23958333333333334,
+    "measure": "false_flags",
+    "n": 96,
+    "p": 0.25382797068606483,
+    "sum": -23
+   }
+  ],
+  "edited_drops": {
+   "guided": {
+    "alarms": 16,
+    "catches": 22,
+    "claim_catches": 18
+   },
+   "open": {
+    "alarms": 21,
+    "catches": 17,
+    "claim_catches": 11
+   },
+   "walk": {
+    "alarms": 10,
+    "catches": 8,
+    "claim_catches": 6
+   },
+   "walk-map": {
+    "alarms": 0,
+    "catches": 0,
+    "claim_catches": 0
+   }
+  },
+  "grouped": {
+   "P1": {
+    "setting and kind": {
+     "p": 0.0820461427756527,
+     "units": 60,
+     "verdict": "Inconclusive"
+    },
+    "setting, kind and edited side": {
+     "p": 0.049774127596890594,
+     "units": 72,
+     "verdict": "Refuted"
+    }
+   },
+   "P2": {
+    "setting and kind": {
+     "p": 0.020011540735140443,
+     "units": 60,
+     "verdict": "Refuted"
+    },
+    "setting, kind and edited side": {
+     "p": 0.005973221868231349,
+     "units": 72,
+     "verdict": "Refuted"
+    }
+   },
+   "P3": {
+    "setting and kind": {
+     "p": 1.6395701095461845e-05,
+     "units": 60,
+     "verdict": "Confirmed"
+    },
+    "setting, kind and edited side": {
+     "p": 4.414818249642849e-06,
+     "units": 72,
+     "verdict": "Confirmed"
+    }
+   },
+   "P4": {
+    "setting and kind": {
+     "p": 8.004629806279695e-05,
+     "units": 60,
+     "verdict": "Refuted"
+    },
+    "setting, kind and edited side": {
+     "p": 1.7378731143691782e-05,
+     "units": 72,
+     "verdict": "Refuted"
+    }
+   }
+  },
+  "sound_flagged": {
+   "guided": {
+    "arithmetic": 71,
+    "causal": 81,
+    "number": 59,
+    "scope": 21,
+    "significance": 60,
+    "surrogate": 26
+   },
+   "open": {
+    "arithmetic": 70,
+    "causal": 85,
+    "number": 72,
+    "scope": 44,
+    "significance": 61,
+    "surrogate": 46
+   },
+   "walk": {
+    "arithmetic": 60,
+    "causal": 50,
+    "number": 24,
+    "scope": 22,
+    "significance": 46,
+    "surrogate": 38
+   },
+   "walk-map": {
+    "arithmetic": 61,
+    "causal": 71,
+    "number": 0,
+    "scope": 29,
+    "significance": 0,
+    "surrogate": 52
+   }
+  }
+ },
  "unloading_rule": {
   "guided": {
    "after": {

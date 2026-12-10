@@ -48,9 +48,46 @@ Here a catch needs a flag that cites the span the edit changed, and a false alar
 | P2. The program beats the instructions | walk - guided, difference on the edited span | -0.19 [-0.34, -0.03] | 0.0353 | Refuted |
 | P3. Finding the links is where the loss is | walk-map - walk, difference on the edited span | 0.35 [0.23, 0.48] | < 0.0001 | Confirmed |
 
+This reading drops catches as well as false alarms (counted after an outside read of the results). A flag on the claim still points at the flaw when the evidence was the part edited, since the claim is what the edited evidence no longer supports.
+
+| Reviewer | Catches dropped | Of them, flags on the claim when the evidence was edited | False alarms dropped |
+|---|---|---|---|
+| open | 17 | 11 | 21 |
+| guided | 22 | 18 | 16 |
+| walk | 8 | 6 | 10 |
+| walk-map | 0 | 0 | 0 |
+
 ### Findings read again (computed after the results)
 
 The finding pattern pairs an unclosed `<finding>` tag with the next finding's closing tag. Read with a pattern that cannot cross an opening tag, the flags change in 1 of the open and guided replies: guided catches 81/96 with 47/96 false alarms, difference 0.35 [0.23, 0.48]; P1 0.20 [0.04, 0.36] (p 0.0267), Refuted; P2 -0.28 [-0.45, -0.11] (p 0.0017), Refuted. Nothing else changes.
+
+### A second look (computed after the results, not registered)
+
+Added after an outside read of the results. The write-up uses three contrasts that part 2 did not register:
+
+| Contrast | Mean | Exact sign-flip p |
+|---|---|---|
+| walk-map - guided, difference | 0.10 [-0.06, 0.27] | 0.2690 |
+| guided - open, false flags per sound report | -0.78 [-1.28, -0.29] | 0.0030 |
+| walk - guided, false flags per sound report | -0.24 [-0.62, 0.15] | 0.2538 |
+
+In each setting, the four pairs of one design kind (causal, scope, surrogate) show the same flawed link, word for word, whichever span was edited. The registered p-values count every pair as a unit; here each such group is one unit and every other pair stays its own. The mean does not change, so only p, and the verdict by the same rule, can move:
+
+| Prediction | p, every pair a unit | p, one unit per setting and kind (60 units) | Verdict | p, one unit per setting, kind and edited side (72 units) | Verdict |
+|---|---|---|---|---|---|
+| P1 | 0.0324 | 0.0820 | Inconclusive | 0.0498 | Refuted |
+| P2 | 0.0024 | 0.0200 | Refuted | 0.0060 | Refuted |
+| P3 | < 0.0001 | < 0.0001 | Confirmed | < 0.0001 | Confirmed |
+| P4 | < 0.0001 | < 0.0001 | Refuted | < 0.0001 | Refuted |
+
+Sound copies, of 96, in which a flag cites the link of each kind; every link of a sound copy is sound:
+
+| Reviewer | number | arithmetic | significance | causal | scope | surrogate |
+|---|---|---|---|---|---|---|
+| open | 72 | 70 | 61 | 85 | 44 | 46 |
+| guided | 59 | 71 | 60 | 81 | 21 | 26 |
+| walk | 24 | 60 | 46 | 50 | 22 | 38 |
+| walk-map | 0 | 61 | 0 | 71 | 29 | 52 |
 
 ## Stops and the change of unloading rule (descriptive, added after the run, no verdict)
 

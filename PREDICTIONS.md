@@ -553,3 +553,10 @@ run, on that model's main run.
 
 One figure, as a description: walk minus guided against map coverage, one point per model, the
 small model included.
+
+## Note on part 3, added after a second read of the main run
+
+Added on 2026-12-10, while the Haiku pilot ran and before any of its results were read. Part 3's
+question says that with the true links the program "was the best of the four reviewers". It had
+the highest difference, 0.45, but its lead over guided, 0.10, is not clear (p = 0.27, computed
+after the main run and not registered). Nothing else in part 3 changes, L1 to L3 included.

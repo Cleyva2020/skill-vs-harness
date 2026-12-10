@@ -18,9 +18,16 @@ from matplotlib.figure import Figure
 
 from skill_vs_harness.client import Log, settings_of
 from skill_vs_harness.harness import ARMS, COPIES, Harness, outcomes
-from skill_vs_harness.reports import KINDS, SETTING_NAMES, SIDES
+from skill_vs_harness.reports import DESIGN_KINDS, KINDS, SETTING_NAMES, SIDES
 from skill_vs_harness.run import load_pairs
-from skill_vs_harness.scoring import bootstrap, contrast, outcome, sign_flip_p, summarize
+from skill_vs_harness.scoring import (
+    bootstrap,
+    contrast,
+    outcome,
+    sign_flip_p,
+    summarize,
+    touches,
+)
 
 ID = re.compile(r"[ST]\d+")  # a span ID, upper-cased as the parser stores it
 TEXT = "text where an ID belonged"
@@ -41,6 +48,15 @@ PREDICTIONS = {  # name: (expectation, reviewer a, reviewer b, per-pair measure 
     "P2": ("The program beats the instructions", "walk", "guided", "difference"),
     "P3": ("Finding the links is where the loss is", "walk-map", "walk", "difference"),
     "P4": ("Pointed questions cost false flags", "walk", "open", "false_flags"),
+}
+SECOND_LOOK = (  # contrasts the write-up uses that part 2 did not register: a, b, measure
+    ("walk-map", "guided", "difference"),
+    ("guided", "open", "false_flags"),
+    ("walk", "guided", "false_flags"),
+)
+GROUPINGS = {  # what makes design-kind pairs one unit; every other pair is a unit of its own
+    "setting and kind": lambda pair: (pair.setting, pair.kind),
+    "setting, kind and edited side": lambda pair: (pair.setting, pair.kind, pair.side),
 }
 COLORS = {"open": "#E69F00", "guided": "#56B4E9", "walk": "#009E73", "walk-map": "#CC79A7"}
 POINT = {"fmt": "o", "ms": 8, "capsize": 3}
@@ -194,6 +210,68 @@ def edited_only(harness: Harness, arm: str, pairs: list) -> list[int]:
     return values
 
 
+def edited_drops(harness: Harness, arm: str, pairs: list) -> dict:
+    """What the edited-span reading drops from the registered count: catches and false alarms
+    whose flags cite the broken link's other span only, and, of those catches, the ones on the
+    claim when the evidence was the part edited."""
+    drops = dict.fromkeys(("catches", "claim_catches", "alarms"), 0)
+    for pair in pairs:
+        edited = getattr(pair.broken, pair.side)
+        other = pair.broken.evidence if pair.side == "claim" else pair.broken.claim
+        for copy, what in (("flawed", "catches"), ("sound", "alarms")):
+            flags = harness.flags(arm, pair, copy)
+            if any(other in f for f in flags) and not any(edited in f for f in flags):
+                drops[what] += 1
+                if what == "catches" and pair.side == "evidence":
+                    drops["claim_catches"] += 1
+    return drops
+
+
+def grouped(pairs: list, values: list[int], key) -> list[int]:
+    """Per-pair values summed over the pairs of a design kind (causal, scope, surrogate) that
+    share a key; every other pair stays a unit of its own."""
+    units: dict = {}
+    for pair, value in zip(pairs, values, strict=True):
+        unit = key(pair) if pair.kind in DESIGN_KINDS else pair.pair_id
+        units[unit] = units.get(unit, 0) + value
+    return list(units.values())
+
+
+def sound_links_flagged(harness: Harness, arm: str, pairs: list) -> dict:
+    """For each kind, the sound copies in which a flag cites a span of that kind's link; every
+    link of a sound copy is sound."""
+    flagged = Counter()
+    for pair in pairs:
+        flags = harness.flags(arm, pair, "sound")
+        flagged.update(link.kind for link in pair.links if touches(flags, link))
+    return {kind: flagged[kind] for kind in KINDS}
+
+
+def second_look(harness: Harness, done: dict, pairs: list, verdicts: dict) -> dict:
+    """Computed after the results, after an outside read of them: the contrasts in SECOND_LOOK;
+    P1 to P4 with each group of pairs that show the same flawed link as one unit, the mean
+    unchanged; what the edited-span reading drops; and flags on sound links by kind."""
+    looks = [
+        {"a": a, "b": b, "measure": field, **paired(done[a], done[b], field)}
+        for a, b, field in SECOND_LOOK
+    ]
+    groups: dict = {}
+    for name, (_, a, b, field) in PREDICTIONS.items():
+        pairs_ab = zip(done[a], done[b], strict=True)
+        values = [getattr(x, field) - getattr(y, field) for x, y in pairs_ab]
+        groups[name] = {}
+        for label, key in GROUPINGS.items():
+            units = grouped(pairs, values, key)
+            c = {**verdicts[name], "p": sign_flip_p(units)}
+            groups[name][label] = {"units": len(units), "p": c["p"], "verdict": verdict(name, c)}
+    return {
+        "contrasts": looks,
+        "grouped": groups,
+        "edited_drops": {arm: edited_drops(harness, arm, pairs) for arm in done},
+        "sound_flagged": {arm: sound_links_flagged(harness, arm, pairs) for arm in done},
+    }
+
+
 def verdict(name: str, c: dict) -> str:
     """The rules registered in part 2 of PREDICTIONS.md. P1: Refuted if p < 0.05, Confirmed if
     the mean is within 0.10 of zero. P2 and P3: Refuted if the mean is at or below 0, Confirmed
@@ -300,6 +378,7 @@ def analyse(
         again = read_again(harness, done, kept)
         if again:
             summary["read_again"] = again
+        summary["second_look"] = second_look(harness, done, kept, summary["verdicts"])
     ids = [p.pair_id for p in pairs]
     cut = ids.index(rule_change) if rule_change in ids else None
     if cut is not None and keep[0] < cut <= keep[-1]:  # complete pairs on both sides
@@ -352,6 +431,26 @@ EDITED_INTRO = (
     "broken link. P4 counts flags, not places, so it has no second reading."
 )
 MEASURES = {"difference": "difference", "false_flags": "false flags per sound report"}
+DROPS_INTRO = (
+    "This reading drops catches as well as false alarms (counted after an outside read of the "
+    "results). A flag on the claim still points at the flaw when the evidence was the part edited, "
+    "since the claim is what the edited evidence no longer supports."
+)
+DROPS = (
+    "Reviewer | Catches dropped | Of them, flags on the claim when the evidence was edited | "
+    "False alarms dropped"
+)
+SECOND_INTRO = (
+    "Added after an outside read of the results. The write-up uses three contrasts that part 2 did "
+    "not register:"
+)
+LOOK = "Contrast | Mean | Exact sign-flip p"
+GROUPED_INTRO = (
+    "In each setting, the four pairs of one design kind (causal, scope, surrogate) show the same "
+    "flawed link, word for word, whichever span was edited. The registered p-values count every "
+    "pair as a unit; here each such group is one unit and every other pair stays its own. The mean "
+    "does not change, so only p, and the verdict by the same rule, can move:"
+)
 
 
 def decided(summary: dict) -> str:
@@ -373,8 +472,49 @@ def decided(summary: dict) -> str:
     if edited:
         title = "The same contrasts on the edited span only"
         title += " (computed after the results, not registered)"
-        text += f"\n### {title}\n\n{EDITED_INTRO}\n\n{md(EDITED, edited)}"
-    return text + read_again_text(summary)
+        text += f"\n### {title}\n\n{EDITED_INTRO}\n\n{md(EDITED, edited)}" + drops_text(summary)
+    return text + read_again_text(summary) + second_look_text(summary)
+
+
+def drops_text(summary: dict) -> str:
+    look = summary.get("second_look")
+    if not look:
+        return ""
+    rows = [
+        f"{arm} | {d['catches']} | {d['claim_catches']} | {d['alarms']}"
+        for arm, d in look["edited_drops"].items()
+    ]
+    return f"\n{DROPS_INTRO}\n\n{md(DROPS, rows)}"
+
+
+def second_look_text(summary: dict) -> str:
+    look = summary.get("second_look")
+    if not look:
+        return ""
+    contrasts = [
+        f"{c['a']} - {c['b']}, {MEASURES[c['measure']]} | {interval(c)} | {pvalue(c['p'])}"
+        for c in look["contrasts"]
+    ]
+    units = look["grouped"]["P1"]
+    header = "Prediction | p, every pair a unit | " + " | ".join(
+        f"p, one unit per {label} ({units[label]['units']} units) | Verdict" for label in GROUPINGS
+    )
+    grouped_rows = [
+        f"{name} | {pvalue(summary['verdicts'][name]['p'])} | "
+        + " | ".join(f"{pvalue(g[label]['p'])} | {g[label]['verdict']}" for label in GROUPINGS)
+        for name, g in look["grouped"].items()
+    ]
+    flagged = [
+        f"{arm} | " + " | ".join(str(n) for n in kinds.values())
+        for arm, kinds in look["sound_flagged"].items()
+    ]
+    kinds_header = "Reviewer | " + " | ".join(KINDS)
+    return (
+        "\n### A second look (computed after the results, not registered)\n\n"
+        f"{SECOND_INTRO}\n\n{md(LOOK, contrasts)}\n{GROUPED_INTRO}\n\n{md(header, grouped_rows)}\n"
+        f"Sound copies, of {summary['complete']}, in which a flag cites the link of each kind; "
+        f"every link of a sound copy is sound:\n\n{md(kinds_header, flagged)}"
+    )
 
 
 def read_again_text(summary: dict) -> str:

@@ -5,17 +5,21 @@ import json
 from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness
 from skill_vs_harness.report import (
+    GROUPINGS,
     analyse,
+    edited_drops,
     edited_only,
+    grouped,
     main,
     named,
     pvalue,
     reread,
+    sound_links_flagged,
     tables,
     unknown_why,
     verdict,
 )
-from skill_vs_harness.reports import KINDS, make_pairs, pair_to_json
+from skill_vs_harness.reports import DESIGN_KINDS, KINDS, make_pairs, pair_to_json
 
 from simulated import Simulated
 
@@ -110,8 +114,17 @@ def test_the_predictions_are_decided_on_the_main_run_only(tmp_path):
     assert edited == {"P1": "Confirmed", "P2": "Refuted", "P3": "Confirmed"}
     assert "edited span only (computed after the results, not registered)" in report
     assert "read_again" not in summary  # every simulated finding is closed
+    assert "### A second look (computed after the results, not registered)" in report
+    look = summary["second_look"]
+    assert [(c["a"], c["b"]) for c in look["contrasts"]] == [
+        ("walk-map", "guided"),
+        ("guided", "open"),
+        ("walk", "guided"),
+    ]
+    assert set(look["grouped"]) == {"P1", "P2", "P3", "P4"}
+    assert look["edited_drops"]["walk-map"] == {"catches": 0, "claim_catches": 0, "alarms": 0}
     false_flags = write_run(tmp_path, Simulated(PAIRS, judges="all"), name="other")
-    assert "verdicts" not in false_flags
+    assert "verdicts" not in false_flags and "second_look" not in false_flags
     assert "Registered predictions" not in (tmp_path / "other" / "report.md").read_text()
 
 
@@ -194,3 +207,44 @@ def test_an_unclosed_finding_raises_no_flag_when_read_again():
             return [{"reply": reply}]
 
     assert reread(OneReply(), "guided", pair, "flawed") == [frozenset({second})]
+
+
+class FlagsSpan:  # a reviewer that flags one span, in one copy only
+    def __init__(self, span, copy):
+        self.span, self.copy = span, copy
+
+    def flags(self, arm, pair, copy):
+        return [frozenset({self.span})] if copy == self.copy else []
+
+
+def test_the_edited_span_reading_drops_flags_on_the_other_span_only():
+    for pair in (next(p for p in PAIRS if p.side == side) for side in ("claim", "evidence")):
+        edited = getattr(pair.broken, pair.side)
+        other = pair.broken.evidence if pair.side == "claim" else pair.broken.claim
+        on_claim = int(pair.side == "evidence")
+        caught = {"catches": 1, "claim_catches": on_claim, "alarms": 0}
+        assert edited_drops(FlagsSpan(other, "flawed"), "open", [pair]) == caught
+        alarmed = {"catches": 0, "claim_catches": 0, "alarms": 1}
+        assert edited_drops(FlagsSpan(other, "sound"), "open", [pair]) == alarmed
+        nothing = dict.fromkeys(caught, 0)
+        assert edited_drops(FlagsSpan(edited, "flawed"), "open", [pair]) == nothing
+
+
+def test_pairs_that_show_the_same_flawed_link_count_as_one_unit():
+    values = list(range(len(PAIRS)))
+    for key in GROUPINGS.values():
+        units = grouped(PAIRS, values, key)
+        design = {key(p) for p in PAIRS if p.kind in DESIGN_KINDS}
+        others = sum(p.kind not in DESIGN_KINDS for p in PAIRS)
+        assert sum(units) == sum(values) and len(units) == len(design) + others
+    assert len(grouped(PAIRS, values, lambda p: p.pair_id)) == len(PAIRS)
+
+
+def test_a_flag_on_a_sound_link_counts_for_that_link_kind():
+    pair = PAIRS[0]
+    for link in pair.links:
+        counts = sound_links_flagged(FlagsSpan(link.claim, "sound"), "open", [pair])
+        assert counts == {k: int(k == link.kind) for k in KINDS}
+    assert sound_links_flagged(FlagsSpan(pair.links[0].claim, "flawed"), "open", [pair]) == {
+        k: 0 for k in KINDS
+    }
