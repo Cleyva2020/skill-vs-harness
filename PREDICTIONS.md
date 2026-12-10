@@ -466,3 +466,90 @@ made before the stop, ran under the old rule, which unloaded after each reviewer
 changed: the model, the prompts, the sampling settings and the seeds are the same, and no call
 already in the log is made again. The report gives each reviewer's difference on the pairs
 finished before the change and on those finished after it, as a description with no verdict.
+
+## Part 3: Claude models
+
+Committed on 2026-12-10, before any request to a Claude model, pilots included. Parts 1 and 2 and
+the note above are unchanged.
+
+### The question
+
+Does the order between the guide and the program change once the model can build the map the
+program needs? The small model's own map held 0.48 of the planted links, its program lost to the
+guide by 0.27, and with the true links the same program was the best of the four reviewers.
+
+### Models and calls
+
+- **Models**, one at a time, in this order: `claude-haiku-5-5`, `claude-sonnet-5-5`,
+  `claude-opus-5-5`, `claude-fable-5-2`, always by the full model id.
+- **Tool.** Claude Code 2.1.337, the command-line tool, whose path the runner takes as an
+  argument. One call is one fresh conversation with one user message and no tools:
+
+  ```
+  claude -p <prompt> --model <model id> --tools "" --system-prompt "" --setting-sources ""
+         --effort low --output-format json --no-session-persistence --strict-mcp-config
+  ```
+
+  It runs from an empty temporary folder outside the repository, with only these environment
+  variables: `HOME`, `USER`, `LOGNAME`, `PATH=/usr/bin:/bin` and `TERM=dumb`. No MCP server, no
+  user, project or local setting, no saved session and no file of the repository reaches a call.
+- **System message:** empty, the shortest the tool accepts, and the same for every call. The
+  local model had none. The tool adds 592 tokens of its own to every call (its token counts for
+  an 8-token prompt), which the client can neither see nor change.
+- **Sampling:** the tool's defaults. Temperature, top_p and the seed cannot be set. The seed of
+  part 1 stays in the request body, unsent, so that each pair's calls stay its own calls, as for
+  the local model.
+- **Thinking:** `--effort low`, the lowest of the tool's five levels (low, medium, high, xhigh,
+  max). Thinking tokens are recorded per call.
+- **Reply limits:** none. The tool's only limit, an environment variable, turns a reply that
+  reaches it into an error that returns no reply, after four attempts. So no limit is set, and a
+  reply without the required tags counts as unparsed, as before.
+- **Same prompts, same parsing, same scoring** as the small model, the revised map wording of
+  part 2 included.
+- **Per call** the log records the tool's version, the model the tool reports having used, and
+  the tool's own token counts: input, cache creation, cache read, output and thinking. A reply
+  from any model other than the one requested counts as an error.
+- **Errors.** A call that returns an error, a usage limit or a rate limit included, stops the run
+  at once. It is not logged and the client does not retry it; the tool may retry on its own. The
+  log stays append-only, and a resume never sends a logged call again.
+- At most 4 calls in flight. `make run` still sends nothing, and the tests never call a model.
+
+These settings were found with three throwaway calls to `claude-haiku-5-5` before this part: one
+for the system message, the thinking setting and the setting sources, one for the reply limit,
+and one to see whether turning skills off changes the tool's own tokens (it does not). They are
+not data and are not kept.
+
+### Pairs and the go rule
+
+- **Pilot:** the 12 second-pilot pairs at 12 unlinked sentences (`results/pilot2-f12`), all four
+  reviewers, logged in `results/<model id>-pilot/`.
+- **Main run:** the same 96 main pairs as the small model, so every comparison is paired with
+  it, logged in `results/<model id>/`. The calls and tokens of the Haiku pilot are reported
+  first, and the number of pairs per model (96, or the first 48 for the two largest) is set from
+  that cost before any main run.
+- **Go for a model's main run** when its pilot shows that every operator parses at least 96% of
+  its replies, and not all four reviewers have a difference of 11 or 12 out of 12. If all four
+  do, the model is at the ceiling: it gets no main run, and the report says so.
+
+### Predictions for the Claude models
+
+D, p and intervals are as in part 2. Each prediction is decided for each model that gets a main
+run, on that model's main run.
+
+1. **L1. A larger model builds the map.** Map coverage is at least 0.80 (small model: 0.48), and
+   walk-map minus walk on D is smaller than the small model's 0.375. Confirmed if coverage is at
+   least 0.80 and the upper end of the contrast's 95% interval is below 0.375. Refuted if
+   coverage is below 0.60 or the contrast's mean is at or above 0.375. Inconclusive otherwise.
+2. **L2. The guide still helps, and it helps through false alarms.** Guided minus open on D.
+   Confirmed if the mean is above 0 with p under 0.05. Refuted if the mean is at or below 0.
+   Inconclusive otherwise. Untestable (ceiling) if the open reviewer's difference in the main run
+   is 0.90 or more. Beside it, with no verdict: the change in catches and the change in false
+   alarms, overall and by kind of flaw. On the small model the gain was 20 fewer false alarms and
+   2 fewer catches, nearly all on scope and surrogate.
+3. **L3. Once the model builds the map, the program is no worse than the guide.** Walk minus
+   guided on D (small model: -0.27). Confirmed if the mean is at least -0.10 and the lower end of
+   its 95% interval is above -0.27. Refuted if the mean is at or below -0.27. Inconclusive
+   otherwise.
+
+One figure, as a description: walk minus guided against map coverage, one point per model, the
+small model included.
