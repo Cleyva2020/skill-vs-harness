@@ -477,6 +477,14 @@
   "broken_lost": {
    "never": 7
   },
+  "by_kind": {
+   "arithmetic": 19,
+   "causal": 5,
+   "number": 17,
+   "scope": 7,
+   "significance": 3,
+   "surrogate": 10
+  },
   "empty_maps": 3,
   "extra_per_report": 1.2083333333333333,
   "lost": {

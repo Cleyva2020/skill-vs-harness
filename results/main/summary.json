@@ -515,6 +515,14 @@
    "by_sentence_at_most": 4,
    "never": 51
   },
+  "by_kind": {
+   "arithmetic": 131,
+   "causal": 51,
+   "number": 136,
+   "scope": 97,
+   "significance": 44,
+   "surrogate": 98
+  },
   "empty_maps": 21,
   "extra_per_report": 1.359375,
   "lost": {

@@ -74,6 +74,14 @@ Catches / false alarms, out of the number of pairs in each heading.
 | walk | 8 / 5 | 12 / 11 | 8 / 4 | 6 / 8 | 5 / 3 | 7 / 8 | 25 / 19 | 21 / 20 |
 | walk-map | 12 / 0 | 13 / 12 | 16 / 0 | 16 / 13 | 12 / 4 | 13 / 10 | 43 / 22 | 39 / 17 |
 
+### Walk's map by kind of link (computed after the results)
+
+| Row | number (n=16) | arithmetic (n=16) | significance (n=16) | causal (n=16) | scope (n=16) | surrogate (n=16) |
+|---|---|---|---|---|---|---|
+| map holds the link, of 192 maps | 136 (0.71) | 131 (0.68) | 44 (0.23) | 51 (0.27) | 97 (0.51) | 98 (0.51) |
+| walk catches | 8 | 12 | 8 | 6 | 5 | 7 |
+| walk-map catches | 12 | 13 | 16 | 16 | 12 | 13 |
+
 ## Difference with each setting left out
 
 | Reviewer | without clinic | without school | without farm | without software |

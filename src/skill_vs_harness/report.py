@@ -70,7 +70,7 @@ def coverage(harness: Harness, pairs: list) -> dict:
     computed after the results, the maps that kept no link and, for each planted link a map lacks
     (and for the broken link in a flawed copy's map), whether a tag the code dropped named it."""
     found, extra, reports, empty = 0, 0, 0, 0
-    lost, broken_lost = Counter(), Counter()
+    lost, broken_lost, held = Counter(), Counter(), Counter()
     for pair in pairs:
         planted = {(link.claim, link.evidence) for link in pair.links}
         for copy in COPIES:
@@ -82,6 +82,7 @@ def coverage(harness: Harness, pairs: list) -> dict:
                 reports + 1,
             )
             empty += not links
+            held.update(link.kind for link in pair.links if (link.claim, link.evidence) in links)
             for link in planted - links:
                 lost[named(link, items)] += 1
                 if copy == "flawed" and link == (pair.broken.claim, pair.broken.evidence):
@@ -93,6 +94,7 @@ def coverage(harness: Harness, pairs: list) -> dict:
         "empty_maps": empty,
         "maps": reports,
         "lost": dict(sorted(lost.items())),
+        "by_kind": {kind: held[kind] for kind in KINDS},
         "broken_lost": dict(sorted(broken_lost.items())),
     }
 
@@ -419,6 +421,25 @@ def stops(summary: dict) -> str:
     return f"\n## {title}\n\n{intro}\n\n{md(header, rows)}"
 
 
+def map_by_kind(summary: dict, header: str) -> str:
+    """Computed after the results: how often walk's map holds each kind of planted link, beside
+    the catches of the two reviewers that judge links."""
+    cover = summary.get("map_coverage")
+    if not cover:
+        return ""
+    held, maps = cover["by_kind"], cover["maps"]
+    rows = [
+        f"map holds the link, of {maps} maps | "
+        + " | ".join(f"{held[k]} ({held[k] / maps:.2f})" for k in KINDS)
+    ]
+    for arm in ("walk", "walk-map"):
+        if arm in summary["arms"]:
+            kinds = summary["arms"][arm]["by_kind"]
+            rows.append(f"{arm} catches | " + " | ".join(str(kinds[k]["catches"]) for k in KINDS))
+    title = "Walk's map by kind of link (computed after the results)"
+    return f"\n### {title}\n\n{md(header, rows)}"
+
+
 def lost_links(cover: dict) -> str:
     """Whether the planted links the maps lack were named in a tag the code dropped."""
     keys = ("by_ids", "by_sentence_at_most", "never")
@@ -502,7 +523,8 @@ def tables(summary: dict) -> str:
         coverage=coverage,
         verdicts=decided(summary),
         rule=stops(summary),
-        breakdown=md("Reviewer | " + " | ".join(groups), by_group),
+        breakdown=md("Reviewer | " + " | ".join(groups), by_group)
+        + map_by_kind(summary, "Row | " + " | ".join(groups[: len(KINDS)])),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
         calls=md(CALLS, calls) + calls_note,
     )

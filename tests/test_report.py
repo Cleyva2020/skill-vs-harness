@@ -15,7 +15,7 @@ from skill_vs_harness.report import (
     unknown_why,
     verdict,
 )
-from skill_vs_harness.reports import make_pairs, pair_to_json
+from skill_vs_harness.reports import KINDS, make_pairs, pair_to_json
 
 from simulated import Simulated
 
@@ -51,6 +51,7 @@ def test_exact_reviewers_give_a_difference_of_one_and_null_contrasts(tmp_path):
         "maps": 48,
         "lost": {},
         "broken_lost": {},
+        "by_kind": dict.fromkeys(KINDS, 48),
     }
     assert summary["arms"]["walk-map"]["calls"] == 6 and summary["arms"]["walk"]["calls"] == 7
     report = (tmp_path / "run" / "report.md").read_text()
@@ -73,6 +74,8 @@ def test_a_partial_map_shows_as_coverage_and_lost_catches(tmp_path):
     cover = summary["map_coverage"]
     assert cover["share"] == 0.5 and cover["lost"] == {"never": 3 * 48}
     assert cover["broken_in_flawed"] == 12 and cover["broken_lost"] == {"never": 12}
+    held = dict.fromkeys(("number", "arithmetic", "significance"), 48)  # the first three links
+    assert cover["by_kind"] == held | dict.fromkeys(("causal", "scope", "surrogate"), 0)
     walk = summary["arms"]["walk"]
     assert walk["catches"] == 12 and walk["by_kind"]["causal"]["catches"] == 0
     contrast = summary["contrasts"]["walk-map - walk"]

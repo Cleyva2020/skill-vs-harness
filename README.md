@@ -16,8 +16,10 @@ four registered predictions were refuted.
 - **The program lost to the instructions**, 0.07 to 0.34 (P2 refuted, p = 0.002).
 - **It lost at its first step.** The model's own list held 48% of the planted links. Computed
   after the results: it held the broken link in only 37 of the 96 flawed copies, and most missing
-  links were never named at all (506 of 595); tags the code dropped for breaking the format, such
-  as two table rows in one field, named at most 89.
+  links were never named at all (at least 506 of 595); tags the code dropped for breaking the
+  format, such as two table rows in one field, named at most 89. By kind, it held 68 to 71% of the
+  links whose evidence is a table row (number, arithmetic) and 23 to 51% of those whose evidence is
+  another sentence (significance 23%, causal 27%, scope and surrogate 51%).
 - **Given the true list, the same program did best**, 0.45 (P3 confirmed: 0.38 above walk,
   p < 0.0001).
 - **The instructions helped a little, and how much depends on how a catch is counted.** Guided
