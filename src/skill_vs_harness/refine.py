@@ -3,7 +3,9 @@
 At each stage the reviewer, with its current rules, reviews the stage's training pairs; the log of
 that review goes to the same model, which proposes one rule; a gate on the validation pairs keeps
 or drops it. The two arms differ only in what their gate counts. Calls are looked up by request,
-so the arms share every reply until their rules differ. Without --send nothing is sent.
+so the arms share every reply until their rules differ. The pilot also reviews its pairs a second
+time with no rules, to measure how often a pair's score changes when nothing does (Amendment 1).
+Without --send nothing is sent.
 
     python -m skill_vs_harness.refine pilot --dir results/part4-pilot --send --unload
     python -m skill_vs_harness.refine run --dir results/part4 --send --unload [--every]
@@ -22,7 +24,7 @@ from pathlib import Path
 
 from skill_vs_harness import prompts
 from skill_vs_harness.client import Log, Settings, http_completion, request_key, seed_for
-from skill_vs_harness.harness import COPIES, Harness, outcomes
+from skill_vs_harness.harness import COPIES, Harness, outcomes, parse
 from skill_vs_harness.reports import (
     KINDS,
     SETTING_NAMES,
@@ -36,7 +38,8 @@ from skill_vs_harness.scoring import Outcome, outcome
 from skill_vs_harness.settings_check import NEW
 
 SPLIT_SEED, PAIRS_SEED, PILOT_SEED = 20261213, 20261214, 20261215
-PER = {"training": 4, "validation": 6, "test": 6}  # pairs per setting and kind
+PER = {"training": 4, "validation": 12, "test": 6}  # pairs per setting and kind (Amendment 1)
+MOST = 4248  # calls the run makes at most: 2 arms x 6 stages x 210, and 4 x 432 on the test pairs
 GATES = {
     "D": lambda o: o.catch - o.alarm,
     "false alarm": lambda o: -o.alarm,
@@ -132,27 +135,48 @@ def rule_of(reply: str) -> str | None:
     return " ".join(words) if 0 < len(words) <= 40 else None
 
 
+def sent(harness: Harness, body: dict, fields: dict, read) -> dict:
+    """The log's record of this request, made now if it is missing and a completion is given;
+    `read` turns the reply into the record's parsed fields."""
+    key = request_key(body)
+    if key not in harness.log.records:
+        if harness.complete is None:
+            harness.missing.add(key)
+            raise MissingCallError
+        reply = harness.complete(body)
+        request = {k: v for k, v in body.items() if k != "messages"}
+        kept = {k: reply.get(k) for k in ("finish_reason", "usage", "elapsed_s")}
+        content = {"reply": reply["content"], **read(reply["content"])}
+        harness.log.add({"key": key, **fields, "request": request} | kept | content)
+    return harness.log.records[key]
+
+
 def proposal(harness: Harness, name: str, rules: list[str], log: str) -> str | None:
     """One rule from the log, with one retry if the reply holds none; logged like a review."""
     prompt = PROPOSE.format(rules=numbered(rules) or "None yet.", log=log)
     for attempt in (1, 2):
         body = harness.settings.body("open", prompt, seed_for(name, "propose", attempt, prompt))
-        key = request_key(body)
-        if key not in harness.log.records:
-            if harness.complete is None:
-                harness.missing.add(key)
-                raise MissingCallError
-            reply = harness.complete(body)
-            request = {k: v for k, v in body.items() if k != "messages"}
-            kept = {k: reply.get(k) for k in ("finish_reason", "usage", "elapsed_s")}
-            harness.log.add(
-                {"key": key, "op": "propose", "pair": name, "attempt": attempt, "request": request}
-                | kept
-                | {"reply": reply["content"], "rule": rule_of(reply["content"])}
-            )
-        if rule := harness.log.records[key]["rule"]:
+        fields = {"op": "propose", "pair": name, "attempt": attempt}
+        if rule := sent(harness, body, fields, lambda reply: {"rule": rule_of(reply)})["rule"]:
             return rule
     return None
+
+
+def again(harness: Harness, pairs: list) -> list[Outcome]:
+    """The pilot's second review with no rules: the same prompts, each call with a second seed,
+    the call's identity with the word "again" added."""
+    flags = {}
+    for pair in pairs:
+        for copy in COPIES:
+            report = getattr(pair, copy)
+            prompt, context = prompts.open_prompt(report.text), {"spans": list(report.spans)}
+            body = harness.settings.body(
+                "open", prompt, seed_for(pair.pair_id, "open", prompt, "again")
+            )
+            fields = {"op": "open", "pair": pair.pair_id, "copy": copy, "again": True}
+            record = sent(harness, body, fields, lambda reply, c=context: parse("open", reply, c))
+            flags[pair.pair_id, copy] = [frozenset(i["spans"]) for i in record["items"] if i["ok"]]
+    return [outcome(p, flags[p.pair_id, "sound"], flags[p.pair_id, "flawed"]) for p in pairs]
 
 
 def gates(before: list[Outcome], after: list[Outcome]) -> dict:
@@ -186,16 +210,20 @@ def arm(harness: Harness, gate: str, groups: dict) -> list[dict]:
 
 
 def pilot(harness: Harness, pairs: list) -> dict:
-    """With no rules, five proposals per kind, each from the log of 8 of the kind's 16 pairs."""
-    rules = {}
+    """With no rules, five proposals per kind, each from the log of 8 of the kind's 16 pairs; then
+    the 32 pairs again with second seeds, and the three gates read as if that were a candidate's."""
+    proposals, first = {}, {}
     for kind in ("number", "scope"):
         mine = [p for p in pairs if p.kind == kind]
-        results = reviewed(harness, [], mine)
+        first[kind] = results = reviewed(harness, [], mine)
         for j in range(5):
             chosen = sorted(random.Random(f"{PILOT_SEED}-{kind}-{j}").sample(range(len(mine)), 8))
             log = log_text([mine[i] for i in chosen], [results[i] for i in chosen])
-            rules[f"{kind}-{j}"] = proposal(harness, f"pilot-{kind}-{j}", [], log)
-    return rules
+            proposals[f"{kind}-{j}"] = proposal(harness, f"pilot-{kind}-{j}", [], log)
+    second = {kind: again(harness, [p for p in pairs if p.kind == kind]) for kind in first}
+    noise = {kind: gates(first[kind], second[kind]) for kind in first}
+    noise["all"] = gates([*first["number"], *first["scope"]], [*second["number"], *second["scope"]])
+    return {"proposals": proposals, "again": noise}
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -240,14 +268,18 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"{len(harness.missing)} calls the next step needs are missing; nothing was sent")
     made, seconds = len(harness.log.records) - before, time.monotonic() - start
     (args.dir / f"{args.command}.json").write_text(json.dumps(result, indent=1) + "\n")
-    print(f"{made} calls made in {seconds / 3600:.2f} hours -> {args.dir / args.command}.json")
+    each = seconds / max(made, 1)
+    print(f"{made} calls made in {seconds / 3600:.2f} hours, {each:.1f} s per call")
     if args.command == "pilot":
-        held = sum(rule is not None for rule in result.values())
+        held = sum(rule is not None for rule in result["proposals"].values())
         records = harness.log.records.values()
         first = sum(r.get("attempt") == 1 and bool(r["rule"]) for r in records if "rule" in r)
-        estimate = 3096 * seconds / max(made, 1) / 3600  # the run makes at most 3096 calls
         print(f"{held} of 10 proposals hold a rule, {first} at the first reply (go if 9 hold one)")
-        print(f"at this pace the run's 3096 calls at most take about {estimate:.1f} hours")
+        for group, decided in result["again"].items():  # pairs that rose and fell, and the decision
+            print(group, {g: (d["improve"], d["worsen"], d["accept"]) for g, d in decided.items()})
+        print(
+            f"at this pace the run's {MOST} calls at most take about {MOST * each / 3600:.1f} hours"
+        )
 
 
 if __name__ == "__main__":

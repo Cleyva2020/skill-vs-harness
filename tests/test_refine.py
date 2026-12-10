@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from skill_vs_harness import prompts, refine
-from skill_vs_harness.client import Log
+from skill_vs_harness.client import Log, seed_for
 from skill_vs_harness.harness import COPIES, Harness
 from skill_vs_harness.reports import KINDS, SETTINGS
 from skill_vs_harness.scoring import Outcome
@@ -40,13 +40,15 @@ def test_the_split_and_the_sizes_are_the_registered_ones():
         for name, wording in refine.NEW.items():
             patch.setitem(SETTINGS, name, wording)
         pairs = refine.make(refine.PAIRS_SEED, refine.PER)
-    assert len(pairs) == len({p.pair_id for p in pairs}) == 408
+    assert len(pairs) == len({p.pair_id for p in pairs}) == 552  # Amendment 1: 48 validation
     roles = Counter((p.pair_id.split("-")[0], p.kind) for p in pairs)
     assert roles == {
-        (r, k): n for k in KINDS for r, n in (("training", 8), ("validation", 24), ("test", 36))
+        (r, k): n for k in KINDS for r, n in (("training", 8), ("validation", 48), ("test", 36))
     }
     cells = Counter((p.setting, p.kind, p.side) for p in pairs)
     assert all(cells[s, k, "claim"] == cells[s, k, "evidence"] for s, k, _ in cells)
+    stage = 2 * 8 + 2 + 2 * 2 * 48  # training reviews, proposals, validation without and with
+    assert refine.MOST == 2 * len(KINDS) * stage + 4 * 2 * 6 * 36 == 4248
 
 
 def test_with_no_rules_the_reviewer_is_the_open_reviewer_byte_for_byte(groups, tmp_path):
@@ -177,6 +179,34 @@ def test_the_arms_share_every_reply_until_their_rules_differ(groups, tmp_path):
     assert by_alarms[1]["gates"]["false alarm"]["accept"] is True
     assert by_gate[-1]["rules"] == [] and by_alarms[-1]["rules"] == ["Stay silent."]
     assert len(harness.log.records) == follower.calls  # no request was ever sent twice
+
+
+def test_the_pilot_proposes_ten_rules_then_reviews_its_pairs_again_with_second_seeds(
+    groups, tmp_path
+):
+    pairs = refine.make(refine.PILOT_SEED, {"training": 8}, ("number", "scope"), "pilot-")
+    assert Counter(p.kind for p in pairs) == {"number": 16, "scope": 16}
+    quiet, loud = Simulated(pairs, finds="broken"), Simulated(pairs, finds="all")
+    second = {
+        seed_for(p.pair_id, "open", prompts.open_prompt(getattr(p, copy).text), "again")
+        for p in pairs
+        for copy in COPIES
+    }
+
+    def model(body):  # proposes a rule; under its second seed the reviewer flags every link
+        if "<log>" in body["messages"][0]["content"]:
+            return {"content": "<rule>Check the row.</rule>"}
+        return (loud if body["seed"] in second else quiet)(body)
+
+    harness = Harness(Log(tmp_path / "log.jsonl"), model)
+    result = refine.pilot(harness, pairs)
+    assert list(result["proposals"].values()) == ["Check the row."] * 10
+    records = list(harness.log.records.values())
+    assert len(records) == 64 + 10 + 64 and sum(bool(r.get("again")) for r in records) == 64
+    noise = result["again"]  # the second review adds a false alarm to every pair, catches stay
+    assert noise["all"]["false alarm"] == {"improve": 0, "worsen": 32, "p": 1.0, "accept": False}
+    assert noise["all"]["catch"]["improve"] == noise["all"]["catch"]["worsen"] == 0
+    assert noise["number"]["D"]["worsen"] == noise["scope"]["D"]["worsen"] == 16
 
 
 def test_the_registered_prompt_texts_are_the_code_s():
