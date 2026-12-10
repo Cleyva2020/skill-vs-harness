@@ -1,15 +1,18 @@
 """Calls to a Claude model are made exactly as part 3 of PREDICTIONS.md registers them."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 
 from skill_vs_harness.client import (
+    CALL_ENV,
     CallError,
     ClaudeSettings,
     Log,
     Settings,
+    call_env,
     cli_completion,
     request_body,
     settings_of,
@@ -58,6 +61,22 @@ def test_a_call_runs_the_registered_command_from_an_empty_folder(tool, folder, m
     assert {"PATH", "TERM"} <= set(seen["env"]) and "NOT_PASSED_ON" not in seen["env"]
     assert reply["usage"]["prompt_tokens"] == 595 and reply["usage"]["completion_tokens"] == 7
     assert reply["tool"] == {"version": "9.9.9 (stand-in)", "model": "claude-haiku-5-5"}
+
+
+@pytest.mark.parametrize("config", [None, "second-config-folder"])
+def test_a_call_s_environment_holds_only_the_names_in_call_env(tool, folder, monkeypatch, config):
+    monkeypatch.setenv("NOT_PASSED_ON", "1")
+    if config:
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", config)
+    else:
+        monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    env = call_env()
+    assert CALL_ENV == ("HOME", "USER", "LOGNAME", "CLAUDE_CONFIG_DIR")
+    assert set(env) == {k for k in CALL_ENV if k in os.environ} | {"PATH", "TERM"}
+    assert env.get("CLAUDE_CONFIG_DIR") == config
+    assert env["PATH"] == "/usr/bin:/bin" and env["TERM"] == "dumb"
+    seen = json.loads(cli_completion(tool, folder)(request_body(HAIKU, "judge", "p", 7))["content"])
+    assert ("CLAUDE_CONFIG_DIR" in seen["env"]) == bool(config)
 
 
 @pytest.mark.parametrize("prompt", ["ERROR in the reply", "OTHER model answers", "-a dash"])

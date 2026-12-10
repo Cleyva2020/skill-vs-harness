@@ -93,16 +93,24 @@ class CallError(RuntimeError):
     """A call came back with an error: the run stops at once, and nothing is logged for it."""
 
 
-CALL_ENV = ("HOME", "USER", "LOGNAME")  # the tool finds the signed-in account through these
+# Passed on to the tool when set: it finds its sign-in through these. CLAUDE_CONFIG_DIR names a
+# config folder other than the default one.
+CALL_ENV = ("HOME", "USER", "LOGNAME", "CLAUDE_CONFIG_DIR")
 TOKENS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+
+
+def call_env() -> dict[str, str]:
+    """The whole environment of a call: the names in CALL_ENV that are set, and a fixed PATH and
+    TERM."""
+    passed = {k: os.environ[k] for k in CALL_ENV if k in os.environ}
+    return passed | {"PATH": "/usr/bin:/bin", "TERM": "dumb"}
 
 
 def cli_completion(tool: str, folder: Path, timeout: float = 900) -> Completion:
     """One call through Claude's command-line tool at `tool`: one fresh conversation with no
     tools, no MCP servers, no settings and no saved session, run from the empty `folder` with only
     the environment the sign-in needs. Any error raises CallError; nothing is retried."""
-    env = {k: os.environ[k] for k in CALL_ENV if k in os.environ}
-    env |= {"PATH": "/usr/bin:/bin", "TERM": "dumb"}
+    env = call_env()
     version = subprocess.run(
         [tool, "--version"], env=env, capture_output=True, text=True, check=True
     ).stdout.strip()

@@ -927,3 +927,20 @@ call's identity with the word `again` added), 64 more calls. Reported with no ve
 the 32 pairs change score between the two reviews, for each gate's score and by kind, and what
 each of the three gates would decide if the second review were a candidate's. These calls enter
 the pilot's timing.
+
+## Note on Fable's main run (part 3), added during it
+
+Committed on 2026-12-10 after 123 calls of the main run of claude-fable-5-2, and before any further
+request.
+
+The run stopped at 14:02:51, at its 124th call, when the command-line tool answered "Not logged
+in": the tool's default sign-in had changed. It was not a usage limit. Nothing was logged for that
+call, and the 123 calls in the log stand.
+
+Calls 1 to 123 used the tool's default sign-in. The rest use a second config folder, signed in to
+the same account, which the variable `CLAUDE_CONFIG_DIR` names. The client now passes that variable
+on to the tool when it is set (`CALL_ENV` in `src/skill_vs_harness/client.py`), besides `HOME`,
+`USER`, `LOGNAME`, `PATH` and `TERM`. Its value, a folder outside the repository, is given when the
+run resumes and is not kept here. The requests are identical: the model, the prompts, the flags and
+the seeds are the same, a request body holds no environment, and no call already in the log is made
+again.
