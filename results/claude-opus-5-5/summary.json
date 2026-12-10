@@ -1,0 +1,848 @@
+{
+ "approvals": {
+  "findings": {
+   "guided": {
+    "ending_on_approval": 11,
+    "findings": 111
+   },
+   "open": {
+    "ending_on_approval": 2,
+    "findings": 416
+   }
+  }
+ },
+ "arms": {
+  "guided": {
+   "alarm": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "alarms": 0,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 1.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     0.9270833333333334,
+     1.0
+    ],
+    "mean": 0.96875
+   },
+   "d_prime": 5.1305585945370495,
+   "difference": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "false_flags": {
+    "ci": [
+     0.0,
+     0.09375
+    ],
+    "mean": 0.041666666666666664
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 1926.0052083333333,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 1.0,
+    "farm": 1.0,
+    "school": 1.0,
+    "software": 1.0
+   }
+  },
+  "open": {
+   "alarm": {
+    "ci": [
+     0.3958333333333333,
+     0.59375
+    ],
+    "mean": 0.4895833333333333
+   },
+   "alarms": 47,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 13,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 8,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 12,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 2,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 9,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 3,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 18,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 29,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 1.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     0.15625,
+     0.3229166666666667
+    ],
+    "mean": 0.23958333333333334
+   },
+   "d_prime": 2.5911237026411866,
+   "difference": {
+    "ci": [
+     0.40625,
+     0.6041666666666666
+    ],
+    "mean": 0.5104166666666666
+   },
+   "false_flags": {
+    "ci": [
+     1.25,
+     1.7395833333333333
+    ],
+    "mean": 1.4895833333333333
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 9,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 4,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 7,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 1,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 2,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 3,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 1800.7916666666667,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 0.5138888888888888,
+    "farm": 0.5,
+    "school": 0.5138888888888888,
+    "software": 0.5138888888888888
+   }
+  },
+  "walk": {
+   "alarm": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "alarms": 0,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 7.036458333333333,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     0.96875,
+     1.0
+    ],
+    "mean": 0.9895833333333334
+   },
+   "d_prime": 5.1305585945370495,
+   "difference": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "false_flags": {
+    "ci": [
+     0.0,
+     0.03125
+    ],
+    "mean": 0.010416666666666666
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 8061.583333333333,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 1.0,
+    "farm": 1.0,
+    "school": 1.0,
+    "software": 1.0
+   }
+  },
+  "walk-map": {
+   "alarm": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "alarms": 0,
+   "by_kind": {
+    "arithmetic": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "causal": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "number": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "scope": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "significance": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    },
+    "surrogate": {
+     "alarms": 0,
+     "catches": 16,
+     "n": 16
+    }
+   },
+   "by_side": {
+    "claim": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    },
+    "evidence": {
+     "alarms": 0,
+     "catches": 48,
+     "n": 48
+    }
+   },
+   "calls": 6.0,
+   "catch": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "catches": 96,
+   "clean": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "d_prime": 5.1305585945370495,
+   "difference": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "mean": 1.0
+   },
+   "false_flags": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0
+   },
+   "n": 96,
+   "sound_forms": {
+    "all three": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 24
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 24
+     }
+    },
+    "causal": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "scope": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    },
+    "surrogate": {
+     "strong on strong": {
+      "alarms": 0,
+      "n": 8
+     },
+     "weak on weak": {
+      "alarms": 0,
+      "n": 8
+     }
+    }
+   },
+   "tokens": 6393.484375,
+   "unparsed": 0,
+   "without_setting": {
+    "clinic": 1.0,
+    "farm": 1.0,
+    "school": 1.0,
+    "software": 1.0
+   }
+  }
+ },
+ "broken_mapped": {
+  "by_kind": {
+   "arithmetic": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "causal": {
+    "flawed only": 0,
+    "sound only": 1
+   },
+   "number": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "scope": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "significance": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "surrogate": {
+    "flawed only": 0,
+    "sound only": 0
+   }
+  },
+  "flawed": 95,
+  "flawed only": 0,
+  "intact": {
+   "flawed only": 1,
+   "sound only": 2
+  },
+  "p": 1.0,
+  "sound": 96,
+  "sound only": 1
+ },
+ "calls": {
+  "guided": {
+   "calls": 192,
+   "cut_off": 0,
+   "max_prompt_tokens": 1826,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  },
+  "judge": {
+   "calls": 683,
+   "cut_off": 0,
+   "max_prompt_tokens": 1050,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  },
+  "map": {
+   "calls": 192,
+   "cut_off": 0,
+   "max_prompt_tokens": 1519,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  },
+  "open": {
+   "calls": 192,
+   "cut_off": 0,
+   "max_prompt_tokens": 2850,
+   "rejected": {},
+   "unknown": {},
+   "unparsed": 0
+  }
+ },
+ "claims": {
+  "L1": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "coverage": 0.9965277777777778,
+   "grouped_p": 1.0,
+   "mean": 0.0,
+   "n": 96,
+   "open_sum": 49,
+   "p": 1.0,
+   "second": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "verdict": "Confirmed"
+   },
+   "sum": 0,
+   "verdict": "Confirmed"
+  },
+  "L2": {
+   "ci": [
+    0.3958333333333333,
+    0.59375
+   ],
+   "coverage": 0.9965277777777778,
+   "edited_span": {
+    "ci": [
+     0.19791666666666666,
+     0.375
+    ],
+    "counts": {
+     "guided": {
+      "alarms": 0,
+      "catches": 96
+     },
+     "open": {
+      "alarms": 27,
+      "catches": 96
+     }
+    },
+    "mean": 0.28125,
+    "n": 96,
+    "p": 1.4901161193847656e-08,
+    "sum": 27
+   },
+   "grouped_p": 4.547473508864641e-13,
+   "mean": 0.4895833333333333,
+   "n": 96,
+   "open_sum": 49,
+   "p": 1.4210854715202004e-14,
+   "second": {
+    "ci": [
+     0.3958333333333333,
+     0.59375
+    ],
+    "mean": 0.4895833333333333,
+    "p": 1.4210854715202004e-14,
+    "verdict": "Confirmed"
+   },
+   "sum": 47,
+   "verdict": "Confirmed"
+  },
+  "L3": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "coverage": 0.9965277777777778,
+   "edited_span": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "counts": {
+     "guided": {
+      "alarms": 0,
+      "catches": 96
+     },
+     "walk": {
+      "alarms": 0,
+      "catches": 96
+     }
+    },
+    "mean": 0.0,
+    "n": 96,
+    "p": 1.0,
+    "sum": 0
+   },
+   "grouped_p": 1.0,
+   "mean": 0.0,
+   "n": 96,
+   "open_sum": 49,
+   "p": 1.0,
+   "second": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "p": 1.0,
+    "verdict": "Confirmed"
+   },
+   "sum": 0,
+   "verdict": "Confirmed"
+  },
+  "L4": {
+   "ci": [
+    0.0,
+    0.03125
+   ],
+   "coverage": 0.9965277777777778,
+   "grouped_p": 1.0,
+   "mean": 0.010416666666666666,
+   "n": 96,
+   "open_sum": 49,
+   "p": 1.0,
+   "second": {
+    "ci": [
+     0.0,
+     0.03125
+    ],
+    "mean": 0.010416666666666666,
+    "p": 1.0,
+    "verdict": "Inconclusive"
+   },
+   "sum": 1,
+   "verdict": "Inconclusive"
+  }
+ },
+ "complete": 96,
+ "contrasts": {
+  "guided - open": {
+   "ci": [
+    0.3958333333333333,
+    0.59375
+   ],
+   "counts": {
+    "-1": 0,
+    "-2": 0,
+    "0": 49,
+    "1": 47,
+    "2": 0
+   },
+   "mean": 0.4895833333333333,
+   "n": 96,
+   "p": 1.4210854715202004e-14
+  },
+  "walk - guided": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "-1": 0,
+    "-2": 0,
+    "0": 96,
+    "1": 0,
+    "2": 0
+   },
+   "mean": 0.0,
+   "n": 96,
+   "p": 1.0
+  },
+  "walk-map - walk": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "-1": 0,
+    "-2": 0,
+    "0": 96,
+    "1": 0,
+    "2": 0
+   },
+   "mean": 0.0,
+   "n": 96,
+   "p": 1.0
+  }
+ },
+ "map_coverage": {
+  "broken_in_flawed": 95,
+  "broken_lost": {
+   "never": 1
+  },
+  "by_kind": {
+   "arithmetic": 192,
+   "causal": 191,
+   "number": 192,
+   "scope": 192,
+   "significance": 192,
+   "surrogate": 189
+  },
+  "empty_maps": 0,
+  "extra_per_report": 0.057291666666666664,
+  "lost": {
+   "never": 4
+  },
+  "maps": 192,
+  "share": 0.9965277777777778
+ },
+ "pairs": 96,
+ "quote_rule": {
+  "walk": {
+   "alarms": 0,
+   "catches": 96
+  },
+  "walk-map": {
+   "alarms": 0,
+   "catches": 96
+  }
+ }
+}
