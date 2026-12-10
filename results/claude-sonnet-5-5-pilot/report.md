@@ -74,11 +74,13 @@ The judge, shown the planted link alone (walk-map), rejects no sound link here.
 
 ## Calls in the log
 
-| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Most prompt tokens in one call |
 |---|---|---|---|---|---|
 | open | 24 | 0 | 0 | none | 1486 |
 | guided | 24 | 0 | 0 | none | 1828 |
 | map | 24 | 0 | 0 | none | 1521 |
 | judge | 85 | 0 | 0 | none | 1035 |
+
+For a Claude model, a call's prompt tokens add the command-line tool's input, cache-creation and cache-read counts, its own text included; a call in which the tool made more than one request counts the prompts of all of them.
 
 Computed after the results: no "not supported" verdict was dropped for lacking exact quotes of both spans, so no count here depends on that rule.

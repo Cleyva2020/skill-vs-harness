@@ -157,5 +157,9 @@
  },
  "complete": 12,
  "contrasts": {},
- "pairs": 12
+ "pairs": 12,
+ "prompts": {
+  "outliers": [],
+  "tool": false
+ }
 }

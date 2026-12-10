@@ -74,11 +74,13 @@ The judge, shown the planted link alone (walk-map), rejects the sound link in th
 
 ## Calls in the log
 
-| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Most prompt tokens in one call |
 |---|---|---|---|---|---|
 | open | 24 | 0 | 0 | none | 1510 |
 | guided | 24 | 0 | 0 | none | 1852 |
 | map | 24 | 0 | 0 | same-span 3 | 1545 |
 | judge | 94 | 0 | 0 | no-quote 1 | 1076 |
+
+For a Claude model, a call's prompt tokens add the command-line tool's input, cache-creation and cache-read counts, its own text included; a call in which the tool made more than one request counts the prompts of all of them.
 
 Computed after the results: a "not supported" verdict counts only if it quotes both spans exactly, and the judge's drops for no-quote and quote-not-found above, 1 in all, are such verdicts. Counted without that rule, walk would catch 9 with 4 false alarms (8 and 4 as registered) and walk-map would catch 12 with 1 false alarm (11 and 1 as registered).

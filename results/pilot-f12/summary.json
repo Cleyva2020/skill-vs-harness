@@ -713,6 +713,10 @@
   "share": 0.4
  },
  "pairs": 12,
+ "prompts": {
+  "outliers": [],
+  "tool": false
+ },
  "quote_rule": {
   "walk": {
    "alarms": 5,

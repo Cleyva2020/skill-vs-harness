@@ -74,7 +74,7 @@ The judge, shown the planted link alone (walk-map), rejects no sound link here.
 
 ## Calls in the log
 
-| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Most prompt tokens in one call |
 |---|---|---|---|---|---|
 | open | 24 | 0 | 0 | none | 686 |
 | guided | 12 | 0 | 0 | none | 945 |

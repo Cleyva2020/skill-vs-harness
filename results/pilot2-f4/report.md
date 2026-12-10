@@ -47,6 +47,6 @@ In the three design kinds the sound copy shows the planted link either as a weak
 
 ## Calls in the log
 
-| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Longest prompt |
+| Operator | Calls | Unparsed | Cut off at the token limit | Dropped by code | Most prompt tokens in one call |
 |---|---|---|---|---|---|
 | open | 24 | 0 | 0 | none | 566 |

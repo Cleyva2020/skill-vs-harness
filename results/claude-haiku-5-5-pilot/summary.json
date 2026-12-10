@@ -705,6 +705,10 @@
   "share": 0.9375
  },
  "pairs": 12,
+ "prompts": {
+  "outliers": [],
+  "tool": true
+ },
  "quote_rule": {
   "walk": {
    "alarms": 4,
