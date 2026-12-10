@@ -7,6 +7,8 @@ from skill_vs_harness.harness import ARMS, COPIES, Harness
 from skill_vs_harness.report import (
     GROUPINGS,
     analyse,
+    broken_mapped,
+    claim_verdict,
     edited_drops,
     edited_only,
     ends_on_approval,
@@ -298,3 +300,77 @@ def test_findings_that_end_on_an_approval_are_left_out_of_the_flags():
             return [{"items": items}]
 
     assert unapproved(Findings(), "guided", PAIRS[0], "sound") == [frozenset({"S2"})]
+
+
+def test_the_rules_for_the_claude_models():
+    def c(total, n=96, low=-1.0, high=1.0, p=1.0, coverage=0.9, open_sum=0):
+        return {"sum": total, "n": n, "ci": (low, high), "p": p, "coverage": coverage,
+                "open_sum": open_sum}  # fmt: skip
+
+    assert claim_verdict("L1", c(10, high=0.3)) == "Confirmed"
+    assert claim_verdict("L1", c(10, high=0.4)) == "Inconclusive"
+    assert claim_verdict("L1", c(10, high=0.3, coverage=0.7)) == "Inconclusive"
+    assert claim_verdict("L1", c(10, high=0.3, coverage=0.5)) == "Refuted"
+    assert claim_verdict("L1", c(36, high=0.3)) == "Refuted"  # 36/96 = 0.375
+    assert claim_verdict("L2", c(10, p=0.01)) == "Confirmed"
+    assert claim_verdict("L2", c(10, p=0.2)) == "Inconclusive"
+    assert claim_verdict("L2", c(0, p=1.0)) == "Refuted"
+    assert claim_verdict("L2", c(10, p=0.01, open_sum=87)) == "Untestable (ceiling)"  # 0.906
+    assert claim_verdict("L2", c(10, p=0.01, open_sum=86)) == "Confirmed"  # 0.896
+    assert claim_verdict("L3", c(-5, low=-0.2)) == "Confirmed"
+    assert claim_verdict("L3", c(-5, low=-0.3)) == "Inconclusive"
+    assert claim_verdict("L3", c(-15, low=-0.2)) == "Inconclusive"  # mean below -0.10
+    assert claim_verdict("L3", c(-25, low=-0.4)) == "Inconclusive"  # -0.2604 is above -0.27
+    assert claim_verdict("L3", c(-26, low=-0.4)) == "Refuted"  # the small model's -0.2708
+    assert claim_verdict("L4", c(5, p=0.01)) == "Confirmed"
+    assert claim_verdict("L4", c(5, p=0.2)) == "Inconclusive"
+    assert claim_verdict("L4", c(0)) == "Refuted"
+
+
+def test_l4_compares_the_broken_link_in_the_two_copies_maps():
+    pair = PAIRS[0]
+
+    class Maps:  # walk's map of each copy holds the links given for it
+        def __init__(self, sound, flawed):
+            self.maps = {"sound": sound, "flawed": flawed}
+
+        def records(self, arm, pair, copy):
+            items = [
+                {"claim": k.claim, "evidence": k.evidence, "ok": True} for k in self.maps[copy]
+            ]
+            return [{"items": items}]
+
+    intact = [k for k in pair.links if k != pair.broken]
+    values, counts = broken_mapped(Maps(pair.links, intact), [pair])
+    assert values == [1] and (counts["sound only"], counts["flawed only"]) == (1, 0)
+    assert counts["by_kind"][pair.kind] == {"sound only": 1, "flawed only": 0}
+    assert counts["intact"] == {"sound only": 0, "flawed only": 0}
+    values, counts = broken_mapped(Maps(intact[:3], pair.links), [pair])
+    assert values == [-1] and counts["intact"] == {"sound only": 0, "flawed only": 2}
+    assert broken_mapped(Maps(pair.links, pair.links), [pair])[0] == [0]
+
+
+def test_the_claude_predictions_are_decided_on_a_claude_main_run_only(tmp_path):
+    summary = write_run(tmp_path, Simulated(PAIRS), name="claude-haiku-5-5")
+    claims = summary["claims"]
+    verdicts = {name: c["verdict"] for name, c in claims.items()}
+    # every link mapped in both copies, exact judges, open and guided find every broken link
+    assert verdicts == {
+        "L1": "Confirmed",
+        "L2": "Untestable (ceiling)",
+        "L3": "Confirmed",
+        "L4": "Refuted",
+    }
+    assert {name: c["second"]["verdict"] for name, c in claims.items()} == verdicts
+    assert all(0 <= c["grouped_p"] <= 1 for c in claims.values())
+    report = (tmp_path / "claude-haiku-5-5" / "report.md").read_text()
+    assert "## Predictions for the Claude models" in report
+    assert "| L4. A broken link is harder to map than the same link when sound |" in report
+    assert "(L4's comparison, computed after the results)" not in report
+    assert "Walk's map holds the broken link in the sound copy in 24 of 24 pairs" in report
+    main_run = write_run(tmp_path, Simulated(PAIRS), name="main")
+    assert "claims" not in main_run
+    assert (
+        "(L4's comparison, computed after the results)"
+        in (tmp_path / "main" / "report.md").read_text()
+    )

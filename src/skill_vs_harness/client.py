@@ -93,7 +93,7 @@ class CallError(RuntimeError):
     """A call came back with an error: the run stops at once, and nothing is logged for it."""
 
 
-CALL_ENV = ("HOME", "USER", "LOGNAME")  # the tool finds the owner's sign-in through these
+CALL_ENV = ("HOME", "USER", "LOGNAME")  # the tool finds the signed-in account through these
 TOKENS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 
 

@@ -389,6 +389,43 @@
    }
   }
  },
+ "broken_mapped": {
+  "by_kind": {
+   "arithmetic": {
+    "flawed only": 0,
+    "sound only": 1
+   },
+   "causal": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "number": {
+    "flawed only": 0,
+    "sound only": 1
+   },
+   "scope": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "significance": {
+    "flawed only": 0,
+    "sound only": 0
+   },
+   "surrogate": {
+    "flawed only": 0,
+    "sound only": 0
+   }
+  },
+  "flawed": 2,
+  "flawed only": 0,
+  "intact": {
+   "flawed only": 3,
+   "sound only": 1
+  },
+  "p": 0.5,
+  "sound": 4,
+  "sound only": 2
+ },
  "calls": {
   "guided": {
    "calls": 12,

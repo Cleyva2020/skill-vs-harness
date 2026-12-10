@@ -29,6 +29,8 @@ Findings that end on an approval, by the rule of the note on a second reading in
 
 Map coverage (walk): the model's own map contains 0.42 of the planted links, with 1.2 extra links per report. Computed after the results: the map of the flawed copy holds the broken link in 5 of 12 pairs, and 3 of 24 maps kept no link. Of the 83 planted links the maps lack, 4 were named by their IDs in a tag the code dropped, at most 7 more by a tag with a sentence where an ID belonged, and 72 were never named; of the 7 flawed copies whose map lacks the broken link, the same counts are 0, 0 and 7.
 
+Walk's map holds the broken link in the sound copy in 5 of 12 pairs and in the flawed copy in 5 (L4's comparison, computed after the results): in the sound copy's map only in 2 pairs and in the flawed copy's only in 2 (exact sign test p 1.0000). Of the 60 intact links, 6 are in the sound copy's map only and 5 in the flawed copy's only. By kind of the broken link, sound copy's only / flawed copy's only: number 0/2, arithmetic 0/0, significance 1/0, causal 0/0, scope 1/0, surrogate 0/0.
+
 ## By kind of link and by edited side (descriptive, not registered)
 
 Catches / false alarms, out of the number of pairs in each heading.

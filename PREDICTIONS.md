@@ -596,3 +596,34 @@ they discuss, nine of them after withdrawing an objection (main-030 ends "So no 
 here."). Open's 4 include main-073's catch of S17, which ends by approving S18, so the rule drops
 that real catch. Read this way, the small model's four verdicts do not change (the last column
 of the verdict table in `results/main/report.md`).
+
+## Note adding L4, written after the Haiku pilot
+
+Added on 2026-12-10, after the Haiku pilot and before any main-run request to a Claude model.
+Nothing above changes. L4 is decided on each Claude model's main run, as L1 to L3 are.
+
+**L4. A broken link is harder to map than the same link when sound.** For each pair, take the
+planted link that the flawed copy breaks. Is it in walk's map of the sound copy, and is it in
+walk's map of the flawed copy (strict parsing, as scored)? Confirmed if it is in the sound copy's
+map only in more pairs than in the flawed copy's map only, with a two-sided exact sign test p
+under 0.05. Refuted if the flawed-only pairs are as many or more. Inconclusive otherwise.
+Control, with no verdict: the same comparison for the five links left intact in each pair. If it
+holds, the step that decides where to look is itself misled by the flaw, which can keep walk
+below walk-map even when coverage is high (L1). Expected: Confirmed for Haiku and Sonnet; for the
+two largest, too few such pairs to decide.
+
+L4 was written from these counts, which the repository's code gives (each run's report now
+carries them, computed after its results):
+
+- Small model, main run: the broken link is in the sound copy's map in 49 of 96 pairs and in the
+  flawed copy's in 37; in the sound copy's only in 24, in the flawed copy's only in 12, p =
+  0.065. Of the 480 intact links, 75 are in the sound copy's map only and 76 in the flawed
+  copy's only. By kind, sound only and flawed only: scope 9 and 0, causal 3 and 0, arithmetic 1
+  and 4, number 4 and 1, significance 4 and 4, surrogate 3 and 3.
+- Haiku pilot: 11 and 8 of 12; sound only 3, flawed only 0 (p = 0.25); of the 60 intact links,
+  1 and 3.
+
+**One more column beside each Claude verdict, as a description with no verdict:** p with each
+group of pairs that show the same flaw word for word counted once. In each setting the pairs of
+one design kind (causal, scope, surrogate) form one unit, as in the main report's second look,
+and every other pair is a unit of its own.

@@ -68,6 +68,17 @@ OBJECTION = re.compile(
 )
 CONTRASTS = (("guided", "open"), ("walk", "guided"), ("walk-map", "walk"))
 REGISTERED_RUN = "main"  # the registered predictions are decided on this run only
+CLAUDE_RUNS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2")
+CLAIMS = {  # part 3's predictions and L4 (its note): name: (expectation, reviewer a, reviewer b)
+    "L1": ("A larger model builds the map", "walk-map", "walk"),
+    "L2": ("The guide still helps, and it helps through false alarms", "guided", "open"),
+    "L3": (
+        "Once the model builds the map, the program is no worse than the guide",
+        "walk",
+        "guided",
+    ),
+    "L4": ("A broken link is harder to map than the same link when sound", None, None),
+}
 RULE_CHANGE = "main-052"  # the first main pair finished after the unloading rule changed
 STOPS = (
     "The main run was stopped twice by its guards: at 04:47, when the machine's free memory fell "
@@ -340,6 +351,89 @@ def approvals(harness: Harness, done: dict, pairs: list) -> tuple[dict, dict]:
     return counts, again
 
 
+def held(harness: Harness, pair) -> dict:
+    """For each planted link, whether walk's map of each copy holds it, read strictly as scored."""
+    maps = {}
+    for copy in COPIES:
+        items = harness.records("walk", pair, copy)[0]["items"]
+        maps[copy] = {(i["claim"], i["evidence"]) for i in items if i["ok"]}
+    return {
+        link: {c: (link.claim, link.evidence) in maps[c] for c in COPIES} for link in pair.links
+    }
+
+
+def broken_mapped(harness: Harness, pairs: list) -> tuple[list[int], dict]:
+    """L4's comparison: per pair +1 if walk's map holds the broken link in the sound copy only, -1
+    if in the flawed copy only, else 0; the counts, by kind of the broken link too, and the same
+    counts for the five intact links of each pair (the control)."""
+    values, counts, intact = [], Counter(), Counter()
+    by_kind = {kind: Counter() for kind in KINDS}
+    for pair in pairs:
+        for link, h in held(harness, pair).items():
+            only = {(True, False): "sound only", (False, True): "flawed only"}.get(
+                (h["sound"], h["flawed"])
+            )
+            if link != pair.broken:
+                intact.update([only] if only else [])
+                continue
+            counts.update(c for c in COPIES if h[c])
+            values.append((only == "sound only") - (only == "flawed only"))
+            if only:
+                counts[only] += 1
+                by_kind[pair.kind][only] += 1
+    sides = ("sound only", "flawed only")
+    return values, {
+        **{key: counts[key] for key in (*COPIES, *sides)},
+        "p": sign_flip_p(values),
+        "intact": {side: intact[side] for side in sides},
+        "by_kind": {kind: {side: c[side] for side in sides} for kind, c in by_kind.items()},
+    }
+
+
+def claim_verdict(name: str, c: dict) -> str:
+    """The rules of part 3 of PREDICTIONS.md, and of the note that adds L4. Means are compared
+    through integer sums. L1 needs the map coverage; L2 needs open's own difference."""
+    total, n = c["sum"], c["n"]
+    if name == "L1":  # walk-map - walk against the small model's 0.375
+        if c["coverage"] < 0.60 or 8 * total >= 3 * n:
+            return "Refuted"
+        return "Confirmed" if c["coverage"] >= 0.80 and c["ci"][1] < 0.375 else "Inconclusive"
+    if name == "L2" and 10 * c["open_sum"] >= 9 * n:  # open's difference at 0.90 or more
+        return "Untestable (ceiling)"
+    if name == "L3":  # walk - guided against the small model's -0.27
+        if 100 * total <= -27 * n:
+            return "Refuted"
+        return "Confirmed" if 10 * total >= -n and c["ci"][0] > -0.27 else "Inconclusive"
+    if total <= 0:  # L2, and L4 (sound-only pairs minus flawed-only pairs)
+        return "Refuted"
+    return "Confirmed" if c["p"] < 0.05 else "Inconclusive"
+
+
+def decide_claims(done: dict, again: dict, pairs: list, mapped: list[int], cover: float) -> dict:
+    """L1 to L4 on a Claude model's main run: each verdict; the verdict when findings that end on
+    an approval are not flags (`again`, which changes only open and guided); and, as a
+    description, p with each group of pairs that show the same flaw word for word as one unit."""
+    claims = {}
+    for name, (_, a, b) in CLAIMS.items():
+        readings = []
+        for d in (done, again):
+            if name == "L4":
+                values = mapped
+            else:
+                values = [x.difference - y.difference for x, y in zip(d[a], d[b], strict=True)]
+            open_sum = sum(o.difference for o in d["open"])
+            c = {**stats(values), "coverage": cover, "open_sum": open_sum}
+            readings.append({**c, "verdict": claim_verdict(name, c), "values": values})
+        first, second = readings
+        units = grouped(pairs, first.pop("values"), GROUPINGS["setting and kind"])
+        claims[name] = {
+            **first,
+            "grouped_p": sign_flip_p(units),
+            "second": {k: second[k] for k in ("mean", "ci", "p", "verdict")},
+        }
+    return claims
+
+
 def verdict(name: str, c: dict) -> str:
     """The rules registered in part 2 of PREDICTIONS.md. P1: Refuted if p < 0.05, Confirmed if
     the mean is within 0.10 of zero. P2 and P3: Refuted if the mean is at or below 0, Confirmed
@@ -401,12 +495,17 @@ def by_rule(done: dict, keep: list[int], cut: int) -> dict:
 
 
 def analyse(
-    pairs: list, log: Log, registered: bool = False, rule_change: str | None = None
+    pairs: list,
+    log: Log,
+    registered: bool = False,
+    rule_change: str | None = None,
+    claude: bool = False,
 ) -> dict:
     """A reviewer counts once it has every call for at least one pair; the tables then use only
     the pairs on which every counted reviewer has every call. With `registered`, and all four
     reviewers present, the four predictions are decided too. With `rule_change`, the pair from
-    which on the unloading rule was different, each difference is also shown on both sides."""
+    which on the unloading rule was different, each difference is also shown on both sides. With
+    `claude`, a Claude model's main run with all four reviewers, L1 to L4 are decided."""
     harness = Harness(log, settings=settings_of(log))  # no completion: it only reads the log
     per_arm = {arm: outcomes(harness, arm, pairs) for arm in ARMS}
     arms = [a for a in ARMS if any(o is not None for o in per_arm[a])]
@@ -434,9 +533,13 @@ def analyse(
             summary["contrasts"][f"{a} - {b}"] = contrast(done[a], done[b])
     if "walk" in arms:
         summary["map_coverage"] = coverage(harness, kept)
+        mapped, summary["broken_mapped"] = broken_mapped(harness, kept)
     counts, unapproved_done = approvals(harness, done, kept)
     if counts:
         summary["approvals"] = {"findings": counts}
+    if claude and arms == list(ARMS):
+        cover = summary["map_coverage"]["share"]
+        summary["claims"] = decide_claims(done, unapproved_done, kept, mapped, cover)
     if registered and arms == list(ARMS):
         summary["verdicts"], summary["edited_span"] = {}, {}
         edited = {arm: edited_only(harness, arm, kept) for arm in arms}
@@ -588,6 +691,73 @@ def second_reading(summary: dict) -> str:
         "\nThe last column, computed after the results, reads open's and guided's findings by the "
         "rule that PREDICTIONS.md registers for the Claude models (the note on a second reading): "
         f"a finding whose text ends on an approval is not a flag. Read so, {arms}.\n"
+    )
+
+
+def l4_line(summary: dict) -> str:
+    """L4's comparison, on every run with walk; computed after the results except on the runs
+    that decide L4."""
+    b, n = summary.get("broken_mapped"), summary["complete"]
+    if not b:
+        return ""
+    label = "" if "claims" in summary else " (L4's comparison, computed after the results)"
+    kinds = ", ".join(f"{k} {v['sound only']}/{v['flawed only']}" for k, v in b["by_kind"].items())
+    return (
+        f"\n\nWalk's map holds the broken link in the sound copy in {b['sound']} of {n} pairs and "
+        f"in the flawed copy in {b['flawed']}{label}: in the sound copy's map only in "
+        f"{b['sound only']} pairs and in the flawed copy's only in {b['flawed only']} (exact sign "
+        f"test p {pvalue(b['p'])}). Of the {5 * n} intact links, {b['intact']['sound only']} are "
+        f"in the sound copy's map only and {b['intact']['flawed only']} in the flawed copy's only. "
+        f"By kind of the broken link, sound copy's only / flawed copy's only: {kinds}."
+    )
+
+
+CLAIMS_INTRO = (
+    "Decided by the rules registered in part 3 of PREDICTIONS.md and, for L4, in the note that "
+    "adds it. The sixth column reads open's and guided's findings by the note on a second reading; "
+    "L1 and L4 rest on walk and walk-map alone, so it cannot change them. The last column is a "
+    "description with no verdict: p when, in each setting, the pairs of one design kind (causal, "
+    "scope, surrogate), which show the same flaw word for word, count as one unit."
+)
+CLAIMS_HEADER = (
+    "Prediction | Compared, per pair | Mean | Exact sign-flip p | Verdict | "
+    f"{SECOND_READING} | p, one unit per setting and kind"
+)
+
+
+def claims_text(summary: dict) -> str:
+    """L1 to L4 on a Claude model's main run, and the change beside L2."""
+    claims = summary.get("claims")
+    if not claims:
+        return ""
+    compared = {
+        "L1": f"walk-map - walk, difference; map coverage {summary['map_coverage']['share']:.2f}",
+        "L2": "guided - open, difference",
+        "L3": "walk - guided, difference",
+        "L4": "broken link in the sound copy's map only (+1) or in the flawed copy's only (-1)",
+    }
+    rows = [
+        f"{name}. {CLAIMS[name][0]} | {compared[name]} | {interval(c)} | {pvalue(c['p'])} | "
+        f"{c['verdict']} | {reading(c['second'])} | {pvalue(c['grouped_p'])}"
+        for name, c in claims.items()
+    ]
+    guided, open_ = summary["arms"]["guided"], summary["arms"]["open"]
+    change = [
+        f"{label} | "
+        + " | ".join(
+            f"{v:+d}"
+            for v in [
+                guided[field] - open_[field],
+                *(guided["by_kind"][k][field] - open_["by_kind"][k][field] for k in KINDS),
+            ]
+        )
+        for label, field in (("catches", "catches"), ("false alarms", "alarms"))
+    ]
+    beside = md("Guided minus open | all | " + " | ".join(KINDS), change)
+    return (
+        f"\n## Predictions for the Claude models\n\n{CLAIMS_INTRO}\n\n{md(CLAIMS_HEADER, rows)}\n"
+        "Beside L2, with no verdict: the change from open to guided in catches and in false "
+        f"alarms, overall and by kind of flaw.\n\n{beside}"
     )
 
 
@@ -746,7 +916,7 @@ def tables(summary: dict) -> str:
             f"Computed after the results: the map of the flawed copy holds the broken link in "
             f"{cover['broken_in_flawed']} of {n} pairs, and {cover['empty_maps']} of "
             f"{cover['maps']} maps kept no link. {lost_links(cover)}"
-        )
+        ) + l4_line(summary)
     first = next(iter(arms.values()))
     groups = [f"{k} (n={first['by_kind'][k]['n']})" for k in KINDS] + [f"{x} edited" for x in SIDES]
     cells = {a: [*s["by_kind"].values(), *s["by_side"].values()] for a, s in arms.items()}
@@ -777,7 +947,7 @@ def tables(summary: dict) -> str:
         approval=approval_counts(summary),
         contrasts=md(CONTRAST, contrasts),
         coverage=coverage,
-        verdicts=decided(summary),
+        verdicts=decided(summary) + claims_text(summary),
         rule=stops(summary),
         breakdown=md("Reviewer | " + " | ".join(groups), by_group)
         + map_by_kind(summary, "Row | " + " | ".join(groups[: len(KINDS)])),
@@ -825,7 +995,8 @@ def main(argv: list[str] | None = None) -> None:
     for run in args.runs:
         pairs, log = load_pairs(run / "pairs.jsonl"), Log(run / "log.jsonl")
         main_run = run.name == REGISTERED_RUN
-        summary = analyse(pairs, log, main_run, RULE_CHANGE if main_run else None)
+        claude = run.name in CLAUDE_RUNS
+        summary = analyse(pairs, log, main_run, RULE_CHANGE if main_run else None, claude)
         (run / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
         if summary["complete"]:
             (run / "report.md").write_text(tables(summary))
