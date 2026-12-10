@@ -17,7 +17,8 @@ PILOT = results/pilot2-f$(FILLERS)
 MAIN = results/main
 DIR ?= $(PILOT)
 ARMS ?= open guided walk walk-map
-RUNS = $(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl))
+# Part 4's folders (results/part4*) hold refine.py's runs, which the part 1 report does not read.
+RUNS = $(filter-out results/part4%,$(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl)))
 
 .PHONY: test lint pairs pairs-main run send-pilot send-main send-claude check-settings reproduce
 
