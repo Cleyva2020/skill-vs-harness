@@ -4,7 +4,7 @@ import json
 
 from skill_vs_harness.client import Log
 from skill_vs_harness.harness import ARMS, COPIES, Harness
-from skill_vs_harness.report import main, verdict
+from skill_vs_harness.report import analyse, main, pvalue, tables, verdict
 from skill_vs_harness.reports import make_pairs, pair_to_json
 
 from simulated import Simulated
@@ -101,3 +101,20 @@ def test_reproduction_is_byte_identical(tmp_path):
     first = [f.read_bytes() for f in outputs]
     main([str(tmp_path / "main"), "--figures", str(tmp_path / "fig")])
     assert [f.read_bytes() for f in outputs] == first
+
+
+def test_a_change_of_unloading_rule_is_described_on_both_sides(tmp_path):
+    write_run(tmp_path, Simulated(PAIRS, maps=3), name="main")
+    log = Log(tmp_path / "main" / "log.jsonl")
+    summary = analyse(PAIRS, log, registered=True, rule_change=PAIRS[10].pair_id)
+    split = summary["unloading_rule"]
+    assert split["walk-map"] == {
+        "before": {"n": 10, "difference": 1.0},
+        "after": {"n": 14, "difference": 1.0},
+    }
+    assert "## Stops and the change of unloading rule" in tables(summary)
+    assert "unloading_rule" not in analyse(PAIRS, log, registered=True, rule_change="absent")
+
+
+def test_a_p_value_too_small_for_four_decimals_is_not_printed_as_zero():
+    assert (pvalue(5.8e-06), pvalue(0.0324), pvalue(0.0001)) == ("< 0.0001", "0.0324", "0.0001")

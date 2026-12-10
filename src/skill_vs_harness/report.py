@@ -23,6 +23,13 @@ from skill_vs_harness.scoring import bootstrap, contrast, sign_flip_p, summarize
 
 CONTRASTS = (("guided", "open"), ("walk", "guided"), ("walk-map", "walk"))
 REGISTERED_RUN = "main"  # the registered predictions are decided on this run only
+RULE_CHANGE = "main-052"  # the first main pair finished after the unloading rule changed
+STOPS = (
+    "The main run was stopped twice by its guards: at 04:47, when the machine's free memory fell "
+    "to 29%, and at 04:57, when the server reached 6.1 GB. From then on the model was also "
+    "unloaded after every four requests; no request changed (see the note at the end of "
+    "PREDICTIONS.md)."
+)
 PREDICTIONS = {  # name: (expectation, reviewer a, reviewer b, per-pair measure compared as a - b)
     "P1": ("Instructions alone change little", "guided", "open", "difference"),
     "P2": ("The program beats the instructions", "walk", "guided", "difference"),
@@ -125,10 +132,26 @@ def verdict(name: str, c: dict) -> str:
     return "Confirmed" if shown else "Inconclusive"
 
 
-def analyse(pairs: list, log: Log, registered: bool = False) -> dict:
+def by_rule(done: dict, keep: list[int], cut: int) -> dict:
+    """Each reviewer's difference on the pairs before index `cut` and from it on: a description
+    of a run whose unloading rule changed partway, with no verdict."""
+    split = {}
+    for arm, outcomes_ in done.items():
+        sides = {
+            "before": [o.difference for o, i in zip(outcomes_, keep, strict=True) if i < cut],
+            "after": [o.difference for o, i in zip(outcomes_, keep, strict=True) if i >= cut],
+        }
+        split[arm] = {s: {"n": len(v), "difference": sum(v) / len(v)} for s, v in sides.items()}
+    return split
+
+
+def analyse(
+    pairs: list, log: Log, registered: bool = False, rule_change: str | None = None
+) -> dict:
     """A reviewer counts once it has every call for at least one pair; the tables then use only
     the pairs on which every counted reviewer has every call. With `registered`, and all four
-    reviewers present, the four predictions are decided too."""
+    reviewers present, the four predictions are decided too. With `rule_change`, the pair from
+    which on the unloading rule was different, each difference is also shown on both sides."""
     harness = Harness(log)  # no completion function: it only reads the log
     per_arm = {arm: outcomes(harness, arm, pairs) for arm in ARMS}
     arms = [a for a in ARMS if any(o is not None for o in per_arm[a])]
@@ -161,6 +184,10 @@ def analyse(pairs: list, log: Log, registered: bool = False) -> dict:
         for name, (_, a, b, field) in PREDICTIONS.items():
             c = paired(done[a], done[b], field)
             summary["verdicts"][name] = {**c, "verdict": verdict(name, c)}
+    ids = [p.pair_id for p in pairs]
+    cut = ids.index(rule_change) if rule_change in ids else None
+    if cut is not None and keep[0] < cut <= keep[-1]:  # complete pairs on both sides
+        summary["unloading_rule"] = by_rule(done, keep, cut)
     return summary
 
 
@@ -173,13 +200,15 @@ are 95% percentile bootstrap intervals over pairs (10,000 resamples).
 
 {main}
 d' assumes equal-variance normal evidence and adds 0.5 to each count. A call that could not be
-parsed counts as a call that raised no flag.
+parsed counts as a call that raised no flag. Calls, tokens and unparsed calls here count what each
+reviewer needs on its own; one logged reply can serve both copies and both walk reviewers, and the
+last table counts it once.
 
 ## Paired contrasts of the difference
 
 {contrasts}
 {coverage}
-{verdicts}
+{verdicts}{rule}
 ## By kind of link and by edited side (descriptive, not registered)
 
 Catches / false alarms, out of the number of pairs in each heading.
@@ -209,16 +238,40 @@ def decided(summary: dict) -> str:
         return ""
     rows = [
         f"{name}. {PREDICTIONS[name][0]} | {PREDICTIONS[name][1]} - {PREDICTIONS[name][2]}, "
-        f"{MEASURES[PREDICTIONS[name][3]]} | {interval(c)} | {c['p']:.4f} | {c['verdict']}"
+        f"{MEASURES[PREDICTIONS[name][3]]} | {interval(c)} | {pvalue(c['p'])} | {c['verdict']}"
         for name, c in summary["verdicts"].items()
     ]
     intro = "Decided by the rules registered in part 2 of PREDICTIONS.md."
     return f"\n## Registered predictions\n\n{intro}\n\n{md(VERDICTS, rows)}"
 
 
+def stops(summary: dict) -> str:
+    """The stops of the main run, and each difference before and after its change of unloading
+    rule: a description added after the run, with no verdict."""
+    split = summary.get("unloading_rule")
+    if not split:
+        return ""
+    first = next(iter(split.values()))
+    header = (
+        f"Reviewer | Difference, {first['before']['n']} pairs finished before | "
+        f"Difference, {first['after']['n']} pairs finished after"
+    )
+    rows = [
+        f"{a} | {s['before']['difference']:.2f} | {s['after']['difference']:.2f}"
+        for a, s in split.items()
+    ]
+    intro = f"{STOPS} Each reviewer's difference on the pairs finished before and after it:"
+    title = "Stops and the change of unloading rule (descriptive, added after the run, no verdict)"
+    return f"\n## {title}\n\n{intro}\n\n{md(header, rows)}"
+
+
 def interval(s: dict) -> str:
     low, high = s["ci"]
     return f"{s['mean']:.2f} [{low:.2f}, {high:.2f}]"
+
+
+def pvalue(p: float) -> str:
+    return "< 0.0001" if p < 0.0001 else f"{p:.4f}"
 
 
 def md(header: str, rows: list[str]) -> str:
@@ -236,7 +289,7 @@ def tables(summary: dict) -> str:
         for a, s in arms.items()
     ]
     contrasts = [
-        f"{name} | {interval(c)} | {c['p']:.4f} | "
+        f"{name} | {interval(c)} | {pvalue(c['p'])} | "
         + " / ".join(str(c["counts"][str(v)]) for v in range(-2, 3))
         for name, c in summary["contrasts"].items()
     ]
@@ -270,6 +323,7 @@ def tables(summary: dict) -> str:
         contrasts=md(CONTRAST, contrasts),
         coverage=coverage,
         verdicts=decided(summary),
+        rule=stops(summary),
         breakdown=md("Reviewer | " + " | ".join(groups), by_group),
         settings=md("Reviewer | " + " | ".join(f"without {s}" for s in SETTING_NAMES), left_out),
         calls=md(CALLS, calls),
@@ -308,7 +362,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     for run in args.runs:
         pairs, log = load_pairs(run / "pairs.jsonl"), Log(run / "log.jsonl")
-        summary = analyse(pairs, log, registered=run.name == REGISTERED_RUN)
+        main_run = run.name == REGISTERED_RUN
+        summary = analyse(pairs, log, main_run, RULE_CHANGE if main_run else None)
         (run / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
         if summary["complete"]:
             (run / "report.md").write_text(tables(summary))

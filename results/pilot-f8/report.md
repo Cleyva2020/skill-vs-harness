@@ -10,7 +10,9 @@ are 95% percentile bootstrap intervals over pairs (10,000 resamples).
 | open | 11/12 | 10/12 | 0.08 [-0.17, 0.33] | 0.33 | 3.25 [2.58, 4.00] | 0.00 [0.00, 0.00] | 1.0 | 799 | 0 |
 
 d' assumes equal-variance normal evidence and adds 0.5 to each count. A call that could not be
-parsed counts as a call that raised no flag.
+parsed counts as a call that raised no flag. Calls, tokens and unparsed calls here count what each
+reviewer needs on its own; one logged reply can serve both copies and both walk reviewers, and the
+last table counts it once.
 
 ## Paired contrasts of the difference
 
