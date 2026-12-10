@@ -1,7 +1,9 @@
 """refine_report.py on runs that refine.py makes with simulated reviewers, with no model call: the
 four verdicts decided as registered, the gates' disagreements, the stages replayed from the log
-against run.json, and a measurement whose calls are not all in the log."""
+against run.json, and a measurement whose calls are not all in the log. Then each verdict that
+those runs do not reach, decided on hand-made outcomes."""
 
+import hashlib
 import json
 import re
 from collections import namedtuple
@@ -15,6 +17,16 @@ from skill_vs_harness.scoring import sign_flip_p
 from simulated import Simulated, between
 
 UNTESTABLE = {"R2": "Untestable: no rule accepted", "R3": "Untestable: no rule accepted"}
+# SHA-256 of the two simulated runs' reports as the report was first committed, before its sections
+# were split into functions; the one change since then lists a rule both arms accept once.
+FIRST = {
+    "precise": "f38b76fcd8fc77e53142c6b44234adbe662c3f18fee9258ed8f72ae3873a165b",
+    "silent": "15e900f9a1a0e2e24f025b819ec072687ef8563bf26caf28eb4fe7d738b4d2b5",
+}
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 class Teacher(Simulated):
@@ -81,6 +93,11 @@ def test_a_rule_that_teaches_restraint_on_scope_and_surrogate_confirms_r1_to_r3(
     assert alarms["mean"] == pytest.approx(-12 / 36) and alarms["ci"][1] < 0
     assert "D gate arm, final = false-alarm gate arm, final" in text
     assert "- scope: accepted, 8 improve, 0 worsen, p 0.0039: Mind the scope." in text
+    shared = "- D gate arm and false-alarm gate arm, scope: "  # accepted while the arms agree
+    (line,) = [line for line in text.splitlines() if line.startswith(shared)]
+    effect = line.removeprefix(shared)
+    once = f"- D gate arm, scope: {effect}\n- false-alarm gate arm, scope: {effect}"
+    assert sha(text.replace(line, once)) == FIRST["precise"]
     assert {refine_report.scope_form(p) for p in made if p.kind == "causal"} == {"strong", "weak"}
 
 
@@ -94,6 +111,7 @@ def test_a_gate_that_counts_false_alarms_alone_teaches_silence(made, tmp_path, m
         "- arithmetic: Stay silent. (D 0/0, p 1.0000, drops; false alarm 8/0, p 0.0039, accepts;"
         " catch 0/8, p 1.0000, drops), in the D gate arm and the false-alarm gate arm"
     ) in text
+    assert sha(text) == FIRST["silent"]
 
 
 def test_a_measurement_whose_calls_are_not_all_logged_decides_nothing(made, tmp_path, monkeypatch):
@@ -117,3 +135,60 @@ def test_one_unit_per_setting_and_kind_keeps_the_mean_and_takes_p_over_units():
     r = refine_report.reading(pairs, [1, 1, 0, -1, 0, 0])
     assert r["mean"] == pytest.approx(1 / 6) and r["p"] == sign_flip_p([1, 1, -1])
     assert r["units"]["n"] == 2 and r["units"]["p"] == sign_flip_p([2, -1])
+
+
+def test_a_stage_whose_calls_are_not_all_logged_ends_the_replay(made, tmp_path, monkeypatch):
+    lesson = {"lesson": "Mind the scope.", "trigger": "scope", "taught": ("scope", "surrogate")}
+    run(made, tmp_path, monkeypatch, **lesson, how="precise")
+    (tmp_path / "run.json").unlink()
+    log = tmp_path / "log.jsonl"
+    kept = [
+        line
+        for line in log.read_text().splitlines()
+        if not re.match(r"training-.*-scope-|test-", json.loads(line)["pair"])
+    ]
+    log.write_text("\n".join(kept) + "\n")
+    text, summary = refine_report.report(tmp_path, tmp_path / "main.json")
+    assert "D gate arm 4 of 6, false-alarm gate arm 4 of 6; run.json is not written." in text
+    assert set(verdicts(summary).values()) == {"Not decided: not complete"}
+    assert "| kind |" not in text and text.count("No measurement is complete") == 2
+    for empty in (
+        "None.",
+        "No arm's final rules are measured.",
+        "No accepted rule is measured with the rules before it.",
+    ):
+        assert f":\n\n{empty}\n" in text
+
+
+Pair, Out = namedtuple("Pair", "setting kind"), namedtuple("Out", "catch alarm difference")
+PAIRS = [Pair(f"{kind}-{i}", kind) for kind in KINDS for i in range(6)]
+
+
+def outcomes(**given) -> list:
+    """Six pairs per kind, one setting each: a kind's listed (catch, alarm) go to its first pairs,
+    and every other pair has neither."""
+    counts = [(given.get(p.kind, []) + [(0, 0)] * 6)[int(p.setting[-1])] for p in PAIRS]
+    return [Out(c, a, c - a) for c, a in counts]
+
+
+def decided(none: list, final: list, theirs: list | None) -> dict:
+    measured = {(): none, ("D rule",): final, ("false-alarm rule",): theirs}
+    finals = {"D": ("D rule",), "false alarm": ("false-alarm rule",)}
+    return {name: v for name, (v, _) in refine_report.decide(PAIRS, measured, finals).items()}
+
+
+def test_one_pair_moved_decides_nothing():
+    """One scope pair loses its false alarm and one number pair its catch: every change rests on
+    one pair, at p 1, and the false alarms' interval reaches 0."""
+    none = outcomes(number=[(1, 0)], scope=[(0, 1)])
+    final, theirs = outcomes(number=[(1, 0)]), outcomes(scope=[(0, 1)])
+    assert set(decided(none, final, theirs).values()) == {"Inconclusive"}
+
+
+def test_catches_gained_on_the_other_kinds_refute_r2_and_r3_and_no_fall_refutes_r4():
+    found = decided(outcomes(), outcomes(number=[(1, 0)] * 6), outcomes())
+    assert found == {"R1": "Confirmed", "R2": "Refuted", "R3": "Refuted", "R4": "Refuted"}
+
+
+def test_r4_is_not_decided_while_the_false_alarm_arms_final_rules_are_not_measured():
+    assert decided(outcomes(), outcomes(), None)["R4"] == "Not decided: not complete"
