@@ -448,3 +448,21 @@ main run's report prints each verdict.
 4. **Pointed questions cost false flags.** Walk minus open, on false flags per sound report,
    paired over pairs. Confirmed if the mean is above 0 and its interval excludes 0; Refuted if
    the mean is at or below 0; Inconclusive otherwise.
+
+## Note on the main run, added during it
+
+Committed on 2026-12-10 after 51 of the 96 main pairs had run, and before any further request.
+
+The main run stopped twice. At 04:47 the memory watchdog stopped it, when the machine's free
+memory fell to 29% because of other work on the machine. It resumed from the cache at 04:48, with
+46% free. At 04:57 the size guard stopped it, when the server reached 6.1 GB, over the 6 GB
+budget. That happened inside the walk reviewer on main-052: the model's map of one copy listed 10
+links, so the walk reviewer made 12 requests with no unload in between, and the server grew from
+4.1 to 6.1 GB.
+
+From then on the runner unloads the model after every four requests as well as after each
+reviewer of each pair (commit d07cc9c). Pairs main-001 to main-051, and the calls of main-052
+made before the stop, ran under the old rule, which unloaded after each reviewer only. No request
+changed: the model, the prompts, the sampling settings and the seeds are the same, and no call
+already in the log is made again. The report gives each reviewer's difference on the pairs
+finished before the change and on those finished after it, as a description with no verdict.
