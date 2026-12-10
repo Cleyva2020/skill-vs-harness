@@ -3,7 +3,8 @@
     python -m skill_vs_harness.report results/main --figures figures
 
 reads results/main/pairs.jsonl and results/main/log.jsonl, and writes summary.json and report.md
-next to them and figures/main.png.
+next to them and figures/main.png. Given two or more complete main runs (the small model's and the
+Claude models'), it also draws part 3's figure, figures/models.png.
 """
 
 from __future__ import annotations
@@ -69,6 +70,8 @@ OBJECTION = re.compile(
 CONTRASTS = (("guided", "open"), ("walk", "guided"), ("walk-map", "walk"))
 REGISTERED_RUN = "main"  # the registered predictions are decided on this run only
 CLAUDE_RUNS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2")
+MODELS = {REGISTERED_RUN: "qwen3.5:4b"} | {run: run for run in CLAUDE_RUNS}  # main run: model
+MARKERS = dict(zip(MODELS, "osD^v", strict=True))
 CLAIMS = {  # part 3's predictions and L4 (its note): name: (expectation, reviewer a, reviewer b)
     "L1": ("A larger model builds the map", "walk-map", "walk"),
     "L2": ("The guide still helps, and it helps through false alarms", "guided", "open"),
@@ -1167,11 +1170,36 @@ def figure(summary: dict, path: Path) -> None:
     fig.savefig(path, dpi=160, metadata={"Software": None})
 
 
+def models_figure(summaries: dict[str, dict], path: Path) -> dict[str, tuple[float, float]]:
+    """Part 3's figure, a description: walk minus guided on the difference against the share of
+    planted links in walk's own map, one point per model's main run. Returns the points."""
+    fig = Figure(figsize=(6.4, 4.6))
+    ax = fig.subplots()
+    ax.axhline(0, color="0.6", lw=1, ls="--", label="walk and guided equal")
+    points = {}
+    for run, s in summaries.items():
+        x, c = s["map_coverage"]["share"], s["contrasts"]["walk - guided"]
+        (low, high), y = c["ci"], c["mean"]
+        label = f"{MODELS[run]}: list {x:.2f}, walk minus guided {y:.2f} [{low:.2f}, {high:.2f}]"
+        hollow = {"color": "0.15", "mfc": "white", "mew": 1.4, "fmt": MARKERS[run]}  # overlaps show
+        ax.errorbar(x, y, yerr=[[y - low], [high - y]], label=label, **POINT | hollow)
+        points[MODELS[run]] = (x, y)
+    ax.set(xlim=(0, 1.04), ylim=(-0.75, 0.75))
+    ax.set_xlabel("Share of the planted links in walk's own list (map coverage)")
+    ax.set_ylabel("Walk minus guided, difference per pair (95% interval)")
+    ax.legend(loc="upper left", fontsize=7, frameon=False)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=160, metadata={"Software": None})
+    return points
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("runs", type=Path, nargs="+", help="folders with pairs.jsonl, log.jsonl")
     parser.add_argument("--figures", type=Path, default=Path("figures"))
     args = parser.parse_args(argv)
+    models = {}
     for run in args.runs:
         pairs, log = load_pairs(run / "pairs.jsonl"), Log(run / "log.jsonl")
         main_run = run.name == REGISTERED_RUN
@@ -1181,7 +1209,13 @@ def main(argv: list[str] | None = None) -> None:
         if summary["complete"]:
             (run / "report.md").write_text(tables(summary))
             figure(summary, args.figures / f"{run.name}.png")
+            if run.name in MODELS and summary["complete"] == summary["pairs"]:
+                models[run.name] = summary
         print(f"{run}: {summary['complete']} of {summary['pairs']} pairs complete")
+    if len(models) > 1:  # in the order of MODELS, the small model first
+        models_figure(
+            {run: models[run] for run in MODELS if run in models}, args.figures / "models.png"
+        )
 
 
 if __name__ == "__main__":

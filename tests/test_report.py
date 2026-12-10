@@ -15,6 +15,7 @@ from skill_vs_harness.report import (
     ends_on_approval,
     grouped,
     main,
+    models_figure,
     named,
     pvalue,
     reread,
@@ -418,6 +419,22 @@ def test_the_claude_predictions_are_decided_on_a_claude_main_run_only(tmp_path):
         "(L4's comparison, computed after the results)"
         in (tmp_path / "main" / "report.md").read_text()
     )
+
+
+def test_part_3_figure_has_one_point_per_model_main_run(tmp_path):
+    small = write_run(tmp_path, Simulated(PAIRS, maps=3), name="main")
+    haiku = write_run(tmp_path, Simulated(PAIRS), name="claude-haiku-5-5")
+    write_run(tmp_path, Simulated(PAIRS), name="claude-haiku-5-5-pilot")
+    assert not (tmp_path / "fig" / "models.png").exists()  # one run at a time draws no such figure
+    runs = [str(tmp_path / n) for n in ("claude-haiku-5-5-pilot", "claude-haiku-5-5", "main")]
+    main([*runs, "--figures", str(tmp_path / "fig")])
+    assert (tmp_path / "fig" / "models.png").stat().st_size > 10_000
+    points = models_figure({"main": small, "claude-haiku-5-5": haiku}, tmp_path / "models.png")
+    assert small["map_coverage"]["share"] == 0.5  # the small model's stand-in maps 3 of 6 links
+    assert points == {
+        "qwen3.5:4b": (0.5, small["contrasts"]["walk - guided"]["mean"]),
+        "claude-haiku-5-5": (1.0, 0.0),
+    }
 
 
 def test_the_edited_span_reading_beside_l2_and_l3_counts_the_edited_span_only():
