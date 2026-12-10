@@ -4,16 +4,58 @@ To make a model review a research report well, is it enough to tell it how to re
 program have to walk it through the report one claim at a time? And when it misses a flaw, did it
 never look there, or did it look and judge wrong?
 
-Status: the main run is done and its numbers are in `results/main/report.md`. They are being
-recomputed independently before the finding is written here.
+## Finding
 
-## How it will be measured
+One small model (qwen3.5:4b, run locally) reviewed 96 generated reports, each in a sound and a
+flawed copy, in four ways: open (no instructions), guided (written instructions), walk (a program
+that has the model list each claim with its evidence, then judge them one at a time) and walk-map
+(the same program given the true list). A reviewer's score is the share of flawed copies in which it flagged
+the flaw's place, minus the share of sound copies in which it flagged the same place. Three of the
+four registered predictions were refuted.
+
+- **The program lost to the instructions**, 0.07 to 0.34 (P2 refuted, p = 0.002).
+- **It lost at its first step.** The model's own list held 48% of the planted links. Computed
+  after the results: it held the broken link in only 37 of the 96 flawed copies, and most missing
+  links were never named at all (506 of 595); tags the code dropped for breaking the format, such
+  as two table rows in one field, named at most 89.
+- **Given the true list, the same program did best**, 0.45 (P3 confirmed: 0.38 above walk,
+  p < 0.0001).
+- **The instructions helped a little, and how much depends on how a catch is counted.** Guided
+  minus open was 0.19 (p = 0.032), so "instructions alone change little" (P1) is refuted as
+  registered. Counting only flags on the edited sentence or row, it is 0.08 (p = 0.45), which the
+  same rule would call confirmed (computed after the results).
+- **Pointed questions did not cost false flags** (P4 refuted): walk raised 2.26 per sound report
+  and open 3.28. This model almost never called a report sound: sound copies that drew no flag at
+  all were 0% for open, 3% for guided, 15% for walk and 3% for walk-map.
+- **By kind of flaw** (descriptive, 16 pairs each): the guide's gain came on scope and surrogate
+  links, mostly from fewer false alarms (scope 16 catches and 1 false alarm, against open's 16
+  and 10; surrogate 15 and 4, against 10 and 10). Given the true list, the program raised no false
+  alarm on number and significance links. No reviewer told broken arithmetic links from sound ones.
+
+Every number is in [results/main/report.md](results/main/report.md), rebuilt from the committed
+call log by `make reproduce`; the predictions and their rules are in
+[PREDICTIONS.md](PREDICTIONS.md).
+
+## Limitations
+
+- One small model and one sample per call: the result is about this model.
+- Generated reports with planted flaws are far easier than real ones (see Kumar below).
+- A catch is defined by place, not by reason. In main-085 the open reviewer's catch cites the
+  edited sentence but argues that the tool had no effect, without noticing that the figure
+  disagrees with the table.
+- The pattern that reads findings joins an unclosed finding tag to the next finding's closing tag,
+  which mis-reads one guided reply. Read correctly, guided catches 81 of 96 rather than 80, P1 is
+  0.20 (p = 0.027) and P2 is -0.28 (p = 0.002), with the same verdicts (computed after the results).
+- The rule for unloading the model changed after 51 of the 96 pairs. No request changed, and the
+  report gives each reviewer's score before and after.
+
+## How it is measured
 
 Every test report exists as a sound copy and a flawed copy that differ in one sentence or table
 row. Each claim in a report rests on one other sentence or table row, and a claim with its
 evidence is a link, so every flaw has an exact location, and a flag at that location in the sound
 copy is a false alarm. The reports are generated and their flaws are planted, which makes them far
-easier than real flaws (see Kumar below), so the result will be about where a reviewer loses, not
+easier than real flaws (see Kumar below), so the result is about where a reviewer loses, not
 about how many real flaws it would catch.
 
 ## Related work
