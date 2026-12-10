@@ -29,9 +29,12 @@ involved (the numbers below are only an example):
 If there is no such problem, write <none/>. Write nothing else."""
 
 MAP = """List the claims the report makes about its results and what they mean. For each claim, \
-find the one sentence or table row it rests on. Write one line per claim in this form (the \
-numbers below are only an example), and nothing else:
-<link claim="S31" evidence="T9"/>"""
+find the one sentence or table row it rests on. Reply with nothing but one tag per claim, each on \
+its own line, written exactly like these two examples, with angle brackets, a slash at the end \
+and one number in each field (the numbers are only an example):
+<link claim="S31" evidence="T9"/>
+<link claim="S32" evidence="S30"/>
+Do not restate the claims or explain them."""
 
 JUDGE = """Below are a claim from a research report and the sentence or table row it rests on.
 
