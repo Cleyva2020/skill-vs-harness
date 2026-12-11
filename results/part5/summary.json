@@ -1,0 +1,286 @@
+{
+ "S1": {
+  "verdict": "Not decided: Opus's open reviewer has not run"
+ },
+ "S2": {
+  "verdict": "Not decided: Opus's open reviewer has not run"
+ },
+ "S2_beside": {
+  "part5_open_rates": {
+   "qwen3.5-4b": {
+    "ci": [
+     0.6145833333333334,
+     0.8020833333333334
+    ],
+    "mean": 0.7083333333333334,
+    "n": 96,
+    "sum": 68
+   }
+  },
+  "stored": {
+   "n": {
+    "an old clash on the planted link": 16,
+    "an old clash, not on the planted link": 15,
+    "none of the six forms": 36,
+    "one of the three new forms, no old clash": 29
+   },
+   "runs": {
+    "claude-fable-5-2": {
+     "guided": {
+      "an old clash on the planted link": 0,
+      "an old clash, not on the planted link": 0,
+      "none of the six forms": 0,
+      "one of the three new forms, no old clash": 0
+     },
+     "open": {
+      "an old clash on the planted link": 13,
+      "an old clash, not on the planted link": 3,
+      "none of the six forms": 9,
+      "one of the three new forms, no old clash": 15
+     }
+    },
+    "claude-haiku-5-5": {
+     "guided": {
+      "an old clash on the planted link": 14,
+      "an old clash, not on the planted link": 4,
+      "none of the six forms": 20,
+      "one of the three new forms, no old clash": 13
+     },
+     "open": {
+      "an old clash on the planted link": 16,
+      "an old clash, not on the planted link": 15,
+      "none of the six forms": 34,
+      "one of the three new forms, no old clash": 29
+     }
+    },
+    "claude-opus-5-5": {
+     "guided": {
+      "an old clash on the planted link": 0,
+      "an old clash, not on the planted link": 0,
+      "none of the six forms": 0,
+      "one of the three new forms, no old clash": 0
+     },
+     "open": {
+      "an old clash on the planted link": 16,
+      "an old clash, not on the planted link": 4,
+      "none of the six forms": 11,
+      "one of the three new forms, no old clash": 16
+     }
+    },
+    "claude-sonnet-5-5": {
+     "guided": {
+      "an old clash on the planted link": 4,
+      "an old clash, not on the planted link": 0,
+      "none of the six forms": 0,
+      "one of the three new forms, no old clash": 2
+     },
+     "open": {
+      "an old clash on the planted link": 15,
+      "an old clash, not on the planted link": 5,
+      "none of the six forms": 22,
+      "one of the three new forms, no old clash": 21
+     }
+    },
+    "qwen3.5-4b": {
+     "guided": {
+      "an old clash on the planted link": 11,
+      "an old clash, not on the planted link": 5,
+      "none of the six forms": 17,
+      "one of the three new forms, no old clash": 14
+     },
+     "open": {
+      "an old clash on the planted link": 13,
+      "an old clash, not on the planted link": 9,
+      "none of the six forms": 20,
+      "one of the three new forms, no old clash": 25
+     }
+    }
+   }
+  }
+ },
+ "S3": {
+  "verdict": "Not decided: Opus's guided reviewer has not run"
+ },
+ "haiku": {},
+ "models": {
+  "claude-haiku-5-5": null,
+  "claude-opus-5-5": null,
+  "claude-sonnet-5-5": null,
+  "qwen3.5-4b": {
+   "guided": {
+    "alarms": 52,
+    "calls": 1.0,
+    "catches": 82,
+    "difference": {
+     "ci": [
+      0.1875,
+      0.4375
+     ],
+     "mean": 0.3125,
+     "n": 96,
+     "sum": 30
+    },
+    "tokens": 1103.015625,
+    "troubled": 13,
+    "unparsed": 8
+   },
+   "open": {
+    "alarms": 68,
+    "calls": 1.0,
+    "catches": 83,
+    "difference": {
+     "ci": [
+      0.052083333333333336,
+      0.2604166666666667
+     ],
+     "mean": 0.15625,
+     "n": 96,
+     "sum": 15
+    },
+    "tokens": 869.0208333333334,
+    "troubled": 3,
+    "unparsed": 0
+   },
+   "walk": {
+    "alarms": 39,
+    "calls": 5.005208333333333,
+    "catches": 49,
+    "difference": {
+     "ci": [
+      -0.041666666666666664,
+      0.25
+     ],
+     "mean": 0.10416666666666667,
+     "n": 96,
+     "sum": 10
+    },
+    "tokens": 2350.359375,
+    "troubled": 7,
+    "unparsed": 5
+   },
+   "walk-map": {
+    "alarms": 34,
+    "calls": 6.0,
+    "catches": 84,
+    "difference": {
+     "ci": [
+      0.40625,
+      0.6354166666666666
+     ],
+     "mean": 0.5208333333333334,
+     "n": 96,
+     "sum": 50
+    },
+    "tokens": 2192.2447916666665,
+    "troubled": 5,
+    "unparsed": 7
+   }
+  }
+ },
+ "pairs": 96,
+ "small_model": {
+  "S4": {
+   "all": {
+    "ci": [
+     0.0,
+     0.3125
+    ],
+    "mean": 0.15625,
+    "n": 96,
+    "p": 0.06734268557929113,
+    "sum": 15
+   },
+   "dropped": 16,
+   "verdict": "Inconclusive",
+   "verdict_without": "Refuted",
+   "without": {
+    "ci": [
+     0.05,
+     0.3625
+    ],
+    "mean": 0.2125,
+    "n": 80,
+    "p": 0.020871750719379634,
+    "sum": 17
+   }
+  },
+  "beside": {
+   "P2": {
+    "all": {
+     "ci": [
+      -0.40625,
+      -0.010416666666666666
+     ],
+     "mean": -0.20833333333333334,
+     "n": 96,
+     "p": 0.049166432696129136,
+     "sum": -20
+    },
+    "dropped": 19,
+    "verdict": "Refuted",
+    "verdict_without": "Refuted",
+    "without": {
+     "ci": [
+      -0.45454545454545453,
+      -0.03896103896103896
+     ],
+     "mean": -0.24675324675324675,
+     "n": 77,
+     "p": 0.029039584225238002,
+     "sum": -19
+    }
+   },
+   "P3": {
+    "all": {
+     "ci": [
+      0.2708333333333333,
+      0.5729166666666666
+     ],
+     "mean": 0.4166666666666667,
+     "n": 96,
+     "p": 9.936169220736701e-07,
+     "sum": 40
+    },
+    "dropped": 8,
+    "verdict": "Confirmed",
+    "verdict_without": "Confirmed",
+    "without": {
+     "ci": [
+      0.20454545454545456,
+      0.5227272727272727
+     ],
+     "mean": 0.36363636363636365,
+     "n": 88,
+     "p": 3.463148368609836e-05,
+     "sum": 32
+    }
+   },
+   "P4": {
+    "all": {
+     "ci": [
+      -1.875,
+      -0.9479166666666666
+     ],
+     "mean": -1.40625,
+     "n": 96,
+     "p": 2.8873731738001428e-08,
+     "sum": -135
+    },
+    "dropped": 10,
+    "verdict": "Refuted",
+    "verdict_without": "Refuted",
+    "without": {
+     "ci": [
+      -1.686046511627907,
+      -0.7790697674418605
+     ],
+     "mean": -1.2325581395348837,
+     "n": 86,
+     "p": 1.0467700015499203e-06,
+     "sum": -106
+    }
+   }
+  }
+ },
+ "sound_copies_with_a_form": 0
+}
