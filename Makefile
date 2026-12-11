@@ -11,18 +11,23 @@ RUN = $(PY) -m skill_vs_harness.run
 # results/pilot2-f* hold the pilot on pairs from the fixed generator.
 PILOT_SEED := 20261211
 MAIN_SEED := 20261212
+# Part 5's pairs come from consistent.py, the generator whose sound copies show no unplanned
+# conflict, with their own seed; part 5 has its own folder and report.
+PART5_SEED := 20261216
+PART5 = results/part5
 FILLERS ?= 4
 N ?= 96
 PILOT = results/pilot2-f$(FILLERS)
 MAIN = results/main
 DIR ?= $(PILOT)
 ARMS ?= open guided walk walk-map
-# Part 4's folders (results/part4*) hold refine.py's runs, which the part 1 report does not read.
-RUNS = $(filter-out results/part4%,$(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl)))
+# Part 4's folders (results/part4*) hold refine.py's runs, and part 5's folder its own runs, which
+# the part 1 report does not read.
+RUNS = $(filter-out results/part4% results/part5%,$(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl)))
 # Part 4's report is rebuilt only once it is committed, so never while its run is unfinished.
 PART4 = $(shell git ls-tree --name-only HEAD results/part4/report.md 2>/dev/null)
 
-.PHONY: test lint pairs pairs-main run send-pilot send-main send-claude check-settings reproduce
+.PHONY: test lint pairs pairs-main pairs-part5 run send-pilot send-main send-claude check-settings reproduce
 
 lint:
 	$(PY) -m ruff check src tests
@@ -38,6 +43,10 @@ pairs:
 pairs-main:
 	$(RUN) pairs --n $(N) --seed $(MAIN_SEED) --fillers $(FILLERS) --prefix main- \
 		--out $(MAIN)/pairs.jsonl
+
+pairs-part5:
+	$(RUN) pairs --n 96 --seed $(PART5_SEED) --fillers 12 --prefix part5- --consistent \
+		--out $(PART5)/pairs.jsonl
 
 # Checks the run plan for DIR against its log and counts the calls still missing. Sends nothing.
 # For a Claude model's run, add MODEL=<full model id>.

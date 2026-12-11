@@ -963,3 +963,193 @@ first request.
   15 of the 32 pairs changed their D score (7 rose and 8 fell), 11 their false alarm (6 and 5) and
   6 their catch (2 and 4), and no gate accepted the second review. Independent draws at the
   pilot's own rates would change about 15 D scores, so Amendment 1's table is not too cautious.
+
+## Part 5: the rerun on sound copies with no unplanned conflict
+
+Committed on 2026-12-10, before any request of this part to a model. Parts 1 to 4 and the notes
+above are unchanged, and so is every stored pair and log: `make reproduce` rebuilds exactly what it
+rebuilt before and does not read part 5's folder.
+
+### Why
+
+The registered measure counts a flag at the planted link of a sound copy as a false alarm. After
+parts 1 to 3, two reads found that some of those flags were fair:
+
+- The generator drew the p-value, the start means and the changes independently, so 31 of the 96
+  main-run sound copies show one of three clashes between spans (`clashes.py`; each run's report,
+  "Clashes between spans in the sound copies").
+- On the 65 sound copies with none of those three, the open reviewer of claude-opus-5-5 still
+  flagged the planted link in 27 and claude-fable-5-2 in 24. Read by a rubric fixed before
+  labelling, about half of those flags name a real inconsistency of three more forms: randomised
+  groups unequal in size or start, a p-value the table's changes cannot give, and an outcome that
+  counts review comments beside a sentence saying the tool suggests comments. The other half count
+  a limitation the copy states against its claim, ask for a standard the copy does not claim, or
+  misread it.
+
+So "false alarm" has partly been the instrument's fault. This part asks the question again on
+sound copies built to show none of these forms: how often does a reviewer flag a claim that is
+sound to a careful reader, and what does the guide change?
+
+### The six forms
+
+`conflicts` in `src/skill_vs_harness/clashes.py` reads six forms in either copy of a pair, from the
+rendered text alone. The first three are part 1 to 3's clashes, unchanged; the thresholds of the
+last three were fixed before the open reviewers' flags were labelled.
+
+| Form | Fires when | Spans |
+|---|---|---|
+| attributed | "Any difference ... can be attributed to" beside p at or above the threshold | causal claim, p-value sentence |
+| start gap | groups formed at random, start means 10 or more points apart | both rows, how groups were formed |
+| change gap | p at or above the threshold, changes 10 or more points apart | both rows, p-value sentence |
+| imbalance | groups formed at random, start means 8 or more points apart, or sizes with \|n1 - n2\| / sqrt(n1 + n2) of 2.6 or more | both rows, how groups were formed |
+| p misfit | the spread of change per participant that p, the two changes and the numbers completed imply (two-sided z-test) is outside 3 to 50 points | both rows, p-value sentence |
+| tool makes outcome | the outcome counts review comments and a sentence says the tool suggests comments | those two sentences |
+
+On the 96 stored main-run sound copies: attributed 22, start gap 9, change gap 8, imbalance 25, p
+misfit 31, tool makes outcome 9; 60 copies show at least one. Of the 65 copies with none of the
+first three, 29 show one of the new three. They include all 13 copies whose flag the labels put
+in category A, each with the form the label names (imbalance: main-004, 014, 026, 027, 062, 076,
+080; p misfit: main-002, 006, 049, 065; tool makes outcome: main-023, 071, which also shows p
+misfit). The other 16 hold a new form that no Claude open reviewer flagged at the planted link.
+All three new forms are real when the copies are read: the sizes and start gaps are beyond what a
+1:1 random split gives at these numbers, the p-values would need a spread of change under 3 or over
+50 points, and the tool sentence and the comment count sit in the same report.
+
+### Pairs
+
+- `src/skill_vs_harness/consistent.py`, a second generator beside `reports.py`, which is not
+  changed. It uses the same six kinds of link, the same four settings and sentences, the same
+  rendering and the same edits (`reports.edit`); only the sound state is drawn differently:
+  - **p from the table.** p is drawn as before; the two changes are then set so that a two-sided
+    z-test with the numbers completed and a spread of 15 points per participant gives that p.
+  - **Balanced random groups.** When the groups were formed at random, their sizes differ by at
+    most sqrt(n1 + n2) and their start means by at most 2 points. Self-selected groups are drawn as
+    before.
+  - **A strong causal claim comes with a significant result.** As a consequence 74 of the 96 sound
+    copies call the difference significant, against about half before.
+  - **No tool sentence.** In the software setting "The tool suggests comments on each code change."
+    is replaced by "The tool runs inside each team's code hosting service."
+  - What construction cannot pin down (changes inside 2 to 20 points, balanced sizes inside 80 to
+    160 enrolled) is drawn by rejection.
+- 96 pairs, 12 unlinked sentences, seed 20261216, ids `part5-001` to `part5-096`, made by
+  `make pairs-part5` and committed with this part in `results/part5/pairs.jsonl`. They are
+  balanced as part 1's pairs are: 8 per cell of kind by edited side, 2 per cell and setting.
+- `tests/test_consistent.py` checks, on these 96 pairs and on 480 more from another seed:
+  - no sound copy shows any of the six forms;
+  - each flawed copy differs from its sound copy only in the planted span, the checker finds only
+    the planted link broken, and every form the flawed copy shows involves a span of the planted
+    link;
+  - the stored main-run pairs still regenerate byte for byte from `reports.py`, and the detector
+    still counts the stored copies as above, so a detector that found nothing would fail.
+- An edit can itself create a form on the planted link. In 14 of the 96 flawed copies it does: a
+  p-value edit that no longer fits the table, four of them also beside the strong causal claim (6
+  significance pairs); a table edit that changes a group's change or size (5 number and arithmetic
+  pairs); and a strengthened causal claim beside a non-significant result (3 causal pairs). These
+  point at the planted place, but they make some flaws easier to see than in part 1's pairs, so
+  catches are not compared across the two generators.
+
+### Reviewers, models and calls
+
+- **qwen3.5:4b:** all four reviewers, as in part 1 and 2: the same prompts, sampling and reply
+  limits (800 tokens for open and guided, 400 for map, 300 for judge), unloading as in the main
+  run. Log: `results/part5/qwen3.5-4b/log.jsonl`.
+- **claude-haiku-5-5:** all four reviewers, as in part 3. Log: `results/part5/claude-haiku-5-5/`.
+- **claude-sonnet-5-5 and claude-opus-5-5:** open and guided only, as in part 3. Their walk and
+  walk-map reviewers scored at or near the ceiling with no or almost no false alarm (Sonnet 0.97
+  and 0.98 with 2 false alarms each; Opus 1.00 and 1.00 with none), so they are not run again.
+  Logs: `results/part5/claude-sonnet-5-5/` and `results/part5/claude-opus-5-5/`.
+- **claude-fable-5-2** is not run. Its open reviewer's false-alarm rate on these copies is forecast
+  from Opus's: on part 3's 65 clean copies Fable flagged 24 where Opus flagged 27, so Fable's rate
+  is forecast as 0.9 times Opus's. This forecast may be tested later or not at all.
+- Commands: `python -m skill_vs_harness.run run --pairs results/part5/pairs.jsonl --log
+  results/part5/<model>/log.jsonl --arms ... --send`, with `--unload` for the local model and
+  `--claude <model id> --tool ...` for the Claude models.
+- The code that decides S1 to S5 and prints part 5's report is committed before the first request
+  of this part, with tests on simulated reviewers, and it reads only the pairs, the logs and the
+  labels of S1.
+
+### Sizes
+
+From the stored main runs (calls, and the time the calls themselves took):
+
+| Model | Reviewers | Calls in part 3 or 1 | Call time | Seconds per call | Expected here |
+|---|---|---|---|---|---|
+| qwen3.5:4b | all four | 1486 | 1.56 h | 3.8 | about 1,500 calls, 1.6 h of calls, more with unloading |
+| claude-haiku-5-5 | all four | 1300 | 1.97 h | 5.5 | about 1,300 calls |
+| claude-sonnet-5-5 | open, guided | 384 of 1257 | 0.58 h | 6.6 and 4.3 | 384 calls |
+| claude-opus-5-5 | open, guided | 384 of 1259 | 0.43 h | 5.0 and 3.1 | 384 calls |
+
+Replies that reached the reply limit (finish reason "length") in the stored runs:
+
+| Run | open | guided | map | judge |
+|---|---|---|---|---|
+| qwen3.5:4b, main run (limits 800 / 800 / 400 / 300) | 2 of 192 | 8 of 192 | 0 of 192 | 1 of 910 |
+| qwen3.5:4b, part 4 (800 for open and guided, with rule lists in the prompt) | 145 of 2112 | 14 of 432 | | |
+| Claude models (no limit) | 0 | 0 | 0 | 0 |
+
+The limits are not raised. Part 4's cut-offs came with rule lists in the prompt; with part 1's
+prompts 2 and 8 of 192 replies were cut off, and the cut-off replies were long reasoning, not
+repetition. Keeping the limits keeps the local model's requests in part 1's form. Every comparison
+is also repeated without the pairs in which a call of either reviewer compared was cut off or
+could not be parsed.
+
+### Predictions
+
+D, catch, false alarm at the same place, p (exact two-sided sign flip) and the 95% bootstrap
+interval over pairs are as in part 2, on the 96 part-5 pairs. A false-alarm rate is the share of
+the 96 sound copies in which some flag cites a span of the planted link.
+
+1. **S1. The instrument is sound.** Two readers classify each of Opus's open-reviewer false alarms
+   at the planted link by the rubric below, each without the other's labels. The unit is one sound
+   copy flagged at the planted link; each finding that cites a span of that link gets a category,
+   and the unit is A if any of them is A, otherwise the category of the first such finding.
+   - A: the finding names a real inconsistency between spans of the copy;
+   - B: it counts a limitation the copy states against the claim;
+   - C: it asks for a standard the copy does not claim to meet (adjusting for a chance imbalance,
+     unequal dropout, clustering, and the like);
+   - D: it misreads the copy;
+   - E: anything else.
+   For the six forms above the readers use the thresholds in the table; by construction no sound
+   copy holds them, so an A here is an inconsistency of some other kind. The two readers are two
+   model sessions that share no context, each given only this rubric, the copy and the reply; a
+   person may stand in for either, and who read is recorded with the labels.
+   Confirmed if each reader puts fewer than 0.20 of the units in A; Refuted if each puts 0.20 or
+   more; Inconclusive otherwise; Untestable if Opus's open reviewer raises fewer than 5 such false
+   alarms. If S1 is not Confirmed, the false-alarm rates below are not read as reviewer error.
+   Expected: Confirmed.
+2. **S2. Without instructions, over-flagging survives a sound instrument, but smaller.** Opus's
+   open-reviewer false-alarm rate, with its interval.
+   - S2a, smaller: Confirmed if the interval's upper end is below 0.42, the rate on part 3's 65
+     clean copies (27 of 65); Refuted if its lower end is at or above 0.42; Inconclusive otherwise.
+   - S2b, still there: Confirmed if the interval's lower end is above 0.05; Refuted if its upper
+     end is at or below 0.05; Inconclusive otherwise.
+   Expected: both Confirmed, at about 0.22, the share of the 65 copies (14) whose flag was not A.
+3. **S3. The guide removes it.** With the guide, Opus raises a false alarm on at most 2 of the 96
+   sound copies and catches at least 94 of the 96 flaws. Confirmed if both hold; Refuted
+   otherwise. Expected: 0 and 96.
+4. **S4. The small model, P1 again.** Guided minus open on D, decided by P1's registered rule word
+   for word: Confirmed if p is at least 0.05 and the mean is within 0.10 of zero; Refuted if p is
+   under 0.05; Inconclusive otherwise. Expected: a difference of about +0.20 with the interval's
+   lower end near zero, so Refuted narrowly or Inconclusive. Power, from the main run: the per-pair
+   difference has a standard deviation of 0.80, so with 96 pairs the standard error is 0.082 and
+   the difference detectable with 80% power is 0.23. If the true difference is 0.20, p falls under
+   0.05 about 68 times in 100, and Inconclusive is the likely outcome otherwise.
+5. **S5. Haiku, L3 again.** Walk minus guided on D, decided by L3's registered rule: Confirmed if
+   the mean is at least -0.10 and the interval's lower end is above -0.27; Refuted if the mean is
+   at or below -0.27; Inconclusive otherwise. Expected: Confirmed, with a difference between 0.03
+   and 0.10.
+
+Reported with no verdict:
+
+- every reviewer's catches, false alarms at the same place and D, for every model;
+- P2 to P4 for the small model and L1, L2 and L4 for Haiku, each with the outcome its registered
+  rule would give, as a description;
+- calls and tokens per report for every reviewer, beside every comparison;
+- replies cut off at the limit or not parsed, per reviewer, and every comparison repeated without
+  the pairs in which a call of either reviewer compared was cut off or not parsed;
+- no comparison with a run of parts 1 to 4 gets a verdict, except S2a's fixed threshold of 0.42.
+
+### Done
+
+This part closes the question of the unplanned conflicts in the sound copies. Nothing is added
+after it, except, if wanted later, Fable's open and guided reviewers on the same pairs.

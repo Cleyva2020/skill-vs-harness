@@ -21,6 +21,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from skill_vs_harness import consistent
 from skill_vs_harness.client import (
     CallError,
     ClaudeSettings,
@@ -67,6 +68,11 @@ def main(argv: list[str] | None = None) -> None:
     make.add_argument("--fillers", type=int, required=True)
     make.add_argument("--prefix", required=True)
     make.add_argument("--out", type=Path, required=True)
+    make.add_argument(
+        "--consistent",
+        action="store_true",
+        help="part 5's generator: sound copies with no unplanned conflict (consistent.py)",
+    )
     run = sub.add_parser("run")
     run.add_argument("--pairs", type=Path, required=True)
     run.add_argument("--log", type=Path, required=True)
@@ -82,7 +88,8 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.command == "pairs":
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        pairs = make_pairs(args.n, args.seed, args.fillers, args.prefix)
+        generate = consistent.make_pairs if args.consistent else make_pairs
+        pairs = generate(args.n, args.seed, args.fillers, args.prefix)
         args.out.write_text("".join(json.dumps(pair_to_json(p)) + "\n" for p in pairs))
         print(f"{len(pairs)} pairs -> {args.out}")
         return

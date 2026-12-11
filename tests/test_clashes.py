@@ -1,6 +1,14 @@
 """Clashes between spans in a sound copy, found on small hand-made reports."""
 
-from skill_vs_harness.clashes import clashes, on_scored_link, start_and_end
+import pytest
+
+from skill_vs_harness.clashes import (
+    clashes,
+    conflicts,
+    implied_spread,
+    on_scored_link,
+    start_and_end,
+)
 from skill_vs_harness.reports import SETTINGS, Link, Pair, Report
 
 CLINIC = SETTINGS["clinic"]
@@ -78,3 +86,52 @@ def test_a_clash_touches_the_scored_link_only_when_they_share_a_span():
 
 def test_a_table_header_that_holds_digits_is_not_read_as_a_figure():
     assert start_and_end(row("Usual care", 43.9, 57.4)) == (43.9, 57.4)
+
+
+def test_randomised_groups_unequal_in_size_or_start_conflict():
+    found = conflicts(pair(rows=((50.0, 60.0), (42.0, 47.0))))  # 8.0 points apart at the start
+    assert found == {"imbalance": frozenset({"T1", "T2", "S1"})}
+    assert conflicts(pair(rows=((50.0, 60.0), (42.1, 47.1)))) == {}  # 7.9 points
+    self_selected = pair(random=False, strong=False, rows=((50.0, 60.0), (42.0, 47.0)))
+    assert conflicts(self_selected) == {}
+    uneven = pair()
+    spans = dict(
+        uneven.sound.spans, T2=uneven.sound.spans["T2"].replace("Enrolled: 120", "Enrolled: 80")
+    )
+    uneven = Pair("h-002", "clinic", "number", "claim", LINKS, Report("", spans), Report("", spans))
+    # |120 - 80| / sqrt(200) = 2.83, beyond 2.6
+    assert set(conflicts(uneven)) == {"imbalance"}
+
+
+def test_a_p_value_the_tables_changes_cannot_give_conflicts():
+    # changes 10 and 5 with 112 completed per group: p = 0.003 implies a spread of about 12.7
+    assert conflicts(pair()) == {}
+    found = conflicts(pair(rows=((50.0, 60.0), (50.0, 59.9))))  # 0.1 apart: a spread near 0.3
+    assert found == {"p misfit": frozenset({"T1", "T2", "S4"})}
+    assert implied_spread(0.003, [(120, 112, 50.0, 60.0), (120, 112, 50.0, 55.0)]) == (
+        pytest.approx(5 / (2.9677 * (2 / 112) ** 0.5), rel=1e-3)
+    )
+
+
+def test_an_outcome_the_tool_itself_produces_conflicts():
+    software = SETTINGS["software"]
+    spans = {
+        "S1": software["causal"]["evidence"]["strong"],
+        "S2": software["scope"]["evidence"]["strong"],
+        "S3": software["surrogate"]["evidence"]["weak"],
+        "S4": software["significance"]["evidence"].format(p="0.003"),
+        "S11": "The tool suggests comments on each code change.",
+        "T1": row("Review tool", 50.0, 60.0),
+        "T2": row("No tool", 50.0, 55.0),
+        "S5": "x 60.0.",
+        "S6": "x 5.0 points.",
+        "S7": software["significance"]["yes"],
+        "S8": software["causal"]["claim"]["strong"],
+        "S9": software["scope"]["claim"]["strong"],
+        "S10": software["surrogate"]["claim"]["weak"],
+    }
+    copy = Report("", spans)
+    tool = Pair("h-003", "software", "surrogate", "claim", LINKS, copy, copy)
+    assert conflicts(tool) == {"tool makes outcome": frozenset({"S11", "S3"})}
+    spans["S3"] = software["surrogate"]["evidence"]["strong"]
+    assert conflicts(tool) == {}
