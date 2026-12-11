@@ -986,9 +986,21 @@ parts 1 to 3, two reads found that some of those flags were fair:
   a limitation the copy states against its claim, ask for a standard the copy does not claim, or
   misread it.
 
-So "false alarm" has partly been the instrument's fault. This part asks the question again on
-sound copies built to show none of these forms: how often does a reviewer flag a claim that is
-sound to a careful reader, and what does the guide change?
+The six forms below sort the 96 stored sound copies into four groups. The open reviewers of
+Opus and Fable flagged the planted link of the sound copy in:
+
+| Sound copies | n | claude-opus-5-5 | claude-fable-5-2 |
+|---|---|---|---|
+| none of the six forms | 36 | 11 (0.31) | 9 (0.25) |
+| one of the three new forms, no old clash | 29 | 16 (0.55) | 15 (0.52) |
+| an old clash, not on the planted link | 15 | 4 (0.27) | 3 (0.20) |
+| an old clash on the planted link | 16 | 16 (1.00) | 13 (0.81) |
+
+So "false alarm" has partly been the instrument's fault: both models flag the planted link about
+twice as often when the copy holds a new form. But they also flag it in a quarter to a third of
+the copies that hold none of the six. This part asks the question again on sound copies built to
+show none of the forms: how often does a reviewer flag a claim that is sound to a careful reader,
+and what does the guide change?
 
 ### The six forms
 
@@ -1064,9 +1076,11 @@ All three new forms are real when the copies are read: the sizes and start gaps 
 - Commands: `python -m skill_vs_harness.run run --pairs results/part5/pairs.jsonl --log
   results/part5/<model>/log.jsonl --arms ... --send`, with `--unload` for the local model and
   `--claude <model id> --tool ...` for the Claude models.
-- The code that decides S1 to S5 and prints part 5's report is committed before the first request
-  of this part, with tests on simulated reviewers, and it reads only the pairs, the logs and the
-  labels of S1.
+- The code that decides S1 to S5 and prints part 5's report, `src/skill_vs_harness/part5_report.py`
+  with its tests on simulated reviewers in `tests/test_part5_report.py`, is committed with this
+  part, before its first request. It reads only the pairs, the logs, the stored main-run logs (for
+  the table under "Why") and the labels of S1, and writes `results/part5/report.md` and
+  `summary.json`. `make reproduce` rebuilds that report only once it is committed.
 
 ### Sizes
 
@@ -1099,8 +1113,9 @@ D, catch, false alarm at the same place, p (exact two-sided sign flip) and the 9
 interval over pairs are as in part 2, on the 96 part-5 pairs. A false-alarm rate is the share of
 the 96 sound copies in which some flag cites a span of the planted link.
 
-1. **S1. The instrument is sound.** Two readers classify each of Opus's open-reviewer false alarms
-   at the planted link by the rubric below, each without the other's labels. The unit is one sound
+1. **S1. When the copy holds nothing, what does the flag cite?** Two readers classify each of
+   Opus's open-reviewer false alarms at the planted link by the rubric below, each without the
+   other's labels. The unit is one sound
    copy flagged at the planted link; each finding that cites a span of that link gets a category,
    and the unit is A if any of them is A, otherwise the category of the first such finding.
    - A: the finding names a real inconsistency between spans of the copy;
@@ -1112,21 +1127,37 @@ the 96 sound copies in which some flag cites a span of the planted link.
    For the six forms above the readers use the thresholds in the table; by construction no sound
    copy holds them, so an A here is an inconsistency of some other kind. The two readers are two
    model sessions that share no context, each given only this rubric, the copy and the reply; a
-   person may stand in for either, and who read is recorded with the labels.
+   person may stand in for either, and who read is recorded with the labels. The labels go into
+   `results/part5/s1-labels.json` after Opus's open reviewer has run and before part 5's report is
+   built: `{"readers": {"1": who, "2": who}, "labels": {"1": {pair id: category}, "2": {...}}}`,
+   one category per unit for each reader.
    Confirmed if each reader puts fewer than 0.20 of the units in A; Refuted if each puts 0.20 or
    more; Inconclusive otherwise; Untestable if Opus's open reviewer raises fewer than 5 such false
    alarms. If S1 is not Confirmed, the false-alarm rates below are not read as reviewer error.
-   Expected: Confirmed.
-2. **S2. Without instructions, over-flagging survives a sound instrument, but smaller.** Opus's
-   open-reviewer false-alarm rate, with its interval.
-   - S2a, smaller: Confirmed if the interval's upper end is below 0.42, the rate on part 3's 65
-     clean copies (27 of 65); Refuted if its lower end is at or above 0.42; Inconclusive otherwise.
-   - S2b, still there: Confirmed if the interval's lower end is above 0.05; Refuted if its upper
-     end is at or below 0.05; Inconclusive otherwise.
-   Expected: both Confirmed, at about 0.22, the share of the 65 copies (14) whose flag was not A.
+   Expected: Confirmed. Reported with no verdict: each reader's split of the units over B, C, D
+   and E, and the share of units on which the two readers agree.
+2. **S2. Flagging without instructions does not wait for something to be wrong.** On sound copies
+   built to hold none of the six forms, Opus's open reviewer still flags the planted link in more
+   than a quarter of them. Confirmed if the 95% interval of its false-alarm rate lies wholly above
+   0.25; Refuted if it lies wholly below 0.25; Inconclusive otherwise. Expected: Confirmed, at
+   about 0.31, its rate on the 36 stored copies with none of the six forms (11 of 36). The other
+   reading: if the open reviewer's flags tracked real inconsistencies, its rate on copies with none
+   should fall well under 0.25. At 96 pairs the interval is about 0.09 either side of the rate, so
+   a true rate of 0.31 gives Confirmed only about 1 time in 4 and Inconclusive otherwise, and a
+   true rate of 0.18 gives Refuted a little under half the time.
+   Reported with no verdict beside it: the stored open reviewers' rates on the four groups of the
+   table under "Why", and the part-5 open false-alarm rate of the small model, Haiku and Sonnet.
+   Two forecasts were written before the run:
+   - 0.31: the stored rate on the 36 copies with none of the six forms, since those copies are
+     like the new ones in everything the forms measure.
+   - 0.18: written before the table above was counted, on the reasoning that the new copies also
+     remove the small chance imbalances and size gaps of randomised groups that drew requests for
+     adjustment, and that half of the stored flags on the 65 clean copies named a real
+     inconsistency.
 3. **S3. The guide removes it.** With the guide, Opus raises a false alarm on at most 2 of the 96
    sound copies and catches at least 94 of the 96 flaws. Confirmed if both hold; Refuted
-   otherwise. Expected: 0 and 96.
+   otherwise. Expected: 0 and 96. Nearly certain from part 3; it checks that the new copies did
+   not break the guided reviewer.
 4. **S4. The small model, P1 again.** Guided minus open on D, decided by P1's registered rule word
    for word: Confirmed if p is at least 0.05 and the mean is within 0.10 of zero; Refuted if p is
    under 0.05; Inconclusive otherwise. Expected: a difference of about +0.20 with the interval's
@@ -1147,7 +1178,8 @@ Reported with no verdict:
 - calls and tokens per report for every reviewer, beside every comparison;
 - replies cut off at the limit or not parsed, per reviewer, and every comparison repeated without
   the pairs in which a call of either reviewer compared was cut off or not parsed;
-- no comparison with a run of parts 1 to 4 gets a verdict, except S2a's fixed threshold of 0.42.
+- no comparison with a run of parts 1 to 4 gets a verdict; S2's line of 0.25 is fixed here and
+  is not recomputed from them.
 
 ### Done
 

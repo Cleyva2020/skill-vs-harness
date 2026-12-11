@@ -26,6 +26,7 @@ ARMS ?= open guided walk walk-map
 RUNS = $(filter-out results/part4% results/part5%,$(patsubst %/pairs.jsonl,%,$(wildcard results/*/pairs.jsonl)))
 # Part 4's report is rebuilt only once it is committed, so never while its run is unfinished.
 PART4 = $(shell git ls-tree --name-only HEAD results/part4/report.md 2>/dev/null)
+PART5_REPORT = $(shell git ls-tree --name-only HEAD $(PART5)/report.md 2>/dev/null)
 
 .PHONY: test lint pairs pairs-main pairs-part5 run send-pilot send-main send-claude check-settings reproduce
 
@@ -84,3 +85,4 @@ reproduce:
 	$(PY) -m skill_vs_harness.report $(RUNS) --figures figures
 	$(PY) -m skill_vs_harness.settings_check --out results/settings-check
 	$(if $(PART4),$(PY) -m skill_vs_harness.refine_report --dir results/part4)
+	$(if $(PART5_REPORT),$(PY) -m skill_vs_harness.part5_report --dir $(PART5))
