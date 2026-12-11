@@ -28,11 +28,12 @@ RUNS = $(filter-out results/part4% results/part5%,$(patsubst %/pairs.jsonl,%,$(w
 PART4 = $(shell git ls-tree --name-only HEAD results/part4/report.md 2>/dev/null)
 PART5_REPORT = $(shell git ls-tree --name-only HEAD $(PART5)/report.md 2>/dev/null)
 
-.PHONY: test lint pairs pairs-main pairs-part5 run send-pilot send-main send-claude check-settings reproduce
+.PHONY: test lint pairs pairs-main pairs-part5 run send-pilot send-main send-claude check-settings reproduce \
+	recount
 
 lint:
-	$(PY) -m ruff check src tests
-	$(PY) -m ruff format --check src tests
+	$(PY) -m ruff check src tests scripts
+	$(PY) -m ruff format --check src tests scripts
 
 test: lint
 	$(PY) -m pytest
@@ -86,3 +87,8 @@ reproduce:
 	$(PY) -m skill_vs_harness.settings_check --out results/settings-check
 	$(if $(PART4),$(PY) -m skill_vs_harness.refine_report --dir results/part4)
 	$(if $(PART5_REPORT),$(PY) -m skill_vs_harness.part5_report --dir $(PART5))
+
+# Recounts the registered results from the raw call logs with scripts/recount.py, which shares no
+# code with the package, and compares them with each run's summary.json.
+recount:
+	$(PY) scripts/recount.py

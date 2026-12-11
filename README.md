@@ -98,6 +98,11 @@ Every number is in [results/main/report.md](results/main/report.md) and, for eac
 `results/<model id>/report.md`, and for part 4 in
 [results/part4/report.md](results/part4/report.md), rebuilt from the committed call logs by
 `make reproduce`; the predictions and their rules are in [PREDICTIONS.md](PREDICTIONS.md).
+`make recount` recomputes the numbers behind P1 to P4, L1 to L4, R1 to R4 and part 5's
+predictions for the models that have run, and each run's main table, from the raw call logs with
+`scripts/recount.py`, which imports nothing from the package, and exits with an error if any
+differs from the stored `summary.json`; it does not cover the settings check, part 4's proposal
+prompts, the descriptions added after the results that no note registers, or the figures.
 
 ## Limitations
 
