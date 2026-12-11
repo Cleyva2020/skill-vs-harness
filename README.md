@@ -51,21 +51,23 @@ Three of the four registered predictions were refuted.
   and significance links. No reviewer clearly told broken arithmetic links from sound ones.
 - **With Claude models the program was no longer worse than the instructions, but not shown
   better** (L1, L3 confirmed). Walk's own list held 97% of the planted links for Haiku, 98% for
-  Sonnet and 100% for Opus, but the broken link was in the flawed copy's list in 71, 88 and 95 of
-  the 96 pairs. Walk minus guided was 0.16 [0.00, 0.31] for Haiku (p = 0.077), and 0.03 [-0.15,
-  0.19] without the 16 pairs whose clash touches the scored link; 0.03 [-0.03, 0.09] for Sonnet;
-  and 0.00 for Opus, where guided, walk and walk-map all scored 1.00, as they did on its 12 pilot
-  pairs, which shows the program no worse than the instructions, not better
+  Sonnet and 100% for Opus and Fable, but the broken link was in the flawed copy's list in 71, 88,
+  95 and 96 of the 96 pairs. Walk minus guided was 0.16 [0.00, 0.31] for Haiku (p = 0.077), and
+  0.03 [-0.15, 0.19] without the 16 pairs whose clash touches the scored link; 0.03 [-0.03, 0.09]
+  for Sonnet; and 0.00 for Opus and Fable, where guided, walk and walk-map all scored 1.00, as they
+  did on their 12 pilot pairs, which shows the program no worse than the instructions, not better
   ([figure](figures/models.png)).
 - **The flaw itself kept the broken link out of the list** for Haiku (L4, added after its pilot,
   confirmed: the broken link was in the sound copy's list only in 25 pairs and in the flawed
   copy's only in 1, p < 0.0001). For Sonnet, where L4 was expected to hold, it is inconclusive (7
-  against 1, p = 0.070); for Opus, as expected, too few pairs differ (1 against 0).
+  against 1, p = 0.070); for Opus, as expected, too few pairs differ (1 against 0); for Fable no
+  pair differs (0 against 0), which its rule reads as refuted.
 - **Guided still beat open, only by cutting false alarms** (L2 confirmed): the open reviewer
   caught all 96 flaws for every Claude model, so only false alarms could differ. They fell from 94
-  to 51 for Haiku, 63 to 6 for Sonnet and 47 to 0 for Opus.
+  to 51 for Haiku, 63 to 6 for Sonnet, 47 to 0 for Opus and 40 to 0 for Fable.
 - **A false alarm is a flag on a link the generator made sound**, yet walk-map's judge rejected the
-  weak surrogate claim in 6 of 8 for Haiku and 0 for Sonnet, and the strong scope claim in 4 and 2.
+  weak surrogate claim in 6 of 8 for Haiku and 0 for Sonnet, and the strong scope claim in 4 and 2;
+  for Opus and Fable it rejected no sound link.
   And because the generator draws the p-value, the start means and the changes independently, 31
   of the 96 sound copies show a clash between spans that a careful reader could fairly raise (22
   attribute any difference to the intervention beside p at or above 0.05, 9 are randomised with
@@ -73,14 +75,29 @@ Three of the four registered predictions were refuted.
   apart). In 16 the clash touches the scored link. The reviewers that read the whole report paid
   for it there: guided raised a false alarm at the scored link on 11 of those 16 for the small
   model and 14 for Haiku, against 36 and 37 of the other 80, while walk, whose judge sees two
-  sentences, raised 7 and 1, against 32 and 15; guided raised none for Opus. Without the 31 pairs,
-  or without the 16, every verdict stands except P1 on the 65 clash-free pairs (above), and
-  Haiku's walk minus guided falls from 0.16 to 0.09 and 0.03 (computed after the results; each
+  sentences, raised 7 and 1, against 32 and 15; guided raised none for Opus or Fable. Without the
+  31 pairs, or without the 16, every verdict stands except P1 on the 65 clash-free pairs (above),
+  and Haiku's walk minus guided falls from 0.16 to 0.09 and 0.03 (computed after the results; each
   run's report, "Clashes between spans in the sound copies").
+- **Part 4: the small model wrote its own rules** from a log of where it caught, missed or raised a
+  false alarm, one kind of flaw at a time, and a gate on other pairs kept a rule only if it helped
+  there. Of two arms, one gated on the score and one on false alarms alone, each kept one rule, the
+  same rule on number links. On the test pairs, whose settings no rule had seen, from no rules to
+  the final rules: R1 (the reviewer learns from its own log) is inconclusive, +0.08 [-0.02, +0.18],
+  p = 0.1621; R2 (what it learns is restraint) is confirmed, false alarms -0.25 [-0.32, -0.17]
+  against catches -0.17 [-0.24, -0.09]; R3 (text holds the judgment lessons only) is refuted,
+  +0.15 [+0.03, +0.26] (p = 0.0255) on the other four kinds against -0.06 [-0.25, +0.14] on scope
+  and surrogate; R4 is untestable, because the false-alarm arm kept the same rules as the other.
+  Computed after the results: with the final rules, 29 sound and 18 flawed test copies were cut off
+  at the reply limit of 800 tokens (14 and 7 with no rules), and 16 of those 29 sound copies cannot
+  be parsed, so they count as no false alarm. Without every pair that has a cut-off copy (156 of
+  216 kept) no verdict changes; without only those whose cut-off copy cannot be parsed (196 kept)
+  R3 reads inconclusive. The registered verdicts stand.
 
 Every number is in [results/main/report.md](results/main/report.md) and, for each Claude model, in
-`results/<model id>/report.md`, rebuilt from the committed call logs by `make reproduce`; the
-predictions and their rules are in [PREDICTIONS.md](PREDICTIONS.md).
+`results/<model id>/report.md`, and for part 4 in
+[results/part4/report.md](results/part4/report.md), rebuilt from the committed call logs by
+`make reproduce`; the predictions and their rules are in [PREDICTIONS.md](PREDICTIONS.md).
 
 ## Limitations
 
