@@ -1,7 +1,8 @@
 """The report of part 4 of PREDICTIONS.md: the four verdicts, one table of kinds by measurement, the
 rules themselves and the items reported with no verdict. It replays the run from its log and sends
 nothing: a stage or a measurement whose calls are not all in the log is reported as not complete,
-and nothing is decided on it.
+and nothing is decided on it. A last section, added after the run and not registered, counts the
+replies cut off at the reply limit and reads R1 to R3 again without the pairs they touch.
 
     python -m skill_vs_harness.refine_report --dir results/part4
 """
@@ -14,8 +15,8 @@ from collections import namedtuple
 from pathlib import Path
 
 from skill_vs_harness import refine
-from skill_vs_harness.client import Log
-from skill_vs_harness.harness import Harness, outcomes
+from skill_vs_harness.client import MAX_TOKENS, Log
+from skill_vs_harness.harness import COPIES, Harness, outcomes
 from skill_vs_harness.reports import KINDS, SETTINGS, pair_from_json
 from skill_vs_harness.scoring import bootstrap, sign_flip_p
 
@@ -23,6 +24,13 @@ ARMS = {"D": "D gate arm", "false alarm": "false-alarm gate arm"}
 JUDGMENT = ("scope", "surrogate")  # R3: where a written rule moved this model before
 OTHERS = tuple(k for k in KINDS if k not in JUDGMENT)
 GUIDE = "guide"  # the key of the hand-written guide among the sets of rules, which are tuples
+CUT = "length"  # the finish reason of a reply that reached the reply limit
+# Added after the run: R1 to R3 again, without every pair that has such a copy, as (cut off,
+# cannot be parsed), under no rules or the D gate arm's final rules.
+LEFT_OUT = {
+    "a cut-off copy": lambda cut, unparsed: cut,
+    "a cut-off copy that cannot be parsed": lambda cut, unparsed: cut and unparsed,
+}
 
 
 def replay(harness: Harness, gate: str, groups: dict) -> list[dict]:
@@ -57,6 +65,23 @@ def measure(harness: Harness, key: tuple | str, test: list) -> list | None:
         return refine.reviewed(harness, list(key), test)
     except refine.MissingCallError:
         return None
+
+
+def replies(harness: Harness, key: tuple | str, test: list) -> dict:
+    """Under one complete measurement, each test copy's reply: (pair, copy) to whether it was cut
+    off at the reply limit and whether it cannot be parsed."""
+    found = {}
+    for pair in test:
+        for copy in COPIES:
+            report = getattr(pair, copy)
+            if key == GUIDE:
+                (record,) = harness.records("guided", pair, copy)
+            else:
+                prompt = refine.reviewer_prompt(list(key), report.text)
+                record = harness.call("open", pair, copy, prompt, {"spans": list(report.spans)})
+            cut, unparsed = record["finish_reason"] == CUT, record["status"] == "unparsed"
+            found[pair.pair_id, copy] = (cut, unparsed)
+    return found
 
 
 def reading(pairs: list, values: list[int]) -> dict:
@@ -145,8 +170,9 @@ def mean_d(found: list) -> float:
 
 
 # The run as far as its log holds it. `accepted` maps (kind, rules before, rules after) to the
-# arms that accept that rule there; `names` labels every set of rules measured.
-Run = namedtuple("Run", "test stages agrees finals accepted measured shown names")
+# arms that accept that rule there; `names` labels every set of rules measured; `replies` holds,
+# for each complete measurement, whether each test copy's reply was cut off or cannot be parsed.
+Run = namedtuple("Run", "test stages agrees finals accepted measured shown names replies")
 
 
 def replayed(folder: Path) -> Run:
@@ -174,7 +200,8 @@ def replayed(folder: Path) -> Run:
     measured = {key: measure(harness, key, test) for key in labels}
     shown = {key: found for key, found in measured.items() if found is not None}
     names = {key: " = ".join(label) for key, label in labels.items()}
-    return Run(test, stages, agrees, finals, accepted, measured, shown, names)
+    cut = {key: replies(harness, key, test) for key in shown}
+    return Run(test, stages, agrees, finals, accepted, measured, shown, names, cut)
 
 
 def listing(title: str, items: list[str], empty: str) -> list[str]:
@@ -313,16 +340,140 @@ def causal_split(run: Run) -> list[str]:
     return listing(title, lines, "No measurement is complete on the test pairs.")
 
 
+def without(run: Run, hit, after: tuple | None) -> tuple[list, dict]:
+    """The test pairs with no copy that `hit` marks under no rules or the rules `after`, and every
+    measurement on those pairs."""
+    dropped = {
+        pair_id
+        for key in ((), after)
+        for (pair_id, _), reply in run.replies.get(key, {}).items()
+        if hit(*reply)
+    }
+    keep = [i for i, p in enumerate(run.test) if p.pair_id not in dropped]
+    measured = {k: found and [found[i] for i in keep] for k, found in run.measured.items()}
+    return [run.test[i] for i in keep], measured
+
+
+def cut_offs(run: Run, verdicts: dict) -> tuple[list[str], dict]:
+    """The test copies cut off at the reply limit in each complete measurement, and R1 to R3 without
+    the pairs they touch: figures only, for the registered verdicts stand."""
+    lines, counted = ["### Replies cut off at the reply limit", ""], {"copies": {}, "left_out": {}}
+    if not run.replies:
+        return [*lines, "No measurement is complete on the test pairs.", ""], counted
+    lines += [
+        f"A reply that reaches the limit of {MAX_TOKENS['open']} tokens is cut off. Under the "
+        "registered rule a reply that cannot be parsed raises no flag, so a cut-off sound copy "
+        "that cannot be parsed counts as no false alarm; a cut-off reply that can be parsed keeps "
+        "the flags written before the cut. Test copies cut off, with how many of them cannot be "
+        "parsed, and the copies that cannot be parsed though not cut off:",
+        "",
+        "| measurement | sound copies cut off | flawed copies cut off | not parsed, not cut off |",
+        "|---|---|---|---|",
+    ]
+    for key, found in run.replies.items():
+        counts = {}
+        for copy in COPIES:
+            mine = [reply for (_, c), reply in found.items() if c == copy]
+            cut, both = sum(c for c, _ in mine), sum(c and u for c, u in mine)
+            alone = sum(u and not c for c, u in mine)
+            counts[copy] = {"cut_off": cut, "unparsed": both, "unparsed_not_cut_off": alone}
+        cells = [f"{counts[c]['cut_off']} ({counts[c]['unparsed']} unparsed)" for c in COPIES]
+        rest = ", ".join(f"{c} {counts[c]['unparsed_not_cut_off']}" for c in COPIES)
+        lines += [f"| {run.names[key]} | {cells[0]} | {cells[1]} | {rest} |"]
+        counted["copies"][run.names[key]] = counts
+    lines += [""]
+    for label, hit in LEFT_OUT.items():
+        kept, measured = without(run, hit, run.finals["D"])
+        lines += [
+            f"R1 to R3 with every pair left out that has {label} under no rules or the D gate "
+            f"arm's final rules: {len(kept)} of {len(run.test)} pairs kept.",
+            "",
+        ]
+        if not kept:
+            lines += ["No pair is left.", ""]
+            continue
+        found = decide(kept, measured, run.finals)
+        for name in ("R1", "R2", "R3"):
+            lines += [f"- {name} would read {found[name][0]}."]
+            lines += [f"  - {k}: {fmt(r)}" for k, r in found[name][1].items()]
+        differ = [
+            f"{name} would read {found[name][0]} instead of {verdicts[name][0]}"
+            for name in ("R1", "R2", "R3")
+            if found[name][0] != verdicts[name][0]
+        ]
+        said = "; ".join(differ) if differ else "no verdict would read differently"
+        lines += ["", f"On these pairs {said}; the registered verdicts above stand.", ""]
+        counted["left_out"][label] = {"kept": len(kept)} | {
+            name: found[name][0] for name in ("R1", "R2", "R3")
+        }
+    return lines, counted
+
+
+def repeats(run: Run) -> list[str]:
+    """Candidates that repeat, word for word, a rule their arm already holds."""
+    found: dict = {}
+    for gate, done in run.stages.items():
+        for before, stage in zip([{"rules": []}, *done], done, strict=False):
+            if stage["candidate"] in before["rules"]:
+                first = next(s["kind"] for s in done if stage["candidate"] in s["rules"])
+                entry = (
+                    f"At the {stage['kind']} stage the proposal repeated the {first} stage's rule "
+                    "word for word, so that gate tested a list holding the same rule twice"
+                )
+                found.setdefault(entry, []).append(ARMS[gate])
+    items = [f"- {entry}: in the {' and the '.join(arms)}." for entry, arms in found.items()]
+    return listing("### Candidates that repeat a rule already held", items, "None.")
+
+
+def flags_per_report(run: Run) -> list[str]:
+    """False flags per sound report, at any place, with no rules and with each arm's final rules."""
+    title, none = "### False flags per sound report", run.measured.get(())
+    finals = [
+        key
+        for key in dict.fromkeys(run.finals.values())
+        if key and run.measured.get(key) is not None
+    ]
+    if none is None or not finals:
+        return listing(title, [], "No final rules holding a rule are measured beside no rules.")
+
+    def level(found: list) -> str:
+        r = reading(run.test, [o.false_flags for o in found])
+        return f"{r['mean']:.2f} [{r['ci'][0]:.2f}, {r['ci'][1]:.2f}]"
+
+    items = [f"- {run.names[()]}: {level(none)}"]
+    for key in finals:
+        moved = change(run.test, none, run.measured[key], "false_flags")
+        items += [
+            f"- {run.names[key]}: {level(run.measured[key])}; "
+            f"the change from no rules: {fmt(moved)}"
+        ]
+        kept, measured = without(run, LEFT_OUT["a cut-off copy"], key)
+        if kept:
+            moved = change(kept, measured[()], measured[key], "false_flags")
+            items += [f"  - with every pair left out that has a cut-off copy: {fmt(moved)}"]
+    head = "Flags on the sound copy at any place, not only at the scored link, per test pair:"
+    return [title, "", head, "", *items, ""]
+
+
+def added(run: Run, verdicts: dict) -> tuple[list[str], dict]:
+    """The section added after the run, not registered, and its figures for the summary."""
+    lines, counted = cut_offs(run, verdicts)
+    lines = ["## Added after the run, not registered", "", *lines]
+    return [*lines, *repeats(run), *flags_per_report(run)], counted
+
+
 def report(folder: Path, main: Path) -> tuple[str, dict]:
     run = replayed(folder)
     verdicts = decide(run.test, run.measured, run.finals)
     lines = [*header(run, verdicts), *table(run), *rule_lines(run), *disagreements(run)]
-    lines += [*gained(run, main), *causal_split(run)]
+    extra, counted = added(run, verdicts)
+    lines += [*gained(run, main), *causal_split(run), *extra]
     summary = {
         "stages": run.stages,
         "run_json_agrees": run.agrees,
         "measured": {run.names[k]: found is not None for k, found in run.measured.items()},
         "verdicts": {name: {"verdict": v, "readings": r} for name, (v, r) in verdicts.items()},
+        "added_after_the_run": counted,
     }
     return "\n".join(lines), summary
 

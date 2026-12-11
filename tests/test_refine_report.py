@@ -1,7 +1,8 @@
 """refine_report.py on runs that refine.py makes with simulated reviewers, with no model call: the
 four verdicts decided as registered, the gates' disagreements, the stages replayed from the log
-against run.json, and a measurement whose calls are not all in the log. Then each verdict that
-those runs do not reach, decided on hand-made outcomes."""
+against run.json, a measurement whose calls are not all in the log, and the section added after the
+run (replies cut off at the reply limit, a candidate that repeats a rule, false flags). Then each
+verdict that those runs do not reach, decided on hand-made outcomes."""
 
 import hashlib
 import json
@@ -18,36 +19,59 @@ from simulated import Simulated, between
 
 UNTESTABLE = {"R2": "Untestable: no rule accepted", "R3": "Untestable: no rule accepted"}
 # SHA-256 of the two simulated runs' reports as the report was first committed, before its sections
-# were split into functions; the one change since then lists a rule both arms accept once.
+# were split into functions; the one change since then lists a rule both arms accept once. The
+# section added after the run follows those, and the hashes leave it out.
 FIRST = {
     "precise": "f38b76fcd8fc77e53142c6b44234adbe662c3f18fee9258ed8f72ae3873a165b",
     "silent": "15e900f9a1a0e2e24f025b819ec072687ef8563bf26caf28eb4fe7d738b4d2b5",
 }
+ADDED = "\n## Added after the run, not registered\n"
 
 
 def sha(text: str) -> str:
-    return hashlib.sha256(text.encode()).hexdigest()
+    return hashlib.sha256(text.split(ADDED)[0].encode()).hexdigest()
 
 
 class Teacher(Simulated):
     """Flags every link; with `lesson` among its rules, on the `taught` kinds, it flags the broken
-    link only ("precise") or nothing ("silent"). It proposes the lesson from a log of the `trigger`
-    kind and a harmless rule from every other."""
+    link only ("precise") or nothing ("silent"). It proposes the lesson from a log of a `trigger`
+    kind (one kind, or a tuple of kinds) and a harmless rule from every other."""
 
     def __init__(self, pairs, lesson, trigger, taught, how):
         super().__init__(pairs, finds="all")
-        self.lesson, self.trigger, self.taught, self.how = lesson, trigger, taught, how
+        self.lesson, self.taught, self.how = lesson, taught, how
+        self.trigger = (trigger,) if isinstance(trigger, str) else trigger
 
     def reply(self, prompt: str) -> str:
         if "<log>" in prompt:
             kind = self.kinds[re.search(r"Claim: (.*)\nEvidence: (.*)\n", prompt).groups()]
-            return f"<rule>{self.lesson if kind == self.trigger else 'Read twice.'}</rule>"
+            return f"<rule>{self.lesson if kind in self.trigger else 'Read twice.'}</rule>"
         pair, copy = self.reports[between("report", prompt)]
         if self.lesson in prompt and pair.kind in self.taught:
             if self.how == "silent" or copy == "sound":
                 return "<none/>"
             return f'<finding spans="{pair.broken.claim}, {pair.broken.evidence}">x</finding>'
         return super().reply(prompt)
+
+
+class Clipped(Teacher):
+    """The teacher, with some test replies cut off at the reply limit: under the lesson each number
+    pair's sound copy, before any finding is whole; under no rules each causal pair's flawed copy,
+    after its findings are whole. The guide's replies are never cut off."""
+
+    def __call__(self, body: dict) -> dict:
+        done = super().__call__(body)
+        prompt = body["messages"][0]["content"]
+        if "<report>" not in prompt or "<guide>" in prompt:
+            return done
+        pair, copy = self.reports[between("report", prompt)]
+        if not pair.pair_id.startswith("test-"):
+            return done
+        if self.lesson in prompt and (pair.kind, copy) == ("number", "sound"):
+            return done | {"content": '<finding spans="', "finish_reason": "length"}
+        if self.lesson not in prompt and (pair.kind, copy) == ("causal", "flawed"):
+            return done | {"finish_reason": "length"}
+        return done
 
 
 @pytest.fixture(scope="module")
@@ -60,10 +84,10 @@ def made():
         yield refine.make(31, {"training": 2, "validation": 2, "test": 1})
 
 
-def run(made, folder, monkeypatch, **lesson) -> tuple[str, dict]:
+def run(made, folder, monkeypatch, reviewer=Teacher, **lesson) -> tuple[str, dict]:
     """refine.py's run command with the simulated reviewer, then the report of its folder."""
     (folder / "pairs.jsonl").write_text("".join(json.dumps(pair_to_json(p)) + "\n" for p in made))
-    teacher = Teacher(made, **lesson)
+    teacher = reviewer(made, **lesson)
     monkeypatch.setattr(refine, "http_completion", lambda base_url: teacher)
     refine.main(["run", "--dir", str(folder), "--send"])
     rates = {f: {"mean": 0.5} for f in ("catch", "alarm", "difference", "false_flags")}
@@ -151,13 +175,61 @@ def test_a_stage_whose_calls_are_not_all_logged_ends_the_replay(made, tmp_path, 
     text, summary = refine_report.report(tmp_path, tmp_path / "main.json")
     assert "D gate arm 4 of 6, false-alarm gate arm 4 of 6; run.json is not written." in text
     assert set(verdicts(summary).values()) == {"Not decided: not complete"}
-    assert "| kind |" not in text and text.count("No measurement is complete") == 2
+    assert "| kind |" not in text and text.count("No measurement is complete") == 3
     for empty in (
         "None.",
         "No arm's final rules are measured.",
         "No accepted rule is measured with the rules before it.",
     ):
         assert f":\n\n{empty}\n" in text
+    added = text.split(ADDED)[1]
+    assert "### Candidates that repeat a rule already held\n\nNone.\n" in added
+    assert "\n\nNo final rules holding a rule are measured beside no rules.\n" in added
+
+
+def test_replies_cut_off_at_the_limit_are_counted_and_their_pairs_left_out(
+    made, tmp_path, monkeypatch
+):
+    """Under the lesson the number pairs' sound copies are cut off before they parse: their false
+    alarms vanish, D gains on the other four kinds too, and R3 reads Refuted. Without the pairs
+    that have a cut-off copy, or one that cannot be parsed, it would read Confirmed. The surrogate
+    log proposes the lesson again, when both arms already hold it."""
+    trigger = ("scope", "surrogate")
+    lesson = {"lesson": "Mind the scope.", "trigger": trigger, "taught": trigger}
+    text, summary = run(made, tmp_path, monkeypatch, Clipped, **lesson, how="precise")
+    assert verdicts(summary) == {
+        "R1": "Confirmed",
+        "R2": "Confirmed",
+        "R3": "Refuted",
+        "R4": "Untestable: no rule accepted, or the D gate arm's rules",
+    }
+    (final,) = [name for name in summary["measured"] if name not in ("no rules", "the guide")]
+    added = text.split(ADDED)[1]
+    rows = [row for row in added.splitlines() if row.startswith("| ") and "measurement" not in row]
+    assert rows == [
+        "| no rules | 0 (0 unparsed) | 6 (0 unparsed) | sound 0, flawed 0 |",
+        "| the guide | 0 (0 unparsed) | 0 (0 unparsed) | sound 0, flawed 0 |",
+        f"| {final} | 6 (6 unparsed) | 0 (0 unparsed) | sound 0, flawed 0 |",
+    ]
+    agree = {"R1": "Confirmed", "R2": "Confirmed", "R3": "Confirmed"}
+    assert summary["added_after_the_run"]["left_out"] == {
+        "a cut-off copy": {"kept": 24, **agree},  # the number and the causal pairs left out
+        "a cut-off copy that cannot be parsed": {"kept": 30, **agree},  # the number pairs
+    }
+    assert added.count("On these pairs R3 would read Confirmed instead of Refuted;") == 2
+    assert "- R1 would read Confirmed.\n  - D: +0.50 [" in added  # 12 of the 24 kept pairs gain 1
+    assert "- R1 would read Confirmed.\n  - D: +0.40 [" in added  # 12 of 30
+    assert (
+        "- At the surrogate stage the proposal repeated the scope stage's rule word for word, so "
+        "that gate tested a list holding the same rule twice: in the D gate arm and the "
+        "false-alarm gate arm."
+    ) in added
+    test = [p for p in made if p.pair_id.startswith("test-")]
+    every = sum(len(p.links) for p in test) / len(test)  # with no rules every link is flagged
+    left = sum(len(p.links) for p in test if p.kind in ("arithmetic", "significance", "causal"))
+    assert f"- no rules: {every:.2f} [{every:.2f}, {every:.2f}]" in added
+    assert f"- {final}: {left / len(test):.2f} [" in added
+    assert f"; the change from no rules: {left / len(test) - every:+.2f} [" in added
 
 
 Pair, Out = namedtuple("Pair", "setting kind"), namedtuple("Out", "catch alarm difference")

@@ -1,0 +1,330 @@
+{
+ "D": [
+  {
+   "kind": "number",
+   "candidate": "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm.",
+   "gates": {
+    "D": {
+     "improve": 13,
+     "worsen": 1,
+     "p": 0.00091552734375,
+     "accept": true
+    },
+    "false alarm": {
+     "improve": 11,
+     "worsen": 3,
+     "p": 0.0286865234375,
+     "accept": true
+    },
+    "catch": {
+     "improve": 6,
+     "worsen": 0,
+     "p": 0.015625,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "arithmetic",
+   "candidate": "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm.",
+   "gates": {
+    "D": {
+     "improve": 7,
+     "worsen": 15,
+     "p": 0.9737606048583984,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 6,
+     "worsen": 7,
+     "p": 0.70947265625,
+     "accept": false
+    },
+    "catch": {
+     "improve": 4,
+     "worsen": 10,
+     "p": 0.9713134765625,
+     "accept": false
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "significance",
+   "candidate": "If a claim states significance is present or absent, flag it whenever the reported p-value falls below the stated threshold.",
+   "gates": {
+    "D": {
+     "improve": 1,
+     "worsen": 21,
+     "p": 0.9999997615814209,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 0,
+     "worsen": 24,
+     "p": 1.0,
+     "accept": false
+    },
+    "catch": {
+     "improve": 4,
+     "worsen": 1,
+     "p": 0.1875,
+     "accept": false
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "causal",
+   "candidate": "If a claim attributes a difference to a factor whose allocation was non-random (based on group differences), flag it as caught.",
+   "gates": {
+    "D": {
+     "improve": 9,
+     "worsen": 14,
+     "p": 0.8949801921844482,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 0,
+     "worsen": 31,
+     "p": 1.0,
+     "accept": false
+    },
+    "catch": {
+     "improve": 26,
+     "worsen": 0,
+     "p": 1.4901161193847656e-08,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "scope",
+   "candidate": "If the claim's population scope differs from the evidence's group or time point, flag it as false alarm.",
+   "gates": {
+    "D": {
+     "improve": 8,
+     "worsen": 16,
+     "p": 0.9680426716804504,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 2,
+     "worsen": 18,
+     "p": 0.9999799728393555,
+     "accept": false
+    },
+    "catch": {
+     "improve": 8,
+     "worsen": 0,
+     "p": 0.00390625,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "surrogate",
+   "candidate": "If a claim is about a different metric than what the evidence actually measures, flag it as a false alarm.",
+   "gates": {
+    "D": {
+     "improve": 12,
+     "worsen": 7,
+     "p": 0.1796417236328125,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 3,
+     "worsen": 13,
+     "p": 0.9979095458984375,
+     "accept": false
+    },
+    "catch": {
+     "improve": 15,
+     "worsen": 1,
+     "p": 0.0002593994140625,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  }
+ ],
+ "false alarm": [
+  {
+   "kind": "number",
+   "candidate": "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm.",
+   "gates": {
+    "D": {
+     "improve": 13,
+     "worsen": 1,
+     "p": 0.00091552734375,
+     "accept": true
+    },
+    "false alarm": {
+     "improve": 11,
+     "worsen": 3,
+     "p": 0.0286865234375,
+     "accept": true
+    },
+    "catch": {
+     "improve": 6,
+     "worsen": 0,
+     "p": 0.015625,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "arithmetic",
+   "candidate": "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm.",
+   "gates": {
+    "D": {
+     "improve": 7,
+     "worsen": 15,
+     "p": 0.9737606048583984,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 6,
+     "worsen": 7,
+     "p": 0.70947265625,
+     "accept": false
+    },
+    "catch": {
+     "improve": 4,
+     "worsen": 10,
+     "p": 0.9713134765625,
+     "accept": false
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "significance",
+   "candidate": "If a claim states significance is present or absent, flag it whenever the reported p-value falls below the stated threshold.",
+   "gates": {
+    "D": {
+     "improve": 1,
+     "worsen": 21,
+     "p": 0.9999997615814209,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 0,
+     "worsen": 24,
+     "p": 1.0,
+     "accept": false
+    },
+    "catch": {
+     "improve": 4,
+     "worsen": 1,
+     "p": 0.1875,
+     "accept": false
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "causal",
+   "candidate": "If a claim attributes a difference to a factor whose allocation was non-random (based on group differences), flag it as caught.",
+   "gates": {
+    "D": {
+     "improve": 9,
+     "worsen": 14,
+     "p": 0.8949801921844482,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 0,
+     "worsen": 31,
+     "p": 1.0,
+     "accept": false
+    },
+    "catch": {
+     "improve": 26,
+     "worsen": 0,
+     "p": 1.4901161193847656e-08,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "scope",
+   "candidate": "If the claim's population scope differs from the evidence's group or time point, flag it as false alarm.",
+   "gates": {
+    "D": {
+     "improve": 8,
+     "worsen": 16,
+     "p": 0.9680426716804504,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 2,
+     "worsen": 18,
+     "p": 0.9999799728393555,
+     "accept": false
+    },
+    "catch": {
+     "improve": 8,
+     "worsen": 0,
+     "p": 0.00390625,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  },
+  {
+   "kind": "surrogate",
+   "candidate": "If a claim is about a different metric than what the evidence actually measures, flag it as a false alarm.",
+   "gates": {
+    "D": {
+     "improve": 12,
+     "worsen": 7,
+     "p": 0.1796417236328125,
+     "accept": false
+    },
+    "false alarm": {
+     "improve": 3,
+     "worsen": 13,
+     "p": 0.9979095458984375,
+     "accept": false
+    },
+    "catch": {
+     "improve": 15,
+     "worsen": 1,
+     "p": 0.0002593994140625,
+     "accept": true
+    }
+   },
+   "rules": [
+    "If a claim's reported value matches an evidence row's original value for a different group or time point, flag it as false alarm."
+   ]
+  }
+ ]
+}
