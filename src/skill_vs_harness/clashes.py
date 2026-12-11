@@ -21,10 +21,10 @@ reviewers' false alarms found after the Claude runs (part 5 of PREDICTIONS.md):
 - `imbalance`: groups assigned at random whose start means differ by 8 points or more, or whose
   sizes split further from 1:1 than chance allows, |n1 - n2| / sqrt(n1 + n2) of 2.6 or more.
   Spans: both table rows and the sentence saying how the groups were formed.
-- `p misfit`: a p-value that cannot follow from the table. A two-sided p and the two groups'
-  changes and numbers completed imply a spread (standard deviation) of change per participant;
-  outside 3 to 50 points on the 0 to 100 scale, the p-value does not fit. Spans: both table rows
-  and the p-value sentence.
+- `p misfit`: a p-value that would need a spread of change per participant under 3 or over 50
+  points. A two-sided p and the two groups' changes and numbers completed imply a spread (standard
+  deviation) of change per participant, in the outcome's own unit; the band is a judgement about
+  what is plausible. Spans: both table rows and the p-value sentence.
 - `tool makes outcome`: an outcome that counts review comments beside a sentence saying the tool
   itself suggests comments. Spans: those two sentences.
 

@@ -981,8 +981,8 @@ parts 1 to 3, two reads found that some of those flags were fair:
 - On the 65 sound copies with none of those three, the open reviewer of claude-opus-5-5 still
   flagged the planted link in 27 and claude-fable-5-2 in 24. Read by a rubric fixed before
   labelling, about half of those flags name a real inconsistency of three more forms: randomised
-  groups unequal in size or start, a p-value the table's changes cannot give, and an outcome that
-  counts review comments beside a sentence saying the tool suggests comments. The other half count
+  groups unequal in size or start, a p-value that would need a spread of change per participant
+  under 3 or over 50 points, and an outcome that counts review comments beside a sentence saying the tool suggests comments. The other half count
   a limitation the copy states against its claim, ask for a standard the copy does not claim, or
   misread it.
 
@@ -1020,6 +1020,15 @@ last three were fixed before the open reviewers' flags were labelled.
 | imbalance | groups formed at random, start means 8 or more points apart, or sizes with \|n1 - n2\| / sqrt(n1 + n2) of 2.6 or more | both rows, how groups were formed |
 | p misfit | the spread of change per participant that p, the two changes and the numbers completed imply (two-sided z-test) is outside 3 to 50 points | both rows, p-value sentence |
 | tool makes outcome | the outcome counts review comments and a sentence says the tool suggests comments | those two sentences |
+
+The p-misfit count depends on choices: it reads "numbers completed" as the table's second count
+column (Completed, Tested, Measured or Reporting; 31 copies; 30 if the enrolled numbers are used);
+10 copies imply a spread under 3 and 21 over 50; four sit on the band's edge once the rounding of
+the printed p and means is allowed for (main-073, 084, 089, 093, all counted; three uncounted
+copies, main-042, 059 and 077, could cross the edge the other way); and a band of 2 to 60 would keep
+25. "Points" are the outcome's own unit, which in the farm setting is a grain yield in hundreds of
+kilograms per hectare or a plant height in centimetres and not a 0 to 100 score, so the band is a
+judgement about plausibility there as elsewhere.
 
 On the 96 stored main-run sound copies: attributed 22, start gap 9, change gap 8, imbalance 25, p
 misfit 31, tool makes outcome 9; 60 copies show at least one. Of the 65 copies with none of the
