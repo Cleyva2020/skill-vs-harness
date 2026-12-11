@@ -101,12 +101,14 @@ def test_a_reviewer_that_flags_every_link_confirms_s2_and_refutes_s3(tmp_path):
     assert summary["S1"] == {"units": 24, "verdict": "Not decided: no labels yet"}
 
 
-def test_s2_is_inconclusive_when_the_interval_spans_a_quarter(tmp_path):
-    loud = {p.pair_id for p in PAIRS[::4]}  # 6 of 24, a rate of 0.25
-    part5 = setup(tmp_path, opus=Some(PAIRS, loud))
-    s2 = analyse(part5, tmp_path)["S2"]
-    assert s2["sum"] == 6 and s2["ci"][0] < 0.25 < s2["ci"][1]
-    assert s2["verdict"] == "Inconclusive"
+def test_s2_is_decided_against_one_in_ten(tmp_path):
+    for every, flagged, verdict in ((8, 3, "Inconclusive"), (2, 12, "Confirmed")):
+        loud = {p.pair_id for p in PAIRS[::every]}  # 3 of 24 (0.125), then 12 of 24 (0.50)
+        run = tmp_path / str(every)
+        part5 = setup(run, models=("claude-opus-5-5",), opus=Some(PAIRS, loud), stored=False)
+        s2 = analyse(part5, run)["S2"]
+        assert s2["sum"] == flagged and s2["verdict"] == verdict
+        assert (s2["ci"][0] < 0.10 < s2["ci"][1]) == (verdict == "Inconclusive")
 
 
 def test_s1_follows_both_readers_and_reports_the_split_and_agreement(tmp_path):

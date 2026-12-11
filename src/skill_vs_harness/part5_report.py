@@ -54,7 +54,7 @@ GROUPS = (
     "an old clash on the planted link",
 )
 CATEGORIES = ("A", "B", "C", "D", "E")
-S2_LINE, S1_SHARE, S1_LEAST = 0.25, 0.20, 5
+S2_LINE, S1_SHARE, S1_LEAST = 0.10, 0.20, 5
 CUT_OFF = ("length", "max_tokens")
 
 

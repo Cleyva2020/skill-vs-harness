@@ -996,6 +996,10 @@ Opus and Fable flagged the planted link of the sound copy in:
 | an old clash, not on the planted link | 15 | 4 (0.27) | 3 (0.20) |
 | an old clash on the planted link | 16 | 16 (1.00) | 13 (0.81) |
 
+In plain words: Opus's rate rises from 0.31 with nothing of the six wrong, to 0.55 with a new form,
+to 1.00 with an old clash on the planted link, and Fable's follows it; the groups were formed after
+the flags were seen, so this is a description, not a test.
+
 So "false alarm" has partly been the instrument's fault: both models flag the planted link about
 twice as often when the copy holds a new form. But they also flag it in a quarter to a third of
 the copies that hold none of the six. This part asks the question again on sound copies built to
@@ -1138,16 +1142,18 @@ the 96 sound copies in which some flag cites a span of the planted link.
    and E, and the share of units on which the two readers agree.
 2. **S2. Flagging without instructions does not wait for something to be wrong.** On sound copies
    built to hold none of the six forms, Opus's open reviewer still flags the planted link in more
-   than a quarter of them. Confirmed if the 95% interval of its false-alarm rate lies wholly above
-   0.25; Refuted if it lies wholly below 0.25; Inconclusive otherwise. Expected: Confirmed, at
-   about 0.31, its rate on the 36 stored copies with none of the six forms (11 of 36). The other
-   reading: if the open reviewer's flags tracked real inconsistencies, its rate on copies with none
-   should fall well under 0.25. At 96 pairs the interval is about 0.09 either side of the rate, so
-   a true rate of 0.31 gives Confirmed only about 1 time in 4 and Inconclusive otherwise, and a
-   true rate of 0.18 gives Refuted a little under half the time.
+   than one in ten. Confirmed if the 95% interval of its false-alarm rate lies wholly above 0.10;
+   Refuted if it lies wholly below 0.10; Inconclusive otherwise. Expected: Confirmed. Refuted would
+   mean that on copies with nothing wrong the uninstructed reviewer is nearly silent, so its old
+   flags were about the copies, not about the reviewer. Power, from the exact binomial over the 97
+   possible counts with the report's own interval: Confirmed needs 17 or more of the 96 and Refuted
+   4 or fewer. A true rate of 0.31 gives Confirmed 999 times in 1,000; a true rate of 0.18 gives
+   Confirmed 57 times in 100 and Inconclusive otherwise; a true rate of 0.10 gives Inconclusive 95
+   times in 100.
    Reported with no verdict beside it: the stored open reviewers' rates on the four groups of the
    table under "Why", and the part-5 open false-alarm rate of the small model, Haiku and Sonnet.
-   Two forecasts were written before the run:
+   The estimate and its interval are the result to quote. Two forecasts were written before the
+   run, and they are scored by which is nearer the estimate:
    - 0.31: the stored rate on the 36 copies with none of the six forms, since those copies are
      like the new ones in everything the forms measure.
    - 0.18: written before the table above was counted, on the reasoning that the new copies also
@@ -1178,7 +1184,7 @@ Reported with no verdict:
 - calls and tokens per report for every reviewer, beside every comparison;
 - replies cut off at the limit or not parsed, per reviewer, and every comparison repeated without
   the pairs in which a call of either reviewer compared was cut off or not parsed;
-- no comparison with a run of parts 1 to 4 gets a verdict; S2's line of 0.25 is fixed here and
+- no comparison with a run of parts 1 to 4 gets a verdict; S2's line of 0.10 is fixed here and
   is not recomputed from them.
 
 ### Done
