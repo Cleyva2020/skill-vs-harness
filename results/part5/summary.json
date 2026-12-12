@@ -1,12 +1,72 @@
 {
  "S1": {
-  "verdict": "Not decided: Opus's open reviewer has not run"
+  "agreement": 0.8275862068965517,
+  "readers": {
+   "1": {
+    "share_a": 0.0,
+    "split": {
+     "A": 0,
+     "B": 7,
+     "C": 14,
+     "D": 2,
+     "E": 6
+    },
+    "who": "a claude-opus-5-5 session given only the registered rubric, the copy and the reply"
+   },
+   "2": {
+    "share_a": 0.0,
+    "split": {
+     "A": 0,
+     "B": 4,
+     "C": 16,
+     "D": 3,
+     "E": 6
+    },
+    "who": "a claude-sonnet-5-5 session given only the registered rubric, the copy and the reply"
+   }
+  },
+  "units": 29,
+  "verdict": "Confirmed"
  },
  "S2": {
-  "verdict": "Not decided: Opus's open reviewer has not run"
+  "ci": [
+   0.20833333333333334,
+   0.3958333333333333
+  ],
+  "mean": 0.3020833333333333,
+  "n": 96,
+  "sum": 29,
+  "verdict": "Confirmed",
+  "without": {
+   "ci": [
+    0.20833333333333334,
+    0.3958333333333333
+   ],
+   "mean": 0.3020833333333333,
+   "n": 96,
+   "sum": 29
+  }
  },
  "S2_beside": {
   "part5_open_rates": {
+   "claude-haiku-5-5": {
+    "ci": [
+     0.9479166666666666,
+     1.0
+    ],
+    "mean": 0.9791666666666666,
+    "n": 96,
+    "sum": 94
+   },
+   "claude-sonnet-5-5": {
+    "ci": [
+     0.40625,
+     0.6145833333333334
+    ],
+    "mean": 0.5104166666666666,
+    "n": 96,
+    "sum": 49
+   },
    "qwen3.5-4b": {
     "ci": [
      0.6145833333333334,
@@ -99,13 +159,249 @@
   }
  },
  "S3": {
-  "verdict": "Not decided: Opus's guided reviewer has not run"
+  "alarms": 1,
+  "catches": 96,
+  "verdict": "Confirmed"
  },
- "haiku": {},
+ "haiku": {
+  "S5": {
+   "all": {
+    "ci": [
+     -0.052083333333333336,
+     0.23958333333333334
+    ],
+    "mean": 0.09375,
+    "n": 96,
+    "p": 0.2723312434454215,
+    "sum": 9
+   },
+   "dropped": 0,
+   "verdict": "Confirmed",
+   "verdict_without": "Confirmed",
+   "without": {
+    "ci": [
+     -0.052083333333333336,
+     0.23958333333333334
+    ],
+    "mean": 0.09375,
+    "n": 96,
+    "p": 0.2723312434454215,
+    "sum": 9
+   }
+  },
+  "beside": {
+   "L1": {
+    "all": {
+     "ci": [
+      0.09375,
+      0.2604166666666667
+     ],
+     "mean": 0.17708333333333334,
+     "n": 96,
+     "p": 7.62939453125e-05,
+     "sum": 17
+    },
+    "dropped": 0,
+    "verdict": "Confirmed",
+    "verdict_without": "Confirmed",
+    "without": {
+     "ci": [
+      0.09375,
+      0.2604166666666667
+     ],
+     "mean": 0.17708333333333334,
+     "n": 96,
+     "p": 7.62939453125e-05,
+     "sum": 17
+    }
+   },
+   "L2": {
+    "all": {
+     "ci": [
+      0.3958333333333333,
+      0.6041666666666666
+     ],
+     "mean": 0.5,
+     "n": 96,
+     "p": 7.105427357601002e-15,
+     "sum": 48
+    },
+    "dropped": 0,
+    "verdict": "Confirmed",
+    "verdict_without": "Confirmed",
+    "without": {
+     "ci": [
+      0.3958333333333333,
+      0.6041666666666666
+     ],
+     "mean": 0.5,
+     "n": 96,
+     "p": 7.105427357601002e-15,
+     "sum": 48
+    }
+   },
+   "L4": {
+    "all": {
+     "ci": [
+      0.1875,
+      0.3645833333333333
+     ],
+     "mean": 0.2708333333333333,
+     "n": 96,
+     "p": 2.9802322387695312e-08,
+     "sum": 26
+    },
+    "dropped": 0,
+    "verdict": "Confirmed",
+    "verdict_without": null,
+    "without": null
+   }
+  },
+  "coverage": 0.9704861111111112
+ },
  "models": {
-  "claude-haiku-5-5": null,
-  "claude-opus-5-5": null,
-  "claude-sonnet-5-5": null,
+  "claude-haiku-5-5": {
+   "guided": {
+    "alarms": 46,
+    "calls": 1.0,
+    "catches": 96,
+    "difference": {
+     "ci": [
+      0.4166666666666667,
+      0.625
+     ],
+     "mean": 0.5208333333333334,
+     "n": 96,
+     "sum": 50
+    },
+    "tokens": 3275.1666666666665,
+    "troubled": 0,
+    "unparsed": 0
+   },
+   "open": {
+    "alarms": 94,
+    "calls": 1.0,
+    "catches": 96,
+    "difference": {
+     "ci": [
+      0.0,
+      0.052083333333333336
+     ],
+     "mean": 0.020833333333333332,
+     "n": 96,
+     "sum": 2
+    },
+    "tokens": 3639.5989583333335,
+    "troubled": 0,
+    "unparsed": 0
+   },
+   "walk": {
+    "alarms": 18,
+    "calls": 7.067708333333333,
+    "catches": 77,
+    "difference": {
+     "ci": [
+      0.5,
+      0.71875
+     ],
+     "mean": 0.6145833333333334,
+     "n": 96,
+     "sum": 59
+    },
+    "tokens": 10319.677083333334,
+    "troubled": 0,
+    "unparsed": 0
+   },
+   "walk-map": {
+    "alarms": 15,
+    "calls": 6.0,
+    "catches": 91,
+    "difference": {
+     "ci": [
+      0.7083333333333334,
+      0.8645833333333334
+     ],
+     "mean": 0.7916666666666666,
+     "n": 96,
+     "sum": 76
+    },
+    "tokens": 7801.817708333333,
+    "troubled": 0,
+    "unparsed": 0
+   }
+  },
+  "claude-opus-5-5": {
+   "guided": {
+    "alarms": 1,
+    "calls": 1.0,
+    "catches": 96,
+    "difference": {
+     "ci": [
+      0.96875,
+      1.0
+     ],
+     "mean": 0.9895833333333334,
+     "n": 96,
+     "sum": 95
+    },
+    "tokens": 1903.7864583333333,
+    "troubled": 0,
+    "unparsed": 0
+   },
+   "open": {
+    "alarms": 29,
+    "calls": 1.0,
+    "catches": 96,
+    "difference": {
+     "ci": [
+      0.6041666666666666,
+      0.7916666666666666
+     ],
+     "mean": 0.6979166666666666,
+     "n": 96,
+     "sum": 67
+    },
+    "tokens": 1743.5677083333333,
+    "troubled": 0,
+    "unparsed": 0
+   }
+  },
+  "claude-sonnet-5-5": {
+   "guided": {
+    "alarms": 0,
+    "calls": 1.0,
+    "catches": 96,
+    "difference": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "mean": 1.0,
+     "n": 96,
+     "sum": 96
+    },
+    "tokens": 2107.9895833333335,
+    "troubled": 0,
+    "unparsed": 0
+   },
+   "open": {
+    "alarms": 49,
+    "calls": 1.0,
+    "catches": 96,
+    "difference": {
+     "ci": [
+      0.3854166666666667,
+      0.59375
+     ],
+     "mean": 0.4895833333333333,
+     "n": 96,
+     "sum": 47
+    },
+    "tokens": 2023.3854166666667,
+    "troubled": 0,
+    "unparsed": 0
+   }
+  },
   "qwen3.5-4b": {
    "guided": {
     "alarms": 52,
