@@ -1,20 +1,54 @@
 # skill-vs-harness
 
+**Abstract.** Does a model reviewing a research report need written instructions, or a program that
+walks it through each claim? Each generated test report has a sound and a flawed copy that differ
+in one planted sentence or table row; a reviewer's score is the share of flawed copies it flags at
+the flaw's place minus the share of sound copies it flags there (false alarms). Reviewers: open (no
+instructions), guided (a 196-word guide), walk (a program that has the model list each claim with
+its evidence, then judge each) and walk-map (the program given the true list). On 96 pairs, a small
+local model's list (qwen3.5:4b) held 48% of the true claim-evidence links; walk scored 0.07
+[-0.05, 0.20] and walk-map 0.45 [0.33, 0.56]. In a rerun on new pairs its guided reviewer did not
+clearly differ from open (+0.16 [0.00, 0.31], inconclusive). claude-opus-5-5 caught all 96 flaws
+without instructions but flagged 29 of 96 sound copies built to hold no inconsistency (0.30
+[0.21, 0.40]); with the guide it flagged 1 and still caught 96. What a reviewer needed depended on
+how it failed: the strong model flagged too much, and the guide, which says what to report, removed
+that; the small model's own list missed about half the links, and the program scored well for it
+only when given the true list. These are results for one guide, one program and one family of
+generated reports with planted flaws.
+
 To make a model review a research report well, is it enough to tell it how to review, or does a
 program have to walk it through the report one claim at a time? And when it misses a flaw, did it
 never look there, or did it look and judge wrong?
 
 ## Finding
 
-One small model (qwen3.5:4b, run locally) reviewed 96 generated reports, each in a sound and a
-flawed copy, in four ways: open (no instructions), guided (written instructions), walk (a program
-that has the model list each claim with its evidence, then judge them one at a time) and walk-map
-(the same program given the true list). A reviewer's score is the share of flawed copies in which
-it flagged the flaw's place, minus the share of sound copies in which it flagged the same place.
-Three of the four registered predictions were refuted.
+What a reviewer needs depends on how it fails, as far as these runs show. The small model,
+qwen3.5:4b, failed in two places. Reading the whole report, it flagged the flaw's place in most
+flawed copies but also in most sound copies (open: 82 and 67 of 96 in the main run), and the guide
+lowered its false alarms without raising its catches (80 and 47). Asked by the program to list each
+claim with its evidence, its list held about half of the planted links, and its score rose from
+0.07 to 0.45 when the program was given the true list instead. claude-opus-5-5 went wrong in one
+place only: with no instructions it caught every planted flaw and also flagged sound copies, and
+the guide removed nearly all of those flags without losing a catch (part 5, below).
+claude-haiku-5-5 shows both kinds of failure: with no instructions it flagged nearly every sound
+copy, and walked through its own list it lost catches where the flaw kept the broken link out of
+the list. So "instructions or a program" has no single answer here. One reading, not a registered
+test: a program supplies attention to each claim that a weak model does not give on its own, but
+only if its list of claims is right, and a guide supplies a standard of what to report that a
+strong model does not apply on its own. A review prompt, a guide and a program's questions are all
+text placed in front of a model that shifts what it says; these runs measure two such shifts from
+the replies alone, and nothing here is a claim about mechanism.
 
-- **The program lost at its first step.** Given the true list, it scored 0.45; with the model's
-  own list, 0.07 (P3 confirmed: 0.38 [0.23, 0.52] above walk, p < 0.0001). The model's own list
+One small model (qwen3.5:4b, run locally, thinking off) reviewed 96 generated reports, each in a
+sound and a flawed copy, in four ways: open (no instructions), guided (written instructions), walk
+(a program that has the model list each claim with its evidence, then judge them one at a time)
+and walk-map (the same program given the true list). A reviewer's score is the share of flawed
+copies in which it flagged the flaw's place, minus the share of sound copies in which it flagged
+the same place. Three of the four registered predictions were refuted.
+
+- **The program lost at its first step.** Given the true list, it scored 0.45 [0.33, 0.56]; with
+  the model's own list, 0.07 [-0.05, 0.20] (P3 confirmed: 0.38 [0.23, 0.52] above walk,
+  p < 0.0001). The model's own list
   held 48% of the planted links. Computed after the results: it held the broken link in only 37
   of the 96 flawed copies, and most missing links were never named at all (at least 506 of 595);
   tags the code dropped for breaking the format, such as two table rows in one field, named at
@@ -94,15 +128,70 @@ Three of the four registered predictions were refuted.
   216 kept) no verdict changes; without only those whose cut-off copy cannot be parsed (196 kept)
   R3 reads inconclusive. The registered verdicts stand.
 
+## Part 5: sound copies with nothing planted wrong
+
+Some flags counted as false alarms in parts 1 to 3 named a real clash between spans of the sound
+copy, so part of the false-alarm rate was the instrument's fault. Part 5 reran the reviewers on 96
+new pairs from a second generator, `consistent.py`, whose sound copies show none of six registered
+forms of inconsistency (0 of 96 by `clashes.conflicts`), with the same kinds of link, settings,
+prompts and scoring. qwen3.5:4b (thinking off, reply limits as in part 1) and claude-haiku-5-5 ran
+all four reviewers; claude-sonnet-5-5 and claude-opus-5-5 ran open and guided only. The Claude
+models were called at the command-line tool's lowest effort and default sampling, with no reply
+limit. Five predictions, S1 to S5, were registered before the first request; every call is in the
+log, and no reply was cut off or failed to parse for any Claude model
+([results/part5/report.md](results/part5/report.md)).
+
+- **S2 confirmed: without instructions, claude-opus-5-5 still flagged sound copies.** Its open
+  reviewer flagged the planted link in 29 of the 96 sound copies, 0.30 [0.21, 0.40]; the interval
+  lies wholly above the registered line of 0.10. Of the two forecasts written before the run, 0.31
+  is nearer the estimate than 0.18. It caught all 96 flaws.
+- **S1 confirmed: by two readers, none of those 29 flags named a real inconsistency.** Two model
+  sessions (claude-opus-5-5 and claude-sonnet-5-5), each given only the registered rubric, the
+  copy and the reply, put 0 of the 29 in category A (a real inconsistency between spans). Their
+  splits over the other categories were B (a limitation the copy states) 7 and 4, C (a standard
+  the copy does not claim, such as adjusting for a chance imbalance) 14 and 16, D (a misreading)
+  2 and 3, and E (anything else) 6 and 6; they agree on 24 of the 29. An earlier pair of readers,
+  given one instruction more than the registration allows, also put 0 in A
+  ([results/part5/s1-readers.md](results/part5/s1-readers.md); see Limitations).
+- **S3 confirmed: the guide removed nearly all of them.** claude-opus-5-5's guided reviewer raised
+  1 false alarm in 96 sound copies and caught all 96 flaws; its score was 0.99 [0.97, 1.00],
+  against 0.70 [0.60, 0.79] for open.
+- **The other Claude models, with no verdict:** open flagged the planted link in 94 of 96 sound
+  copies for claude-haiku-5-5 (0.98 [0.95, 1.00]) and in 49 for claude-sonnet-5-5 (0.51 [0.41,
+  0.61]); with the guide, in 46 for Haiku and in none for Sonnet. Every Claude open and guided
+  reviewer caught all 96 flaws.
+- **S4 inconclusive: for the small model the guide did not clearly differ from no instructions.**
+  Guided minus open was +0.16 [0.00, 0.31] (p = 0.0673), so P1's registered rule, applied again,
+  reads inconclusive. Without the 16 pairs in which a reply of either reviewer was cut off at the
+  800-token limit or could not be parsed, it is +0.21 [0.05, 0.36] (p = 0.0209), which the same
+  rule would call refuted, so the verdict depends on how those replies are read. As in the main
+  run, the guide did not raise catches (82 against 83 of 96) and lowered false alarms (52 against
+  68).
+- **For the small model the program again depended on its list** (P2 and P3's rules applied as
+  descriptions, with no verdict): walk scored 0.10 [-0.04, 0.25] and walk-map 0.52 [0.41, 0.64];
+  walk-map minus walk was +0.42 [0.27, 0.57] (p < 0.0001) and walk minus guided -0.21 [-0.41,
+  -0.01] (p = 0.049). Computed after the results: walk-map minus guided was +0.21 [0.04, 0.38]
+  (p = 0.024), where in the main run it was +0.10 (p = 0.27).
+- **S5 confirmed: for claude-haiku-5-5 the program did not fall below the guide by the registered
+  margin.** Walk minus guided was +0.09 [-0.05, 0.24] (p = 0.27); L3's registered rule asks for a
+  mean of at least -0.10 and an interval's lower end above -0.27. It did not clearly differ from
+  guided. Walk raised fewer false alarms than guided (18 against 46) but caught fewer flaws (77
+  against 96): the broken link was in the list of the sound copy in 95 pairs and of the flawed copy
+  in 69, and in no pair the other way round (L4's rule, as a description: +0.27 [0.19, 0.36], p <
+  0.0001). Given the true list, walk-map scored 0.79 [0.71, 0.86], 0.18 [0.09, 0.26] above walk
+  (L1's rule, as a description).
+
 Every number is in [results/main/report.md](results/main/report.md) and, for each Claude model, in
 `results/<model id>/report.md`, and for part 4 in
-[results/part4/report.md](results/part4/report.md), rebuilt from the committed call logs by
-`make reproduce`; the predictions and their rules are in [PREDICTIONS.md](PREDICTIONS.md).
-`make recount` recomputes the numbers behind P1 to P4, L1 to L4, R1 to R4 and part 5's
-predictions for the models that have run, and each run's main table, from the raw call logs with
-`scripts/recount.py`, which imports nothing from the package, and exits with an error if any
-differs from the stored `summary.json`; it does not cover the settings check, part 4's proposal
-prompts, the descriptions added after the results that no note registers, or the figures.
+[results/part4/report.md](results/part4/report.md), and for part 5 in
+[results/part5/report.md](results/part5/report.md), rebuilt from the committed call logs (and, for
+S1, the readers' labels in `results/part5/s1-labels.json`) by `make reproduce`; the predictions
+and their rules are in [PREDICTIONS.md](PREDICTIONS.md). `make recount` recomputes the numbers
+behind P1 to P4, L1 to L4, R1 to R4 and S1 to S5, and each run's main table, from the raw call
+logs with `scripts/recount.py`, which imports nothing from the package, and exits with an error if
+any differs from the stored `summary.json`; it does not cover the settings check, part 4's proposal
+prompts, the descriptions added after the results that no note registers, S1's split over B to E
+and the readers' agreement, or the figures.
 
 ## Data and licenses
 
@@ -116,8 +205,11 @@ no dataset is included or downloaded.
   the main run (`results/main`), part 4 (`results/part4*`) and part 5 (`results/part5/qwen3.5-4b`);
 - `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`, called
   through the Claude command-line tool (Claude Code 2.1.337, as each call's log record shows) at
-  its lowest effort and default sampling: their pilots and main runs (`results/claude-*`), and,
-  for `claude-haiku-5-5`, the settings check (`results/settings-check`).
+  its lowest effort and default sampling: their pilots and main runs (`results/claude-*`), part 5
+  for all but `claude-fable-5-2` (`results/part5/claude-*`), and, for `claude-haiku-5-5`, the
+  settings check (`results/settings-check`);
+- the labels of S1's readers, two model sessions each (`results/part5/s1-labels.json`,
+  `results/part5/s1-first-pair.json`).
 
 The terms that apply to these models and their outputs are set by their providers and are not
 restated here; anyone reusing the logs should check each provider's current terms.
@@ -146,8 +238,39 @@ pass it to make: `make test PY=python`.
 - One sample per call, and five models. The small model, qwen3.5:4b, is the main subject (parts 1,
   2 and 4). Four Claude models (Haiku, Sonnet, Opus and Fable) reviewed the same 96 main pairs
   after the same 12 pilot pairs (part 3), at the command-line tool's lowest effort and default
-  sampling; part 4 ran on the small model only. The results are about these models at these
-  settings, not about other models, sizes or effort levels.
+  sampling; part 4 ran on the small model only; part 5 ran the small model, Haiku, Sonnet and Opus
+  on new pairs. The results are about these models at these settings, not about other models,
+  sizes or effort levels.
+- One guide and one program. A result for "instructions" or "a program" is a result for these two
+  artifacts: the 196-word guide in `src/skill_vs_harness/guide.md` and the walk program with its
+  prompts. Other instructions or other tools could change any comparison here.
+- The headline contrast rests partly on comparisons that were not established. For the small model,
+  guided minus open was refuted as "changes little" by a thin margin in the main run (p = 0.032)
+  and inconclusive in part 5 (S4: +0.16 [0.00, 0.31], p = 0.0673), where it crosses to refuted
+  when pairs with a cut-off or unparsed reply are dropped. Walk-map's margin over guided was not
+  established in the main run (+0.10, p = 0.27). That the guide supplies a standard and the
+  program supplies attention is a reading of the pattern, not a registered test.
+- S1's reading departs from the registration in one respect. A first pair of model sessions read
+  the 29 units with one extra instruction ("Be strict about A", quoted in
+  [results/part5/s1-readers.md](results/part5/s1-readers.md)); the choice of a second pair, given
+  only the registered material, as the reading S1 is decided on was made after the first pair's
+  labels had been seen and before the second pair's existed. Both pairs put 0 of 29 in A, so the
+  verdict is the same under either; they split the rest differently (the first pair agreed on 19
+  of 29). The readers are model sessions, one of them of the same model as the reviewer read.
+- The rubric of S1 has no category for a true but unstated point. Computed after the results: part
+  5's generator draws the sign of the gap between the two groups' changes at random, so in 32 of
+  its 96 sound copies the comparison group improved more than the treated group with p below 0.05
+  (for example 14.1 against 7.5 points, p = 0.002), and no sentence of the copy says which way the
+  difference went. claude-opus-5-5's open reviewer flagged the planted link in 9 of those 32 and in
+  20 of the other 64, so the property did not raise its rate; but in all 9 its findings point out
+  that the result goes against the intervention (a hand reading of the replies), and the readers
+  filed those 9 under C, D or E, never A. So some flags counted as false alarms in S2 name a fair
+  point about how the result is presented, which the rubric's categories do not separate out. In
+  the main run's sound copies the comparison group improved more in 52 of 96, with p below 0.05 in
+  28.
+- Part 5's flawed copies are not like part 1's: in 14 of 96 the edit also creates one of the six
+  forms on the planted link, which points at the flaw, so catches are not compared across the two
+  generators.
 - Generated reports with planted flaws are probably far easier than real ones. The evidence for
   that is an analogy from code review (Kumar et al. below), not a measurement on reports.
 - A catch is defined by place, not by reason. In main-085 the open reviewer's catch cites the
@@ -200,7 +323,8 @@ Every test report exists as a sound copy and a flawed copy that differ in one se
 row. Each claim in a report rests on one other sentence or table row, and a claim with its
 evidence is a link, so every flaw has an exact location, and a flag at that location in the sound
 copy is a false alarm. In the sound copy every link is sound by this definition, though 31 of the
-96 sound copies show a clash between spans outside one link (see Limitations). The reports are
+96 sound copies show a clash between spans outside one link (see Limitations); part 5's sound
+copies, from a second generator, show none of six such forms. The reports are
 generated and their flaws are planted, which probably makes them far easier than real flaws (an
 analogy from code review, see Kumar et al. below), so the result is about where a reviewer loses,
 not about how many real flaws it would catch.
