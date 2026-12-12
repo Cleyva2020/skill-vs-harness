@@ -104,6 +104,25 @@ predictions for the models that have run, and each run's main table, from the ra
 differs from the stored `summary.json`; it does not cover the settings check, part 4's proposal
 prompts, the descriptions added after the results that no note registers, or the figures.
 
+## Reproduce
+
+Needs Python 3.12 or later, `make` and a git checkout (part 4's and part 5's reports are rebuilt
+only when git lists them as committed). From a fresh clone:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -c constraints.txt -e ".[dev]"
+make test        # lint and tests, about 30 s
+make reproduce   # every report, summary and figure from the committed pairs and call logs
+make recount     # the registered numbers again, from a second implementation
+make run         # checks the main run's plan against its log: 0 calls missing; sends nothing
+```
+
+None of these calls a model or needs a model server; only the `send-` targets, and
+`check-settings` with `TOOL` set, do. `constraints.txt` pins exact versions; with them
+`make reproduce` rebuilds the committed reports and figures byte for byte. `make run DIR=<folder>`
+checks another run; for a Claude model's run add `MODEL=<model id>`. To use another interpreter,
+pass it to make: `make test PY=python`.
+
 ## Limitations
 
 - One small model and one sample per call: the result is about this model.
