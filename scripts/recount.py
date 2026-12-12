@@ -41,8 +41,8 @@ Not covered, because the stored data cannot settle it or it is not a registered 
   map's lost links by how a dropped tag named them, prompt outliers, part 4's cut-off counts and
   part 4's kinds-by-measurement table, which summary.json does not store.
 - Wall-clock times and the pilot's timing, and the figures.
-- S1, S2, S3 and S5 on data: the models they need have not run in part 5. Their rules are
-  written here, and until those models run the script checks only that the report says so.
+- S1's split of the units over the categories and the two readers' agreement, which part 5
+  reports with no verdict; S1's verdict and each reader's share in A are recounted.
 """
 
 from __future__ import annotations
