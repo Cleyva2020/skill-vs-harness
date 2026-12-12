@@ -143,7 +143,11 @@ pass it to make: `make test PY=python`.
 
 ## Limitations
 
-- One small model and one sample per call: the result is about this model.
+- One sample per call, and five models. The small model, qwen3.5:4b, is the main subject (parts 1,
+  2 and 4). Four Claude models (Haiku, Sonnet, Opus and Fable) reviewed the same 96 main pairs
+  after the same 12 pilot pairs (part 3), at the command-line tool's lowest effort and default
+  sampling; part 4 ran on the small model only. The results are about these models at these
+  settings, not about other models, sizes or effort levels.
 - Generated reports with planted flaws are probably far easier than real ones. The evidence for
   that is an analogy from code review (Kumar et al. below), not a measurement on reports.
 - A catch is defined by place, not by reason. In main-085 the open reviewer's catch cites the
