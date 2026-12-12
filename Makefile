@@ -1,5 +1,6 @@
 # Lint and tests need only Python with numpy and matplotlib. `make reproduce` rebuilds every
-# number and figure from the committed pairs and call logs; it needs no model.
+# number and figure from the committed pairs and call logs; it needs no model. `make run` checks
+# a run's plan against its log, the main run's unless DIR is set, and sends nothing.
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 export PYTHONPATH := src
 RUN = $(PY) -m skill_vs_harness.run
@@ -19,7 +20,7 @@ FILLERS ?= 4
 N ?= 96
 PILOT = results/pilot2-f$(FILLERS)
 MAIN = results/main
-DIR ?= $(PILOT)
+DIR ?= $(MAIN)
 ARMS ?= open guided walk walk-map
 # Part 4's folders (results/part4*) hold refine.py's runs, and part 5's folder its own runs, which
 # the part 1 report does not read.
@@ -51,7 +52,8 @@ pairs-part5:
 		--out $(PART5)/pairs.jsonl
 
 # Checks the run plan for DIR against its log and counts the calls still missing. Sends nothing.
-# For a Claude model's run, add MODEL=<full model id>.
+# DIR is the main run unless set, which is complete, so a bare `make run` reports 0 missing. For a
+# Claude model's run, add MODEL=<full model id>, e.g. DIR=results/claude-haiku-5-5.
 run:
 	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS) \
 		$(if $(MODEL),--claude $(MODEL))
@@ -69,9 +71,11 @@ send-main:
 
 # Sends the missing calls of DIR to the Claude model MODEL (a full model id) through Claude's
 # command-line tool at TOOL, one at a time, as part 3 of PREDICTIONS.md registers them. The run
-# stops at the first call that returns an error, a usage or rate limit included.
+# stops at the first call that returns an error, a usage or rate limit included. DIR must be set,
+# so that a Claude run never writes to the default folder, the small model's main run.
 send-claude:
 	$(if $(and $(MODEL),$(TOOL)),,$(error set MODEL and TOOL))
+	$(if $(filter file,$(origin DIR)),$(error set DIR to the run's folder))
 	$(RUN) run --pairs $(DIR)/pairs.jsonl --log $(DIR)/log.jsonl --arms $(ARMS) \
 		--claude $(MODEL) --tool "$(TOOL)" --send
 
