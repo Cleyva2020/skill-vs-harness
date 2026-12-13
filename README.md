@@ -397,3 +397,20 @@ What this adds: false alarms are counted at the planted location in a matched so
 reviewer that flags more of everything scores no better. The same reviewing procedure is given to
 one model three ways (not at all, as instructions, as a program), plus the program with the true
 list of claims and their evidence, which separates finding the right passages from judging them.
+
+## Companion repositories
+
+Three small studies of one question: how does what is placed in front of a model, or of a search,
+shift what comes out, and what corrects the shift?
+
+- [library-tax](https://github.com/Cleyva2020/library-tax): a learned library placed in front of a
+  program search. In its control the library cost the searches that did not use it 0.84 bits on
+  average; one set of learned weights gave little of that back, and weights that knew which tasks
+  use the library gave back most of it.
+- [review-vs-resolve](https://github.com/Cleyva2020/review-vs-resolve): a model's own answer placed
+  in front of it. A review mostly handed the first answer back, right or wrong; a fresh attempt is
+  an independent draw, and two of them can be compared.
+- skill-vs-harness (this repository): instructions, or a program's questions, placed in front of a
+  model that reviews a report. With no instructions the main error was the false alarm; a short
+  guide removed nearly all of it for the strongest models, and the program was only as good as its
+  list of claims.
