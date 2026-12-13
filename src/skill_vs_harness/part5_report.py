@@ -285,7 +285,12 @@ def cell(c: dict | None) -> str:
     return f"{interval(c)}, p {pvalue(c['p'])}" if c else "no pairs left"
 
 
+NO_WITHOUT = {"L4"}  # rests on walk's maps alone, so it has no reading without troubled pairs
+
+
 def contrast_rows(name: str, label: str, c: dict) -> str:
+    if name in NO_WITHOUT:
+        return f"{name} | {label} | {cell(c['all'])} | {c['verdict']} | -"
     without = f"{cell(c['without'])}, {c['verdict_without']}" if c["without"] else "no pairs left"
     return (
         f"{name} | {label} | {cell(c['all'])} | {c['verdict']} | {without} "

@@ -67,4 +67,4 @@ The registered rules of parts 2 and 3 applied to part 5's pairs, as descriptions
 | P4 | qwen3.5:4b, walk - open, false flags per sound report | -1.41 [-1.88, -0.95], p < 0.0001 | Refuted | -1.23 [-1.69, -0.78], p < 0.0001, Refuted (10 pairs dropped) |
 | L1 | claude-haiku-5-5, walk-map - walk | 0.18 [0.09, 0.26], p < 0.0001 | Confirmed | 0.18 [0.09, 0.26], p < 0.0001, Confirmed (0 pairs dropped) |
 | L2 | claude-haiku-5-5, guided - open | 0.50 [0.40, 0.60], p < 0.0001 | Confirmed | 0.50 [0.40, 0.60], p < 0.0001, Confirmed (0 pairs dropped) |
-| L4 | claude-haiku-5-5, broken link in the sound copy's map only (+1) or the flawed's (-1) | 0.27 [0.19, 0.36], p < 0.0001 | Confirmed | no pairs left (0 pairs dropped) |
+| L4 | claude-haiku-5-5, broken link in the sound copy's map only (+1) or the flawed's (-1) | 0.27 [0.19, 0.36], p < 0.0001 | Confirmed | - |

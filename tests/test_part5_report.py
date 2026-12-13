@@ -165,6 +165,16 @@ def test_the_report_prints_every_part(tmp_path):
     assert set(summary["S2_beside"]["part5_open_rates"]) == set(MODELS) - {"claude-opus-5-5"}
 
 
+def test_l4_prints_a_dash_where_it_has_no_reading_without_troubled_pairs(tmp_path):
+    part5 = setup(tmp_path)
+    main(["--dir", str(part5), "--results", str(tmp_path)])
+    rows = (part5 / "report.md").read_text().splitlines()
+    l4 = next(r for r in rows if r.startswith("| L4 |"))
+    assert l4.endswith("| - |") and "no pairs left" not in l4 and "dropped" not in l4
+    l1 = next(r for r in rows if r.startswith("| L1 |"))
+    assert "(0 pairs dropped)" in l1
+
+
 def test_groups_sort_the_stored_copies_as_the_table_under_why():
     results = Path(__file__).parent.parent / "results"
     table = stored_groups(results)
