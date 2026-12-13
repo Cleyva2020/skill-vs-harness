@@ -1,7 +1,7 @@
 {
  "readers": {
-  "1": "a model session given the registered rubric, the copy, the reply and one extra instruction (see s1-readers.md)",
-  "2": "a model session given the registered rubric, the copy, the reply and one extra instruction (see s1-readers.md)"
+  "1": "a claude-opus-5-5 session given the registered rubric, the copy, the reply and one extra instruction (see s1-readers.md)",
+  "2": "a claude-sonnet-5-5 session given the registered rubric, the copy, the reply and one extra instruction (see s1-readers.md)"
  },
  "labels": {
   "1": {

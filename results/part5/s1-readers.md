@@ -20,8 +20,9 @@ Confirmed.
 
 ## An earlier pair, not the registered reading: `s1-first-pair.json`
 
-Before this reading, two other model sessions labelled the same 29 units from the same material
-with one instruction more than the registration gives them:
+Before this reading, two other model sessions, one of claude-opus-5-5 (reader 1) and one of
+claude-sonnet-5-5 (reader 2), launched about two minutes before the registered pair, labelled the
+same 29 units from the same material with one instruction more than the registration gives them:
 
 > Be strict about A: A means the finding names a real inconsistency between spans of this copy,
 > which you have verified in the copy's own text and numbers. A reviewer asking for an adjustment,
@@ -32,8 +33,8 @@ departs from it.
 
 | Reader | A | B | C | D | E |
 |---|---|---|---|---|---|
-| 1 | 0 | 5 | 16 | 3 | 5 |
-| 2 | 0 | 0 | 23 | 0 | 6 |
+| 1, claude-opus-5-5 | 0 | 5 | 16 | 3 | 5 |
+| 2, claude-sonnet-5-5 | 0 | 0 | 23 | 0 | 6 |
 
 These two readers agree on 19 of the 29 units. Each puts 0 of the 29 in A, so S1's rule would
 also give Confirmed under this pair.
