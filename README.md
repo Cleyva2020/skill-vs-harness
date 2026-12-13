@@ -7,18 +7,17 @@ reviewer's score is the share of flawed copies it flags at the flaw's place minu
 copies it flags there (false alarms). Four reviewers: open (no instructions), guided (a 196-word
 guide), walk (a program that has the model list each claim with its evidence, then judge each) and
 walk-map (the program given the true list). With no instructions the reviewers' main error was the
-false alarm, not the miss. On 96 new pairs whose sound copies were built to hold no inconsistency,
-claude-opus-5-5, claude-sonnet-5-5 and claude-haiku-5-5 caught every flaw with and without the
-guide, and without it flagged 29, 49 and 94 of the sound copies; the guide cut those to 1, 0 and 46.
-On the same pairs a small local model (qwen3.5:4b) gained less from the guide (68 to 52 false
-alarms; +0.16 [0.00, 0.31] in score, inconclusive). The program judges only the claims on its list.
-In the main run of 96 pairs the small model's own list held 48% of the true links, and walk scored
-0.07 [-0.05, 0.20], below guided's 0.34 [0.22, 0.47] (the registered prediction that the program
-would win was refuted), and 0.45 [0.33, 0.56] given the true list. For Haiku on the new pairs the
-program raised fewer false alarms than the guide (18 against 46) but caught fewer flaws (77 against
-96). Read together, and not as a registered test: instructions were enough for the strongest models,
-and a program helped a weaker one only as far as its list of claims was right. These are results for
-one guide, one program and one family of generated reports with planted flaws.
+false alarm, not the miss. On the 96 pairs of part 5, whose sound copies were built to hold no
+inconsistency, claude-opus-5-5, claude-sonnet-5-5 and claude-haiku-5-5 caught every flaw with and
+without the guide; without it they flagged 29, 49 and 94 of the sound copies, and with it 1, 0 and
+46. For a small local model (qwen3.5:4b) on the same pairs the guide cut false alarms from 68 to 52,
+and its gain in score was inconclusive (+0.16 [0.00, 0.31]). The program judges only the claims on
+its list. In the main run, on 96 other pairs, the small model's own list held 48% of the true links,
+and walk scored 0.07 [-0.05, 0.20], below guided's 0.34 [0.22, 0.47] (the registered prediction that
+the program would win was refuted), and 0.45 [0.33, 0.56] given the true list. Read together, and
+not as a registered test: this guide was enough for the strongest models, and for a weaker one the
+program was only as good as its list of claims. These are results for one guide, which has a rule
+for each planted kind of flaw, one program and one family of generated reports.
 
 ## Finding
 
@@ -52,17 +51,19 @@ run, given the true list, the small model's score rose from 0.07 [-0.05, 0.20] t
 different for the small model in the main run (+0.10 [-0.06, 0.27]) and higher in part 5 (+0.21
 [0.04, 0.38]), and higher for Haiku in both (0.81 [0.73, 0.89] and 0.79 [0.71, 0.86] against 0.47
 [0.36, 0.56] and 0.52 [0.42, 0.62]; walk-map minus guided +0.34 [0.21, 0.48] and +0.27 [0.15,
-0.39]); none of these comparisons with the true list was registered, and all were computed after the
-results. For Sonnet, Opus and Fable the guide alone scored 0.94 [0.89, 0.98] (Sonnet, main run) to
-1.00, and the program, run on them in the main run only, was not shown better.
+0.39]); none of these comparisons with the true list was registered; all were computed after the
+results, several at once and with no correction for their number. For Sonnet, Opus and Fable the
+guide alone scored 0.94 [0.89, 0.98] (Sonnet, main run) to 1.00, and the program, run on them in the
+main run only, was not shown better.
 
 So "instructions or a program" has no single answer here. Read the same way, not as a registered
-test: instructions were enough for the strongest models; for Haiku the program cut false alarms
-further than the guide did; and for either weaker model it helped overall only as far as its list of
-claims was right. A review prompt, a guide and a program's questions are all text placed in front of
-a model that shifts what it says: the guide changes what the model reports from the same report, and
-the program changes what is in front of it at each judgment. These runs measure such shifts from the
-replies alone, and nothing here is a claim about mechanism.
+test: this guide, which has a rule for each planted kind of flaw, was enough for the strongest
+models; for Haiku the program cut false alarms further than the guide did, at a cost in catches; and
+for either weaker model the program was only as good as its list of claims. A review prompt, a guide
+and a program's questions are all text placed in front of a model that shifts what it says. By
+construction, the guide changes the request and leaves the whole report in front of the model, and
+the program changes what is in front of it at each judgment: one claim and its evidence. These runs
+measure such shifts from the replies alone, and nothing here is a claim about mechanism.
 
 In the main run (parts 1 and 2 of PREDICTIONS.md), one small model (qwen3.5:4b, run locally,
 thinking off) reviewed 96 generated reports, each in a sound and a flawed copy, in four ways: open
