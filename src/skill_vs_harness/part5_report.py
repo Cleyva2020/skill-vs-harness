@@ -17,6 +17,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from skill_vs_harness import after
 from skill_vs_harness.clashes import clashes, conflicts, on_scored_link
 from skill_vs_harness.client import Log, settings_of
 from skill_vs_harness.harness import ARMS, COPIES, Harness, outcomes
@@ -417,6 +418,40 @@ def text(summary: dict) -> str:
     return "\n".join(out)
 
 
+def after_text(folder: Path) -> str:
+    """The section computed after the results that the README quotes (`after.py`): the program
+    against the guide and walk's misses by its map for the models that ran it, Haiku's L4 counts,
+    and which group changed more in the sound copies, with Opus's open flags. Empty unless the
+    models it needs have run."""
+    pairs = load_pairs(folder / "pairs.jsonl")
+    runs = {m: model_run(folder / m, pairs, arms) for m, arms in MODELS.items()}
+    if any(r is None for r in runs.values()):
+        return ""
+    rows, lines = [], []
+    for model in ("qwen3.5-4b", "claude-haiku-5-5"):
+        run = runs[model]
+        rows += after.against_guide(run["outcomes"], f"{model}, ")
+        w = after.walk_by_map(run["harness"], pairs, run["outcomes"]["walk"])
+        lines.append(after.walk_by_map_line(w, model))
+    _, counts = broken_mapped(runs["claude-haiku-5-5"]["harness"], pairs)
+    lines.append(
+        f"claude-haiku-5-5, L4's counts: walk's map holds the broken link in the sound copy in "
+        f"{counts['sound']} of {len(pairs)} pairs and in the flawed copy in {counts['flawed']}; in "
+        f"the sound copy's only in {counts['sound only']}, in the flawed copy's only in "
+        f"{counts['flawed only']}."
+    )
+    opus = [o.alarm for o in runs["claude-opus-5-5"]["outcomes"]["open"]]
+    lines.append(after.direction_line(after.direction(pairs, opus), "Opus's open reviewer"))
+    return "\n".join(
+        [
+            after.TITLE,
+            "Each reviewer with the program minus the guided reviewer, per pair:\n",
+            md(after.AGAINST.format(n=len(pairs)), rows),
+            *(line + "\n" for line in lines),
+        ]
+    )
+
+
 def strip(summary: dict) -> dict:
     return json.loads(json.dumps(summary, default=lambda o: None))
 
@@ -430,7 +465,8 @@ def main(argv: list[str] | None = None) -> None:
     (args.dir / "summary.json").write_text(
         json.dumps(strip(summary), indent=1, sort_keys=True) + "\n"
     )
-    (args.dir / "report.md").write_text(text(summary))
+    extra = after_text(args.dir)
+    (args.dir / "report.md").write_text(text(summary) + ("\n" + extra if extra else ""))
     print(f"{args.dir}: S1 {summary['S1']['verdict']}; S2 {summary['S2']['verdict']}")
 
 

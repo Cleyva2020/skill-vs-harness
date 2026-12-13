@@ -1439,7 +1439,14 @@ def main(argv: list[str] | None = None) -> None:
         summary = analyse(pairs, log, main_run, RULE_CHANGE if main_run else None, claude)
         (run / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
         if summary["complete"]:
-            (run / "report.md").write_text(tables(summary))
+            text = tables(summary)
+            if (main_run or claude) and summary["complete"] == summary["pairs"]:
+                from skill_vs_harness.after import run_text  # after.py imports this module
+
+                harness = Harness(log, settings=settings_of(log))
+                done = {arm: outcomes(harness, arm, pairs) for arm in ARMS}
+                text += "\n" + run_text(harness, pairs, done)
+            (run / "report.md").write_text(text)
             figure(summary, args.figures / f"{run.name}.png")
             if run.name in MODELS and summary["complete"] == summary["pairs"]:
                 models[run.name] = summary

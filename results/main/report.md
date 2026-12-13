@@ -192,3 +192,20 @@ The judge, shown the planted link alone (walk-map), rejects the sound link in th
 In brackets, computed after the results: what the map tags dropped as unknown-span held where one span ID belonged.
 
 Computed after the results: a "not supported" verdict counts only if it quotes both spans exactly, and the judge's drops for no-quote and quote-not-found above, 90 in all, are such verdicts. Counted without that rule, walk would catch 52 with 44 false alarms (46 and 39 as registered) and walk-map would catch 94 with 46 false alarms (82 and 39 as registered).
+
+## Computed after the results, not registered
+
+Each reviewer with the program minus the guided reviewer, per pair:
+
+| Compared, per pair | Measure | Counts, of 96 pairs | Mean | Exact sign-flip p |
+|---|---|---|---|---|
+| walk - guided | catches | 46 against 80 | -0.35 [-0.48, -0.22] | < 0.0001 |
+| walk - guided | false alarms | 39 against 47 | -0.08 [-0.21, 0.04] | 0.2682 |
+| walk - guided | difference | - | -0.27 [-0.43, -0.10] | 0.0024 |
+| walk-map - guided | catches | 82 against 80 | 0.02 [-0.08, 0.12] | 0.8506 |
+| walk-map - guided | false alarms | 39 against 47 | -0.08 [-0.22, 0.05] | 0.3020 |
+| walk-map - guided | difference | - | 0.10 [-0.06, 0.27] | 0.2690 |
+
+Walk's map of the flawed copy lacks the broken link in 59 of 96 pairs, and walk still catches the flaw in 15 of them; of walk's 50 misses, 44 are in those pairs.
+
+In 52 of the 96 sound copies the comparison group (the second table row) changed more than the treated group, in 28 of them with p below the stated threshold; the open reviewer flagged the planted link in 19 of those 28 and in 48 of the other 68.

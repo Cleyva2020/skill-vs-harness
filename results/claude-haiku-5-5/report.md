@@ -141,3 +141,20 @@ The judge, shown the planted link alone (walk-map), rejects the sound link in th
 For a Claude model, a call's prompt tokens add the command-line tool's input, cache-creation and cache-read counts, its own text included; a call in which the tool made more than one request counts the prompts of all of them.
 
 Computed after the results: a "not supported" verdict counts only if it quotes both spans exactly, and the judge's drops for no-quote and quote-not-found above, 14 in all, are such verdicts. Counted without that rule, walk would catch 81 with 18 false alarms (76 and 16 as registered) and walk-map would catch 96 with 12 false alarms (89 and 11 as registered).
+
+## Computed after the results, not registered
+
+Each reviewer with the program minus the guided reviewer, per pair:
+
+| Compared, per pair | Measure | Counts, of 96 pairs | Mean | Exact sign-flip p |
+|---|---|---|---|---|
+| walk - guided | catches | 76 against 96 | -0.21 [-0.29, -0.14] | < 0.0001 |
+| walk - guided | false alarms | 16 against 51 | -0.36 [-0.50, -0.23] | < 0.0001 |
+| walk - guided | difference | - | 0.16 [0.00, 0.31] | 0.0769 |
+| walk-map - guided | catches | 89 against 96 | -0.07 [-0.14, -0.02] | 0.0156 |
+| walk-map - guided | false alarms | 11 against 51 | -0.42 [-0.55, -0.28] | < 0.0001 |
+| walk-map - guided | difference | - | 0.34 [0.21, 0.48] | < 0.0001 |
+
+Walk's map of the flawed copy lacks the broken link in 25 of 96 pairs, and walk still catches the flaw in 10 of them; of walk's 20 misses, 15 are in those pairs.
+
+In 52 of the 96 sound copies the comparison group (the second table row) changed more than the treated group, in 28 of them with p below the stated threshold; the open reviewer flagged the planted link in 27 of those 28 and in 67 of the other 68.

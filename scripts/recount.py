@@ -39,7 +39,9 @@ Not covered, because the stored data cannot settle it or it is not a registered 
 - Descriptions computed after the results that no prediction or note registers: the second look,
   the findings read again, the stops and the unloading rule, the subsets of the clash section, the
   map's lost links by how a dropped tag named them, prompt outliers, part 4's cut-off counts and
-  part 4's kinds-by-measurement table, which summary.json does not store.
+  part 4's kinds-by-measurement table, which summary.json does not store; and the sections
+  headed "Computed after the results, not registered" at the end of each main run's report and of
+  part 5's (src/skill_vs_harness/after.py), which summary.json does not store either.
 - Wall-clock times and the pilot's timing, and the figures.
 - S1's split of the units over the categories and the two readers' agreement, which part 5
   reports with no verdict; S1's verdict and each reader's share in A are recounted.
@@ -1451,6 +1453,7 @@ def main() -> int:
             print(f"  recounted: {show(mine)}\n  reported:  {show(reported)}")
     if checks.not_run:
         print(f"Part 5 models not run, and reported as not run: {', '.join(checks.not_run)}")
+    print('Not covered: the reports\' sections "Computed after the results, not registered".')
     print(f"{len(checks.rows)} quantities recounted, {mismatches} mismatched")
     return 1 if mismatches else 0
 

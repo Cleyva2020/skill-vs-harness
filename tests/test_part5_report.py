@@ -4,6 +4,7 @@ reviewers whose answers are known, and reports a model that has not run as not d
 import json
 from pathlib import Path
 
+from skill_vs_harness import after
 from skill_vs_harness.client import ClaudeSettings, Log, Settings
 from skill_vs_harness.consistent import make_pairs
 from skill_vs_harness.harness import COPIES, Harness
@@ -154,7 +155,17 @@ def test_the_report_prints_every_part(tmp_path):
     part5 = setup(tmp_path, opus=Simulated(PAIRS, finds="all"))
     main(["--dir", str(part5), "--results", str(tmp_path)])
     text = (part5 / "report.md").read_text()
-    for words in ("S1.", "S2.", "S3.", "| S4 |", "| S5 |", "| P2 |", "| L4 |", "| L1 |"):
+    for words in (
+        "S1.",
+        "S2.",
+        "S3.",
+        "| S4 |",
+        "| S5 |",
+        "| P2 |",
+        "| L4 |",
+        "| L1 |",
+        after.TITLE,
+    ):
         assert words in text
     summary = json.loads((part5 / "summary.json").read_text())
     stored = summary["S2_beside"]["stored"]

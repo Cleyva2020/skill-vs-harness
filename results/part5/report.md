@@ -68,3 +68,30 @@ The registered rules of parts 2 and 3 applied to part 5's pairs, as descriptions
 | L1 | claude-haiku-5-5, walk-map - walk | 0.18 [0.09, 0.26], p < 0.0001 | Confirmed | 0.18 [0.09, 0.26], p < 0.0001, Confirmed (0 pairs dropped) |
 | L2 | claude-haiku-5-5, guided - open | 0.50 [0.40, 0.60], p < 0.0001 | Confirmed | 0.50 [0.40, 0.60], p < 0.0001, Confirmed (0 pairs dropped) |
 | L4 | claude-haiku-5-5, broken link in the sound copy's map only (+1) or the flawed's (-1) | 0.27 [0.19, 0.36], p < 0.0001 | Confirmed | - |
+
+## Computed after the results, not registered
+
+Each reviewer with the program minus the guided reviewer, per pair:
+
+| Compared, per pair | Measure | Counts, of 96 pairs | Mean | Exact sign-flip p |
+|---|---|---|---|---|
+| qwen3.5-4b, walk - guided | catches | 49 against 82 | -0.34 [-0.47, -0.22] | < 0.0001 |
+| qwen3.5-4b, walk - guided | false alarms | 39 against 52 | -0.14 [-0.26, 0.00] | 0.0596 |
+| qwen3.5-4b, walk - guided | difference | - | -0.21 [-0.41, -0.01] | 0.0492 |
+| qwen3.5-4b, walk-map - guided | catches | 84 against 82 | 0.02 [-0.07, 0.11] | 0.8318 |
+| qwen3.5-4b, walk-map - guided | false alarms | 34 against 52 | -0.19 [-0.31, -0.06] | 0.0096 |
+| qwen3.5-4b, walk-map - guided | difference | - | 0.21 [0.04, 0.38] | 0.0240 |
+| claude-haiku-5-5, walk - guided | catches | 77 against 96 | -0.20 [-0.28, -0.12] | < 0.0001 |
+| claude-haiku-5-5, walk - guided | false alarms | 18 against 46 | -0.29 [-0.42, -0.17] | < 0.0001 |
+| claude-haiku-5-5, walk - guided | difference | - | 0.09 [-0.05, 0.24] | 0.2723 |
+| claude-haiku-5-5, walk-map - guided | catches | 91 against 96 | -0.05 [-0.10, -0.01] | 0.0625 |
+| claude-haiku-5-5, walk-map - guided | false alarms | 15 against 46 | -0.32 [-0.45, -0.20] | < 0.0001 |
+| claude-haiku-5-5, walk-map - guided | difference | - | 0.27 [0.15, 0.39] | < 0.0001 |
+
+qwen3.5-4b, walk's map of the flawed copy lacks the broken link in 60 of 96 pairs, and walk still catches the flaw in 18 of them; of walk's 47 misses, 42 are in those pairs.
+
+claude-haiku-5-5, walk's map of the flawed copy lacks the broken link in 27 of 96 pairs, and walk still catches the flaw in 10 of them; of walk's 19 misses, 17 are in those pairs.
+
+claude-haiku-5-5, L4's counts: walk's map holds the broken link in the sound copy in 95 of 96 pairs and in the flawed copy in 69; in the sound copy's only in 26, in the flawed copy's only in 0.
+
+In 45 of the 96 sound copies the comparison group (the second table row) changed more than the treated group, in 32 of them with p below the stated threshold; Opus's open reviewer flagged the planted link in 9 of those 32 and in 20 of the other 64.

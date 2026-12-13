@@ -141,3 +141,20 @@ The judge, shown the planted link alone (walk-map), rejects no sound link here.
 For a Claude model, a call's prompt tokens add the command-line tool's input, cache-creation and cache-read counts, its own text included; a call in which the tool made more than one request counts the prompts of all of them.
 
 Computed after the results: no "not supported" verdict was dropped for lacking exact quotes of both spans, so no count here depends on that rule.
+
+## Computed after the results, not registered
+
+Each reviewer with the program minus the guided reviewer, per pair:
+
+| Compared, per pair | Measure | Counts, of 96 pairs | Mean | Exact sign-flip p |
+|---|---|---|---|---|
+| walk - guided | catches | 96 against 96 | 0.00 [0.00, 0.00] | 1.0000 |
+| walk - guided | false alarms | 0 against 0 | 0.00 [0.00, 0.00] | 1.0000 |
+| walk - guided | difference | - | 0.00 [0.00, 0.00] | 1.0000 |
+| walk-map - guided | catches | 96 against 96 | 0.00 [0.00, 0.00] | 1.0000 |
+| walk-map - guided | false alarms | 0 against 0 | 0.00 [0.00, 0.00] | 1.0000 |
+| walk-map - guided | difference | - | 0.00 [0.00, 0.00] | 1.0000 |
+
+Walk's map of the flawed copy lacks the broken link in 0 of 96 pairs, and walk still catches the flaw in 0 of them; of walk's 0 misses, 0 are in those pairs.
+
+In 52 of the 96 sound copies the comparison group (the second table row) changed more than the treated group, in 28 of them with p below the stated threshold; the open reviewer flagged the planted link in 12 of those 28 and in 28 of the other 68.
